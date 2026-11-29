@@ -1,4 +1,5 @@
 import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
 import Fastify, {
 	type FastifyInstance,
 	type FastifyServerOptions,
@@ -37,6 +38,14 @@ export function buildApp({
 	app.setErrorHandler(errorHandler);
 	app.setNotFoundHandler(notFoundHandler(app, apiKey));
 
+	app.register(helmet, {
+		contentSecurityPolicy: {
+			useDefaults: false,
+			directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+		},
+		strictTransportSecurity: false,
+	});
+
 	app.register(cors, {
 		delegator: (request, callback) => {
 			const ordinaryOptions =
@@ -54,6 +63,7 @@ export function buildApp({
 	});
 
 	app.register(dbPlugin, { connectionString: databaseUrl });
+
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
 			apiKey,

@@ -121,6 +121,56 @@ test("/health is public", async (t) => {
 	assert.equal(res.statusCode, 200);
 });
 
+test("health responses carry the security policy", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+
+	const res = await app.inject({ method: "GET", url: "/health" });
+	assert.equal(
+		res.headers["content-security-policy"],
+		"default-src 'none';frame-ancestors 'none'",
+	);
+	assert.equal(res.headers["cross-origin-resource-policy"], "same-origin");
+	assert.equal(res.headers["x-content-type-options"], "nosniff");
+	assert.equal(res.headers["strict-transport-security"], undefined);
+});
+
+test("API, error, and preflight responses carry the security policy", async (t) => {
+	const origin = "https://app.example.com";
+	const app = createApp({ corsAllowedOrigins: origin });
+	t.after(() => app.close());
+
+	const responses = [
+		await app.inject({ method: "GET", url: "/api/commandments", headers }),
+		await app.inject({ method: "GET", url: "/api/commandments" }),
+		await app.inject({ method: "GET", url: "/nope" }),
+		await app.inject({
+			method: "OPTIONS",
+			url: "/api/commandments",
+			headers: { origin, "access-control-request-method": "GET" },
+		}),
+	];
+	assert.deepEqual(
+		responses.map((response) => response.statusCode),
+		[200, 401, 404, 204],
+	);
+
+	for (const response of responses) {
+		assert.equal(
+			response.headers["content-security-policy"],
+			"default-src 'none';frame-ancestors 'none'",
+		);
+		assert.equal(
+			response.headers["cross-origin-resource-policy"],
+			"same-origin",
+		);
+		assert.equal(response.headers["x-content-type-options"], "nosniff");
+		assert.equal(response.headers["strict-transport-security"], undefined);
+	}
+
+	assert.equal(responses[3].headers["access-control-allow-origin"], origin);
+});
+
 test("CORS permits configured browser origins and preflights without credentials", async (t) => {
 	const app = createApp({
 		corsAllowedOrigins: "https://app.example.com, http://localhost:5173",
