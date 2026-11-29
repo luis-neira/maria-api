@@ -1,4 +1,5 @@
 ---
+
 layout: Conceptual
 title: Web API Design Best Practices - Azure Architecture Center | Microsoft Learn
 canonicalUrl: https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
@@ -15,42 +16,44 @@ author: claytonsiemens77
 ms.date: 2025-03-27T00:00:00.0000000Z
 ms.subservice: best-practice
 keywords:
+
 - What is a web api
 - REST APIs
 - REST web services
 - API design
 - RESTful web services
 - API standards
-locale: en-us
-document_id: ad651d6a-f8d8-2050-e7a7-adbae7326112
-document_version_independent_id: 4fddd724-cabd-8623-7692-857088c1dccb
-updated_at: 2026-10-23T05:04:00.0000000Z
-original_content_git_url: https://github.com/MicrosoftDocs/architecture-center-pr/blob/live/docs/best-practices/api-design.md
-gitcommit: https://github.com/MicrosoftDocs/architecture-center-pr/blob/dcf29659535a230ee4d73b812d49a6953b912430/docs/best-practices/api-design.md
-git_commit_id: dcf29659535a230ee4d73b812d49a6953b912430
-site_name: Docs
-depot_name: MSDN.azure-architecture-center-pr2
-page_type: conceptual
-toc_rel: ../toc.json
-pdf_url_template: https://learn.microsoft.com/pdfstore/en-us/MSDN.azure-architecture-center-pr2/{branchName}{pdfName}
-feedback_product_url: ''
-feedback_help_link_type: ''
-feedback_help_link_url: ''
-word_count: 6724
-asset_id: best-practices/api-design
-moniker_range_name: 
-monikers: []
-item_type: Content
-source_path: docs/best-practices/api-design.md
-cmProducts:
+  locale: en-us
+  document_id: ad651d6a-f8d8-2050-e7a7-adbae7326112
+  document_version_independent_id: 4fddd724-cabd-8623-7692-857088c1dccb
+  updated_at: 2026-10-23T05:04:00.0000000Z
+  original_content_git_url: https://github.com/MicrosoftDocs/architecture-center-pr/blob/live/docs/best-practices/api-design.md
+  gitcommit: https://github.com/MicrosoftDocs/architecture-center-pr/blob/dcf29659535a230ee4d73b812d49a6953b912430/docs/best-practices/api-design.md
+  git_commit_id: dcf29659535a230ee4d73b812d49a6953b912430
+  site_name: Docs
+  depot_name: MSDN.azure-architecture-center-pr2
+  page_type: conceptual
+  toc_rel: ../toc.json
+  pdf_url_template: https://learn.microsoft.com/pdfstore/en-us/MSDN.azure-architecture-center-pr2/{branchName}{pdfName}
+  feedback_product_url: ''
+  feedback_help_link_type: ''
+  feedback_help_link_url: ''
+  word_count: 6724
+  asset_id: best-practices/api-design
+  moniker_range_name:
+  monikers: []
+  item_type: Content
+  source_path: docs/best-practices/api-design.md
+  cmProducts:
 - https://authoring-docs-microsoft.poolparty.biz/devrel/fcc3cd4a-59ea-47a2-9cc1-784142a5a25d
 - https://authoring-docs-microsoft.poolparty.biz/devrel/68ec7f3a-2bc6-459f-b959-19beb729907d
 - https://authoring-docs-microsoft.poolparty.biz/devrel/97159432-14a9-4307-a469-d2f2c75f0e33
-spProducts:
+  spProducts:
 - https://authoring-docs-microsoft.poolparty.biz/devrel/d7a55faf-a992-4e27-aa3a-eadc9830e778
 - https://authoring-docs-microsoft.poolparty.biz/devrel/90370425-aca4-4a39-9533-d52e5e002a5d
 - https://authoring-docs-microsoft.poolparty.biz/devrel/50565c62-5f6b-4687-be38-323113c72c2e
-platformId: aeae6090-1f11-ab77-9cde-894c31746737
+  platformId: aeae6090-1f11-ab77-9cde-894c31746737
+
 ---
 
 # Web API Design Best Practices - Azure Architecture Center | Microsoft Learn
@@ -70,30 +73,30 @@ To implement a RESTful web API, you need to understand the following concepts.
 
 - **Uniform Resource Identifier (URI):** REST APIs are designed around resources, which are any kind of object, data, or service that the client can access. Each resource is represented by a URI that uniquely identifies that resource. For example, the URI for a particular customer order might be:
 
-    ```http
-    https://api.contoso.com/orders/1
-    ```
+  ```http
+  https://api.contoso.com/orders/1
+  ```
 - **Resource representation** defines how a resource that's identified by its URI is encoded and transported over the HTTP protocol in a specific format, such as XML or JSON. Clients that want to retrieve a specific resource must use the resource's URI in the request to the API. The API returns a resource representation of the data that the URI indicates. For example, a client can make a GET request to the URI identifier `https://api.contoso.com/orders/1` to receive the following JSON body:
 
-    ```json
-    {"orderId":1,"orderValue":99.9,"productId":1,"quantity":1}
-    ```
+  ```json
+  {"orderId":1,"orderValue":99.9,"productId":1,"quantity":1}
+  ```
 - **Uniform interface** is how RESTful APIs achieve loose coupling between client and service implementations. For REST APIs that are built on HTTP, the uniform interface includes using standard HTTP verbs to perform operations like `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` on resources.
 - **Stateless request model:** RESTful APIs use a stateless request model, which means that HTTP requests are independent and might occur in any order. For this reason, keeping transient state information between requests isn't feasible. The only place where information is stored is in the resources themselves, and each request should be an atomic operation. A stateless request model supports high scalability because it doesn't need to retain any affinity between clients and specific servers. However, the stateless model can also limit scalability because of challenges with web service back-end storage scalability. For more information about strategies to scale out a data store, see [Data partitioning](/en-us/azure/well-architected/design-guides/partition-data).
 - **Hypermedia links:** REST APIs can be driven by hypermedia links that are contained in each resource representation. For example, the following code block shows a JSON representation of an order. It contains links to get or update the customer that's associated with the order.
 
-    ```json
-    {
-      "orderID":3,
-      "productID":2,
-      "quantity":4,
-      "orderValue":16.60,
-      "links": [
-        {"rel":"product","href":"https://api.contoso.com/customers/3", "action":"GET" },
-        {"rel":"product","href":"https://api.contoso.com/customers/3", "action":"PUT" }
-      ]
-    }
-    ```
+  ```json
+  {
+    "orderID":3,
+    "productID":2,
+    "quantity":4,
+    "orderValue":16.60,
+    "links": [
+      {"rel":"product","href":"https://api.contoso.com/customers/3", "action":"GET" },
+      {"rel":"product","href":"https://api.contoso.com/customers/3", "action":"PUT" }
+    ]
+  }
+  ```
 
 ## Define RESTful web API resource URIs
 
@@ -122,7 +125,7 @@ https://api.contoso.com/orders
 After the client retrieves the collection, it can make a GET request to the URI of each item. For example, to receive information on a specific order, the client performs an HTTP GET request on the URI `https://api.contoso.com/orders/1` to receive the following JSON body as a resource representation of the internal order data:
 
 ```json
-{"orderId":1,"orderValue":99.9,"productId":1,"quantity":1}
+{ "orderId": 1, "orderValue": 99.9, "productId": 1, "quantity": 1 }
 ```
 
 ### Resource URI naming conventions
@@ -134,17 +137,17 @@ When you design a RESTful web API, it's important that you use the correct namin
 - **Consider the relationships between different types of resources and how you might expose these associations.** For example, the `/customers/5/orders` might represent all of the orders for customer 5. You can also approach the relationship in the other direction by representing the association from an order to a customer. In this scenario, the URI might be `/orders/99/customer`. However, extending this model too far can become cumbersome to implement. A better approach is to include links in the body of the HTTP response message so that clients can easily access related resources. Use Hypertext as the Engine of Application State (HATEOAS) to enable navigation to related resources describes this mechanism in more detail.
 - **Keep relationships simple and flexible.** In more complex systems, you might be inclined to provide URIs that allow the client to navigate through several levels of relationships, such as `/customers/1/orders/99/products`. However, this level of complexity can be difficult to maintain and is inflexible if the relationships between resources change in the future. Instead, try to keep URIs relatively simple. After an application has a reference to a resource, you should be able to use this reference to find items related to that resource. You can replace the preceding query with the URI `/customers/1/orders` to find all the orders for customer 1, and then use `/orders/99/products` to find the products in this order.
 
-    Tip
+  Tip
 
-    Avoid requiring resource URIs that are more complex than *collection/item/collection*.
-- **Avoid a large number of small resources.** All web requests impose a load on the web server. The more requests, the bigger the load. Web APIs that expose a large number of small resources are known as *chatty web APIs*. Try to avoid these APIs because they require a client application to send multiple requests to find all of the data that it requires. Instead, consider denormalizing the data and combining related information into bigger resources that can be retrieved via a single request. However, you still need to balance this approach against the overhead of fetching data that the client doesn't need. Large object retrieval can increase the latency of a request and incur more bandwidth costs. For more information about these performance antipatterns, see [Chatty I/O](../antipatterns/chatty-io/) and [Extraneous Fetching](../antipatterns/extraneous-fetching/).
+  Avoid requiring resource URIs that are more complex than _collection/item/collection_.
+- **Avoid a large number of small resources.** All web requests impose a load on the web server. The more requests, the bigger the load. Web APIs that expose a large number of small resources are known as _chatty web APIs_. Try to avoid these APIs because they require a client application to send multiple requests to find all of the data that it requires. Instead, consider denormalizing the data and combining related information into bigger resources that can be retrieved via a single request. However, you still need to balance this approach against the overhead of fetching data that the client doesn't need. Large object retrieval can increase the latency of a request and incur more bandwidth costs. For more information about these performance antipatterns, see [Chatty I/O](../antipatterns/chatty-io/) and [Extraneous Fetching](../antipatterns/extraneous-fetching/).
 - **Avoid creating APIs that mirror the internal structure of a database.** The purpose of REST is to model business entities and the operations that an application can perform on those entities. A client shouldn't be exposed to the internal implementation. For example, if your data is stored in a relational database, the web API doesn't need to expose each table as a collection of resources. This approach increases the attack surface and might result in data leakage. Instead, think of the web API as an abstraction of the database. If necessary, introduce a mapping layer between the database and the web API. This layer ensures that client applications are isolated from changes to the underlying database schema.
 
 Tip
 
-It might not be possible to map every operation implemented by a web API to a specific resource. You can handle these *nonresource* scenarios through HTTP requests that invoke a function and return the results as an HTTP response message.
+It might not be possible to map every operation implemented by a web API to a specific resource. You can handle these _nonresource_ scenarios through HTTP requests that invoke a function and return the results as an HTTP response message.
 
-For example, a web API that implements simple calculator operations such as add and subtract can provide URIs that expose these operations as pseudo resources and use the query string to specify the required parameters. A GET request to the URI */add?operand1=99&operand2=1* returns a response message with the body containing the value 100.
+For example, a web API that implements simple calculator operations such as add and subtract can provide URIs that expose these operations as pseudo resources and use the query string to specify the required parameters. A GET request to the URI _/add?operand1=99&operand2=1_ returns a response message with the body containing the value 100.
 
 However, you should use these forms of URIs sparingly.
 
@@ -162,11 +165,11 @@ Important
 
 The following table uses an example e-commerce `customer` entity. A web API doesn't need to implement all of the request methods. The methods that it implements depend on the specific scenario.
 
-| **Resource** | **POST** | **GET** | **PUT** | **DELETE** |
-| --- | --- | --- | --- | --- |
-| /customers | Create a new customer | Retrieve all customers | Bulk update of customers | Remove all customers |
-| /customers/1 | Error | Retrieve the details for customer 1 | Update the details of customer 1 if it exists | Remove customer 1 |
-| /customers/1/orders | Create a new order for customer 1 | Retrieve all orders for customer 1 | Bulk update of orders for customer 1 | Remove all orders for customer 1 |
+| **Resource**        | **POST**                          | **GET**                             | **PUT**                                       | **DELETE**                       |
+| ------------------- | --------------------------------- | ----------------------------------- | --------------------------------------------- | -------------------------------- |
+| /customers          | Create a new customer             | Retrieve all customers              | Bulk update of customers                      | Remove all customers             |
+| /customers/1        | Error                             | Retrieve the details for customer 1 | Update the details of customer 1 if it exists | Remove customer 1                |
+| /customers/1/orders | Create a new order for customer 1 | Retrieve all orders for customer 1  | Bulk update of orders for customer 1          | Remove all orders for customer 1 |
 
 #### GET requests
 
@@ -174,11 +177,11 @@ A GET request retrieves a representation of the resource at the specified URI. T
 
 A GET request should return one of the following HTTP status codes:
 
-| HTTP status code | Reason |
-| --- | --- |
-| 200 (OK) | The method has successfully returned the resource. |
+| HTTP status code | Reason                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 200 (OK)         | The method has successfully returned the resource.                                                                    |
 | 204 (No Content) | The response body doesn't contain any content, such as when a search request returns no matches in the HTTP response. |
-| 404 (Not Found) | The requested resource can't be found. |
+| 404 (Not Found)  | The requested resource can't be found.                                                                                |
 
 #### POST requests
 
@@ -192,13 +195,13 @@ In a RESTful model, POST requests are used to add a new resource to the collecti
 
 A POST request should return one of the following HTTP status codes:
 
-| HTTP status code | Reason |
-| --- | --- |
-| 200 (OK) | The method has done some processing but doesn't create a new resource. The result of the operation might be included in the response body. |
-| 201 (Created) | The resource was created successfully. The URI of the new resource is included in the Location header of the response. The response body contains a representation of the resource. |
-| 204 (No Content) | The response body contains no content. |
-| 400 (Bad Request) | The client has placed invalid data in the request. The response body can contain more information about the error or a link to a URI that provides more details. |
-| 405 (Method Not Allowed) | The client has attempted to make a POST request to a URI that doesn't support POST requests. |
+| HTTP status code         | Reason                                                                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 200 (OK)                 | The method has done some processing but doesn't create a new resource. The result of the operation might be included in the response body.                                          |
+| 201 (Created)            | The resource was created successfully. The URI of the new resource is included in the Location header of the response. The response body contains a representation of the resource. |
+| 204 (No Content)         | The response body contains no content.                                                                                                                                              |
+| 400 (Bad Request)        | The client has placed invalid data in the request. The response body can contain more information about the error or a link to a URI that provides more details.                    |
+| 405 (Method Not Allowed) | The client has attempted to make a POST request to a URI that doesn't support POST requests.                                                                                        |
 
 #### PUT request
 
@@ -212,16 +215,16 @@ PUT methods are applied to resources that are individual items, such as a specif
 
 Important
 
-PUT requests must be *idempotent*, which means that submitting the same request multiple times always results in the same resource being modified with the same values. If a client resends a PUT request, the results should remain unchanged. In contrast, POST and PATCH requests aren't guaranteed to be idempotent.
+PUT requests must be _idempotent_, which means that submitting the same request multiple times always results in the same resource being modified with the same values. If a client resends a PUT request, the results should remain unchanged. In contrast, POST and PATCH requests aren't guaranteed to be idempotent.
 
 A PUT request should return one of the following HTTP status codes:
 
-| HTTP status code | Reason |
-| --- | --- |
-| 200 (OK) | The resource was updated successfully. |
-| 201 (Created) | The resource was created successfully. The response body might contain a representation of the resource. |
-| 204 (No Content) | The resource was updated successfully, but the response body doesn't contain any content. |
-| 409 (Conflict) | The request couldn't be completed because of a conflict with the current state of the resource. |
+| HTTP status code | Reason                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| 200 (OK)         | The resource was updated successfully.                                                                   |
+| 201 (Created)    | The resource was created successfully. The response body might contain a representation of the resource. |
+| 204 (No Content) | The resource was updated successfully, but the response body doesn't contain any content.                |
+| 409 (Conflict)   | The request couldn't be completed because of a conflict with the current state of the resource.          |
 
 Tip
 
@@ -229,7 +232,7 @@ Consider implementing bulk HTTP PUT operations that can batch updates to multipl
 
 #### PATCH requests
 
-A PATCH request performs a partial update to an existing resource. The client specifies the URI for the resource. The request body specifies a set of changes to apply to the resource. This method can be more efficient than using PUT requests because the client only sends the changes and not the entire representation of the resource. PATCH can also create a new resource by specifying a set of updates to an empty or *null* resource if the server supports this action.
+A PATCH request performs a partial update to an existing resource. The client specifies the URI for the resource. The request body specifies a set of changes to apply to the resource. This method can be more efficient than using PUT requests because the client only sends the changes and not the entire representation of the resource. PATCH can also create a new resource by specifying a set of updates to an empty or _null_ resource if the server supports this action.
 
 With a PATCH request, the client sends a set of updates to an existing resource in the form of a patch document. The server processes the patch document to perform the update. The patch document specifies only a set of changes to apply instead of describing the entire resource. The specification for the PATCH method, [RFC 5789](https://tools.ietf.org/html/rfc5789), doesn't define a specific format for patch documents. The format must be inferred from the media type in the request.
 
@@ -241,10 +244,10 @@ For example, suppose the original resource has the following JSON representation
 
 ```json
 {
-    "name":"gizmo",
-    "category":"widgets",
-    "color":"blue",
-    "price":10
+	"name": "gizmo",
+	"category": "widgets",
+	"color": "blue",
+	"price": 10
 }
 ```
 
@@ -252,9 +255,9 @@ Here's a possible JSON merge patch for this resource:
 
 ```json
 {
-    "price":12,
-    "color":null,
-    "size":"small"
+	"price": 12,
+	"color": null,
+	"size": "small"
 }
 ```
 
@@ -264,21 +267,21 @@ Merge patch isn't suitable if the original resource can contain explicit null va
 
 A PATCH request should return one of the following HTTP status codes:
 
-| HTTP status code | Reason |
-| --- | --- |
-| 200 (OK) | The resource was updated successfully. |
-| 400 (Bad Request) | Malformed patch document. |
-| 409 (Conflict) | The patch document is valid, but the changes can't be applied to the resource in its current state. |
-| 415 (Unsupported Media Type) | The patch document format isn't supported. |
+| HTTP status code             | Reason                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| 200 (OK)                     | The resource was updated successfully.                                                              |
+| 400 (Bad Request)            | Malformed patch document.                                                                           |
+| 409 (Conflict)               | The patch document is valid, but the changes can't be applied to the resource in its current state. |
+| 415 (Unsupported Media Type) | The patch document format isn't supported.                                                          |
 
 #### DELETE requests
 
 A DELETE request removes the resource at the specified URI. A DELETE request should return one of the following HTTP status codes:
 
-| HTTP status code | Reason |
-| --- | --- |
+| HTTP status code | Reason                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 204 (NO CONTENT) | The resource was deleted successfully. The process has been successfully handled and the response body contains no further information. |
-| 404 (NOT FOUND) | The resource doesn't exist. |
+| 404 (NOT FOUND)  | The resource doesn't exist.                                                                                                             |
 
 ### Resource MIME types
 
@@ -345,33 +348,33 @@ To optimize data retrieval and reduce payload size, implement data pagination an
 
 - **Pagination** divides large datasets into smaller, manageable chunks. Use query parameters like `limit` to specify the number of items to return and `offset` to specify the starting point. Make sure to also provide meaningful defaults for `limit` and `offset`, such as `limit=25` and `offset=0`. For example:
 
-    ```http
-    GET /orders?limit=25&offset=50
-    ```
+  ```http
+  GET /orders?limit=25&offset=50
+  ```
 
-    - **`limit`**: Specifies the maximum number of items to return.
+  - **`limit`**: Specifies the maximum number of items to return.
 
-        Tip
+    Tip
 
-        To help prevent denial-of-service attacks, consider imposing an upper limit on the number of items returned. For example, if your service sets `max-limit=25`, and a client requests `limit=1000`, your service can either return 25 items or an HTTP BAD-REQUEST error, depending on the API documentation.
-    - **`offset`**: Specifies the starting index for the data.
+    To help prevent denial-of-service attacks, consider imposing an upper limit on the number of items returned. For example, if your service sets `max-limit=25`, and a client requests `limit=1000`, your service can either return 25 items or an HTTP BAD-REQUEST error, depending on the API documentation.
+  - **`offset`**: Specifies the starting index for the data.
 - **Filtering** allows clients to refine the dataset by applying conditions. The API can allow the client to pass the filter in the query string of the URI:
 
-    ```http
-    GET /orders?minCost=100&status=shipped
-    ```
+  ```http
+  GET /orders?minCost=100&status=shipped
+  ```
 
-    - **`minCost`**: Filters orders that have a minimum cost of 100.
-    - **`status`**: Filters orders that have a specific status.
+  - **`minCost`**: Filters orders that have a minimum cost of 100.
+  - **`status`**: Filters orders that have a specific status.
 
 Consider the following best practices:
 
 - **Sorting** allows clients to sort data by using a `sort` parameter like `sort=price`.
 
-    Important
+  Important
 
-    The sorting approach can have a negative effect on caching because query string parameters form part of the resource identifier that many cache implementations use as the key to cached data.
-- **Field selection for client-defined projections** enable clients to specify only the fields that they need by using a `fields` parameter like `fields=id,name`. For example, you can use a query string parameter that accepts a comma-delimited list of fields, such as */orders?fields=ProductID,Quantity*.
+  The sorting approach can have a negative effect on caching because query string parameters form part of the resource identifier that many cache implementations use as the key to cached data.
+- **Field selection for client-defined projections** enable clients to specify only the fields that they need by using a `fields` parameter like `fields=id,name`. For example, you can use a query string parameter that accepts a comma-delimited list of fields, such as _/orders?fields=ProductID,Quantity_.
 
 Your API must validate the requested fields to ensure that the client is allowed to access them and doesn't expose fields that aren't normally available through the API. For implementation guidance, see [Validate request data and control field access](api-implementation#validate-request-data-and-control-field-access).
 
@@ -431,55 +434,56 @@ For example, to handle the relationship between an order and a customer, the rep
 
 ```json
 {
-  "orderID":3,
-  "productID":2,
-  "quantity":4,
-  "orderValue":16.60,
-  "links":[
-    {
-      "rel":"customer",
-      "href":"https://api.contoso.com/customers/3",
-      "action":"GET",
-      "types":["text/xml","application/json"]
-    },
-    {
-      "rel":"customer",
-      "href":"https://api.contoso.com/customers/3",
-      "action":"PUT",
-      "types":["application/x-www-form-urlencoded"]
-    },
-    {
-      "rel":"customer",
-      "href":"https://api.contoso.com/customers/3",
-      "action":"DELETE",
-      "types":[]
-    },
-    {
-      "rel":"self",
-      "href":"https://api.contoso.com/orders/3",
-      "action":"GET",
-      "types":["text/xml","application/json"]
-    },
-    {
-      "rel":"self",
-      "href":"https://api.contoso.com/orders/3",
-      "action":"PUT",
-      "types":["application/x-www-form-urlencoded"]
-    },
-    {
-      "rel":"self",
-      "href":"https://api.contoso.com/orders/3",
-      "action":"DELETE",
-      "types":[]
-    }]
+	"orderID": 3,
+	"productID": 2,
+	"quantity": 4,
+	"orderValue": 16.6,
+	"links": [
+		{
+			"rel": "customer",
+			"href": "https://api.contoso.com/customers/3",
+			"action": "GET",
+			"types": ["text/xml", "application/json"]
+		},
+		{
+			"rel": "customer",
+			"href": "https://api.contoso.com/customers/3",
+			"action": "PUT",
+			"types": ["application/x-www-form-urlencoded"]
+		},
+		{
+			"rel": "customer",
+			"href": "https://api.contoso.com/customers/3",
+			"action": "DELETE",
+			"types": []
+		},
+		{
+			"rel": "self",
+			"href": "https://api.contoso.com/orders/3",
+			"action": "GET",
+			"types": ["text/xml", "application/json"]
+		},
+		{
+			"rel": "self",
+			"href": "https://api.contoso.com/orders/3",
+			"action": "PUT",
+			"types": ["application/x-www-form-urlencoded"]
+		},
+		{
+			"rel": "self",
+			"href": "https://api.contoso.com/orders/3",
+			"action": "DELETE",
+			"types": []
+		}
+	]
 }
 ```
 
 In this example, the `links` array has a set of links. Each link represents an operation on a related entity. The data for each link includes the relationship ("customer"), the URI (`https://api.contoso.com/customers/3`), the HTTP method, and the supported MIME types. The client application needs this information to invoke the operation.
 
-The `links` array also includes self-referencing information about the retrieved resource. These links have the relationship *self*.
+The `links` array also includes self-referencing information about the retrieved resource. These links have the relationship _self_.
 
-The set of links that are returned can change depending on the state of the resource. The idea that hypertext is the *engine of application state* describes this scenario.
+The set of links that are returned can change depending on the state of the resource. The idea that hypertext is the _engine of application state_ describes this scenario.
 
 ## Implement versioning
 
@@ -551,7 +555,7 @@ Some older web browsers and web proxies don't cache responses for requests that 
 
 Instead of appending the version number as a query string parameter, you can implement a custom header that indicates the version of the resource. This approach requires that the client application adds the appropriate header to any requests. However, the code that handles the client request can use a default value, like version 1, if the version header is omitted.
 
-The following examples use a custom header named *Custom-Header*. The value of this header indicates the version of web API.
+The following examples use a custom header named _Custom-Header_. The value of this header indicates the version of web API.
 
 Version 1:
 
@@ -615,7 +619,7 @@ The header versioning and media type versioning mechanisms typically require mor
 
 ## Multitenant web APIs
 
-A *multitenant* web API solution is shared by multiple tenants, such as distinct organizations that have their own groups of users.
+A _multitenant_ web API solution is shared by multiple tenants, such as distinct organizations that have their own groups of users.
 
 Multitenancy significantly affects web API design because it dictates how resources are accessed and discovered across multiple tenants within a single web API. Design an API with multitenancy in mind to help avoid the need for future refactoring to implement isolation, scalability, or tenant-specific customizations.
 
