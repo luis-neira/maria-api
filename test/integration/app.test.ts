@@ -121,6 +121,82 @@ test("/health is public", async (t) => {
 	assert.equal(res.statusCode, 200);
 });
 
+test("unsupported methods on known paths return a method problem", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "POST",
+		url: "/api/commandments",
+		headers,
+	});
+	assert.equal(res.statusCode, 405);
+	assert.equal(res.headers.allow, "GET, HEAD");
+	assert.equal(
+		res.headers["content-type"],
+		"application/problem+json; charset=utf-8",
+	);
+	assert.equal(res.json().title, "Method Not Allowed");
+	assert.equal(res.json().status, 405);
+});
+
+test("method responses respect route patterns and authentication", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	for (const url of [
+		"/api/commandments",
+		"/api/commandments/99",
+		"/api/commandments/nope/questions",
+		"/api/commandments/1/offenses",
+		"/api/church-precepts",
+		"/api/church-precepts/99",
+		"/api/church-precepts/nope/questions",
+		"/health",
+	]) {
+		for (const method of ["POST", "PUT", "OPTIONS"] as const) {
+			const res = await app.inject({ method, url, headers });
+			assert.equal(res.statusCode, 405, `${method} ${url}`);
+			assert.equal(res.headers.allow, "GET, HEAD");
+			assert.match(res.json().detail, /not allowed/);
+		}
+	}
+	for (const url of [
+		"/api/commandments",
+		"/api/unknown",
+		"/%61pi/commandments",
+	]) {
+		for (const credentials of [{}, { "x-api-key": "wrong" }]) {
+			const res = await app.inject({
+				method: "POST",
+				url,
+				headers: credentials,
+			});
+			assert.equal(res.statusCode, 401, url);
+		}
+	}
+	for (const url of [
+		"/api/unknown",
+		"/api/commandments/1/unknown",
+		"/unknown",
+		"/health/",
+	]) {
+		const res = await app.inject({ method: "POST", url, headers });
+		assert.equal(res.statusCode, 404, url);
+	}
+	const query = await app.inject({
+		method: "POST",
+		url: "/api/commandments?limit=1",
+		headers,
+	});
+	assert.equal(query.statusCode, 405);
+	const head = await app.inject({
+		method: "HEAD",
+		url: "/api/commandments",
+		headers,
+	});
+	assert.equal(head.statusCode, 200);
+	assert.equal(head.body, "");
+});
+
 test("/api needs an API key, at every depth", async (t) => {
 	const app = createApp();
 	t.after(() => app.close());

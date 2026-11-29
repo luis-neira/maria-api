@@ -1,6 +1,12 @@
 import { STATUS_CODES } from "node:http";
-import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
+import type {
+	FastifyError,
+	FastifyInstance,
+	FastifyReply,
+	FastifyRequest,
+} from "fastify";
 import { AppError, type ErrorCode } from "./errors.ts";
+import { authenticateApiKey } from "./plugins/api.ts";
 
 const statusByCode: Record<ErrorCode, number> = {
 	BAD_REQUEST: 400,
@@ -50,10 +56,44 @@ export function errorHandler(
 }
 
 // Same shape as Fastify's default 404 message, as a problem response
-export function notFoundHandler(request: FastifyRequest, reply: FastifyReply) {
-	return sendProblem(
-		reply,
-		404,
-		`Route ${request.method}:${request.url} not found`,
-	);
+export function notFoundHandler(app: FastifyInstance, apiKey: string) {
+	return (request: FastifyRequest, reply: FastifyReply) => {
+		let path = request.url.split("?")[0];
+
+		try {
+			path = decodeURI(path);
+		} catch {
+			// Leave malformed paths to Fastify's normal not-found handling.
+		}
+
+		if (app.initialConfig.ignoreDuplicateSlashes) {
+			path = path.replace(/\/+/g, "/");
+		}
+
+		if (app.initialConfig.caseSensitive === false) {
+			path = path.toLowerCase();
+		}
+
+		if (path === "/api" || path.startsWith("/api/")) {
+			authenticateApiKey(request, apiKey);
+		}
+
+		if (app.findRoute({ method: "GET", url: request.url })) {
+			const allow = app.findRoute({ method: "HEAD", url: request.url })
+				? "GET, HEAD"
+				: "GET";
+			reply.header("Allow", allow);
+			return sendProblem(
+				reply,
+				405,
+				`Method ${request.method} is not allowed for this path.`,
+			);
+		}
+
+		return sendProblem(
+			reply,
+			404,
+			`Route ${request.method}:${request.url} not found`,
+		);
+	};
 }

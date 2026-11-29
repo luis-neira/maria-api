@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import churchPreceptsRoutes, {
 	type ChurchPreceptsOptions,
 } from "../church-precepts/church-precepts-routes.ts";
@@ -12,16 +12,20 @@ export interface ApiOptions {
 	churchPrecepts: ChurchPreceptsOptions;
 }
 
+export function authenticateApiKey(request: FastifyRequest, apiKey: string) {
+	if (request.headers["x-api-key"] !== apiKey) {
+		throw Object.assign(new Error("Missing or invalid API key."), {
+			statusCode: 401,
+		});
+	}
+}
+
 const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	// Every route under /api, at any depth, runs this first
 	// Thrown, not sent, so the error handler formats it like every other error.
 	// A plain statusCode, not an AppError: authentication is HTTP's concern, not a service's.
 	api.addHook("onRequest", async (request) => {
-		if (request.headers["x-api-key"] !== opts.apiKey) {
-			throw Object.assign(new Error("Missing or invalid API key."), {
-				statusCode: 401,
-			});
-		}
+		authenticateApiKey(request, opts.apiKey);
 	});
 
 	api.register(commandmentsRoutes, {

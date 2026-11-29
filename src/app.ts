@@ -27,7 +27,7 @@ export function buildApp({ databaseUrl, apiKey, ...fastifyOpts }: AppOptions) {
 
 	// Set at the root, so every plugin inherits them
 	app.setErrorHandler(errorHandler);
-	app.setNotFoundHandler(notFoundHandler);
+	app.setNotFoundHandler(notFoundHandler(app, apiKey));
 
 	app.register(dbPlugin, { connectionString: databaseUrl });
 	const apiOptions = ({ db }: FastifyInstance) => {
