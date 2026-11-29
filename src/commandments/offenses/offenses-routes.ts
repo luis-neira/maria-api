@@ -1,5 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
-import { S } from "fluent-json-schema";
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
 import { commandmentNumberParams } from "../commandments-schemas.ts";
 import type { OffensesService } from "./offenses-service.ts";
 
@@ -7,28 +7,33 @@ interface OffensesOptions {
 	offenses: OffensesService;
 }
 
-const offenseSchema = S.object()
-	.additionalProperties(false)
-	.prop("id", S.integer().required())
-	.prop("text", S.string().required());
+const offenseSchema = Type.Object(
+	{ id: Type.Integer(), text: Type.String() },
+	{ additionalProperties: false },
+);
 
-const offenseCategorySchema = S.object()
-	.additionalProperties(false)
-	.prop("id", S.integer().required())
-	.prop("text", S.string().required())
-	.prop("offenses", S.array().items(offenseSchema).required());
+const offenseCategorySchema = Type.Object(
+	{
+		id: Type.Integer(),
+		text: Type.String(),
+		offenses: Type.Array(offenseSchema),
+	},
+	{ additionalProperties: false },
+);
 
-const commandmentOffensesSchema = S.object()
-	.additionalProperties(false)
-	.prop("categories", S.array().items(offenseCategorySchema).required())
-	.prop("uncategorized", S.array().items(offenseSchema).required())
-	.valueOf();
+const commandmentOffensesSchema = Type.Object(
+	{
+		categories: Type.Array(offenseCategorySchema),
+		uncategorized: Type.Array(offenseSchema),
+	},
+	{ additionalProperties: false },
+);
 
-const offensesRoutes: FastifyPluginAsync<OffensesOptions> = async (
+const offensesRoutes: FastifyPluginAsyncTypebox<OffensesOptions> = async (
 	app,
 	opts,
 ) => {
-	app.get<{ Params: { number: number } }>(
+	app.get(
 		"/",
 		{
 			schema: {

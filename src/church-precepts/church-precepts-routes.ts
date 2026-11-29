@@ -1,5 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
-import { S } from "fluent-json-schema";
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
 import { churchPreceptNumberParams } from "./church-precepts-schemas.ts";
 import type { ChurchPreceptsService } from "./church-precepts-service.ts";
 import churchPreceptQuestionsRoutes from "./questions/church-precept-questions-routes.ts";
@@ -10,31 +10,31 @@ export interface ChurchPreceptsOptions {
 	churchPreceptQuestions: ChurchPreceptQuestionsService;
 }
 
-const churchPreceptSchema = S.object()
-	.prop("id", S.integer())
-	.prop("number", S.integer())
-	.prop("text", S.string());
+const churchPreceptSchema = Type.Object({
+	id: Type.Optional(Type.Integer()),
+	number: Type.Optional(Type.Integer()),
+	text: Type.Optional(Type.String()),
+});
 
-const churchPreceptsRoutes: FastifyPluginAsync<ChurchPreceptsOptions> = async (
-	app,
-	opts,
-) => {
+const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
+	ChurchPreceptsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
 			schema: {
-				response: { 200: S.array().items(churchPreceptSchema).valueOf() },
+				response: { 200: Type.Array(churchPreceptSchema) },
 			},
 		},
 		async () => opts.churchPrecepts.list(),
 	);
 
-	app.get<{ Params: { number: number } }>(
+	app.get(
 		"/:number",
 		{
 			schema: {
 				params: churchPreceptNumberParams,
-				response: { 200: churchPreceptSchema.valueOf() },
+				response: { 200: churchPreceptSchema },
 			},
 		},
 		async (request) => opts.churchPrecepts.getByNumber(request.params.number),

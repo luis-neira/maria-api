@@ -1,5 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
-import { S } from "fluent-json-schema";
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
 import { commandmentNumberParams } from "../commandments-schemas.ts";
 import type { CommandmentQuestionsService } from "./commandment-questions-service.ts";
 
@@ -7,21 +7,22 @@ interface CommandmentQuestionsOptions {
 	commandmentQuestions: CommandmentQuestionsService;
 }
 
-const questionSchema = S.object()
-	.prop("id", S.integer())
-	.prop("commandmentId", S.integer())
-	.prop("questionPosition", S.integer())
-	.prop("text", S.string());
+const questionSchema = Type.Object({
+	id: Type.Optional(Type.Integer()),
+	commandmentId: Type.Optional(Type.Integer()),
+	questionPosition: Type.Optional(Type.Integer()),
+	text: Type.Optional(Type.String()),
+});
 
-const commandmentQuestionsRoutes: FastifyPluginAsync<
+const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 	CommandmentQuestionsOptions
 > = async (app, opts) => {
-	app.get<{ Params: { number: number } }>(
+	app.get(
 		"/",
 		{
 			schema: {
 				params: commandmentNumberParams,
-				response: { 200: S.array().items(questionSchema).valueOf() },
+				response: { 200: Type.Array(questionSchema) },
 			},
 		},
 		async (request) =>

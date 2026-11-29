@@ -1,5 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
-import { S } from "fluent-json-schema";
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
 import { churchPreceptNumberParams } from "../church-precepts-schemas.ts";
 import type { ChurchPreceptQuestionsService } from "./church-precept-questions-service.ts";
 
@@ -7,21 +7,22 @@ export interface ChurchPreceptQuestionsOptions {
 	churchPreceptQuestions: ChurchPreceptQuestionsService;
 }
 
-const questionSchema = S.object()
-	.prop("id", S.integer())
-	.prop("churchPreceptId", S.integer())
-	.prop("questionPosition", S.integer())
-	.prop("text", S.string());
+const questionSchema = Type.Object({
+	id: Type.Optional(Type.Integer()),
+	churchPreceptId: Type.Optional(Type.Integer()),
+	questionPosition: Type.Optional(Type.Integer()),
+	text: Type.Optional(Type.String()),
+});
 
-const churchPreceptQuestionsRoutes: FastifyPluginAsync<
+const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 	ChurchPreceptQuestionsOptions
 > = async (app, opts) => {
-	app.get<{ Params: { number: number } }>(
+	app.get(
 		"/",
 		{
 			schema: {
 				params: churchPreceptNumberParams,
-				response: { 200: S.array().items(questionSchema).valueOf() },
+				response: { 200: Type.Array(questionSchema) },
 			},
 		},
 		async (request) =>
