@@ -121,6 +121,95 @@ test("/health is public", async (t) => {
 	assert.equal(res.statusCode, 200);
 });
 
+test("CORS permits configured browser origins and preflights without credentials", async (t) => {
+	const app = createApp({
+		corsAllowedOrigins: "https://app.example.com, http://localhost:5173",
+	});
+	t.after(() => app.close());
+	const origin = "https://app.example.com";
+	const preflight = await app.inject({
+		method: "OPTIONS",
+		url: "/api/commandments",
+		headers: {
+			origin,
+			"access-control-request-method": "GET",
+			"access-control-request-headers": "x-api-key",
+		},
+	});
+	assert.equal(preflight.statusCode, 204);
+	assert.equal(preflight.headers["access-control-allow-origin"], origin);
+	assert.equal(preflight.headers["access-control-allow-methods"], "GET, HEAD");
+	assert.equal(preflight.headers["access-control-allow-headers"], "x-api-key");
+	assert.equal(preflight.headers["access-control-max-age"], "600");
+	assert.equal(
+		preflight.headers["access-control-allow-credentials"],
+		undefined,
+	);
+	const unauthorized = await app.inject({
+		method: "GET",
+		url: "/api/commandments",
+		headers: { origin },
+	});
+	assert.equal(unauthorized.statusCode, 401);
+	assert.equal(unauthorized.headers["access-control-allow-origin"], origin);
+	assert.equal(
+		unauthorized.headers["access-control-expose-headers"],
+		"Allow, WWW-Authenticate",
+	);
+	const health = await app.inject({
+		method: "GET",
+		url: "/health",
+		headers: { origin: "http://localhost:5173" },
+	});
+	assert.equal(
+		health.headers["access-control-allow-origin"],
+		"http://localhost:5173",
+	);
+
+	for (const rejected of [
+		"https://other.example.com",
+		"http://app.example.com",
+		"https://app.example.com:444",
+		"null",
+	]) {
+		const res = await app.inject({
+			method: "GET",
+			url: "/health",
+			headers: { origin: rejected },
+		});
+		assert.equal(
+			res.headers["access-control-allow-origin"],
+			undefined,
+			rejected,
+		);
+	}
+});
+
+test("CORS defaults to no allowed origins and rejects invalid configuration", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/health",
+		headers: { origin: "https://app.example.com" },
+	});
+	assert.equal(res.headers["access-control-allow-origin"], undefined);
+
+	for (const invalid of [
+		"null",
+		"*",
+		"https://example.com/path",
+		"https://example.com,",
+		"ftp://example.com",
+		"https://user@example.com",
+	]) {
+		assert.throws(
+			() => createApp({ corsAllowedOrigins: invalid }),
+			/Invalid CORS_ALLOWED_ORIGINS/,
+		);
+	}
+});
+
 test("unsupported methods on known paths return a method problem", async (t) => {
 	const app = createApp();
 	t.after(() => app.close());

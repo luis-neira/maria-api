@@ -1,3 +1,4 @@
+import cors from "@fastify/cors";
 import Fastify, {
 	type FastifyInstance,
 	type FastifyServerOptions,
@@ -20,14 +21,37 @@ import dbPlugin from "./plugins/db.ts";
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
 	apiKey: string;
+	corsAllowedOrigins?: string;
 }
 
-export function buildApp({ databaseUrl, apiKey, ...fastifyOpts }: AppOptions) {
+export function buildApp({
+	databaseUrl,
+	apiKey,
+	corsAllowedOrigins,
+	...fastifyOpts
+}: AppOptions) {
+	const origins = parseCorsOrigins(corsAllowedOrigins);
 	const app = Fastify(fastifyOpts);
 
 	// Set at the root, so every plugin inherits them
 	app.setErrorHandler(errorHandler);
 	app.setNotFoundHandler(notFoundHandler(app, apiKey));
+
+	app.register(cors, {
+		delegator: (request, callback) => {
+			const ordinaryOptions =
+				request.method === "OPTIONS" &&
+				(!request.headers.origin ||
+					!request.headers["access-control-request-method"]);
+			callback(null, {
+				origin: ordinaryOptions ? false : origins,
+				methods: ["GET", "HEAD"],
+				allowedHeaders: ["x-api-key"],
+				exposedHeaders: ["Allow", "WWW-Authenticate"],
+				maxAge: 600,
+			});
+		},
+	});
 
 	app.register(dbPlugin, { connectionString: databaseUrl });
 	const apiOptions = ({ db }: FastifyInstance) => {
@@ -66,4 +90,27 @@ export function buildApp({ databaseUrl, apiKey, ...fastifyOpts }: AppOptions) {
 	app.get("/health", async () => ({ status: "ok" }));
 
 	return app;
+}
+
+function parseCorsOrigins(value?: string): string[] {
+	if (!value?.trim()) {
+		return [];
+	}
+
+	return value.split(",").map((entry) => {
+		const origin = entry.trim();
+		let url: URL;
+
+		try {
+			url = new URL(origin);
+		} catch {
+			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
+		}
+
+		if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin) {
+			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
+		}
+
+		return origin;
+	});
 }
