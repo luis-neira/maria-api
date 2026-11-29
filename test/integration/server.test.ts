@@ -62,7 +62,6 @@ test("an occupied HTTP port reports the bind error and closes PostgreSQL connect
 			{
 				env: {
 					...process.env,
-					API_KEY: "test-key",
 					DATABASE_URL: `postgres://postgres@127.0.0.1:${portOf(proxy)}/postgres?sslmode=disable`,
 					PORT: String(portOf(occupied)),
 				},

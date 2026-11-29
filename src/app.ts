@@ -21,13 +21,11 @@ import dbPlugin from "./plugins/db.ts";
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
-	apiKey: string;
 	corsAllowedOrigins?: string;
 }
 
 export function buildApp({
 	databaseUrl,
-	apiKey,
 	corsAllowedOrigins,
 	...fastifyOpts
 }: AppOptions) {
@@ -36,7 +34,7 @@ export function buildApp({
 
 	// Set at the root, so every plugin inherits them
 	app.setErrorHandler(errorHandler);
-	app.setNotFoundHandler(notFoundHandler(app, apiKey));
+	app.setNotFoundHandler(notFoundHandler(app));
 
 	app.register(helmet, {
 		contentSecurityPolicy: {
@@ -66,7 +64,6 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
-			apiKey,
 			commandments: {
 				commandments: createCommandmentsService(
 					createCommandmentsRepository(db),

@@ -16,12 +16,10 @@ const server = new PGLiteSocketServer({
 	maxConnections: 20,
 });
 let databaseUrl = "";
-const apiKey = "test-key";
-const headers = { "x-api-key": apiKey };
 
 // The same options server.ts would build from the environment
 function createApp(opts: Partial<AppOptions> = {}) {
-	return buildApp({ databaseUrl, apiKey, ...opts });
+	return buildApp({ databaseUrl, ...opts });
 }
 
 before(async () => {
@@ -141,7 +139,6 @@ test("API, error, and preflight responses carry the security policy", async (t) 
 	t.after(() => app.close());
 
 	const responses = [
-		await app.inject({ method: "GET", url: "/api/commandments", headers }),
 		await app.inject({ method: "GET", url: "/api/commandments" }),
 		await app.inject({ method: "GET", url: "/nope" }),
 		await app.inject({
@@ -152,7 +149,7 @@ test("API, error, and preflight responses carry the security policy", async (t) 
 	];
 	assert.deepEqual(
 		responses.map((response) => response.statusCode),
-		[200, 401, 404, 204],
+		[200, 404, 204],
 	);
 
 	for (const response of responses) {
@@ -168,7 +165,7 @@ test("API, error, and preflight responses carry the security policy", async (t) 
 		assert.equal(response.headers["strict-transport-security"], undefined);
 	}
 
-	assert.equal(responses[3].headers["access-control-allow-origin"], origin);
+	assert.equal(responses[2].headers["access-control-allow-origin"], origin);
 });
 
 test("CORS permits configured browser origins and preflights without credentials", async (t) => {
@@ -195,15 +192,15 @@ test("CORS permits configured browser origins and preflights without credentials
 		preflight.headers["access-control-allow-credentials"],
 		undefined,
 	);
-	const unauthorized = await app.inject({
+	const publicResponse = await app.inject({
 		method: "GET",
 		url: "/api/commandments",
 		headers: { origin },
 	});
-	assert.equal(unauthorized.statusCode, 401);
-	assert.equal(unauthorized.headers["access-control-allow-origin"], origin);
+	assert.equal(publicResponse.statusCode, 200);
+	assert.equal(publicResponse.headers["access-control-allow-origin"], origin);
 	assert.equal(
-		unauthorized.headers["access-control-expose-headers"],
+		publicResponse.headers["access-control-expose-headers"],
 		"Allow, WWW-Authenticate",
 	);
 	const health = await app.inject({
@@ -266,7 +263,6 @@ test("unsupported methods on known paths return a method problem", async (t) => 
 	const res = await app.inject({
 		method: "POST",
 		url: "/api/commandments",
-		headers,
 	});
 	assert.equal(res.statusCode, 405);
 	assert.equal(res.headers.allow, "GET, HEAD");
@@ -278,7 +274,7 @@ test("unsupported methods on known paths return a method problem", async (t) => 
 	assert.equal(res.json().status, 405);
 });
 
-test("method responses respect route patterns and authentication", async (t) => {
+test("method responses respect route patterns", async (t) => {
 	const app = createApp();
 	t.after(() => app.close());
 	for (const url of [
@@ -292,24 +288,10 @@ test("method responses respect route patterns and authentication", async (t) => 
 		"/health",
 	]) {
 		for (const method of ["POST", "PUT", "OPTIONS"] as const) {
-			const res = await app.inject({ method, url, headers });
+			const res = await app.inject({ method, url });
 			assert.equal(res.statusCode, 405, `${method} ${url}`);
 			assert.equal(res.headers.allow, "GET, HEAD");
 			assert.match(res.json().detail, /not allowed/);
-		}
-	}
-	for (const url of [
-		"/api/commandments",
-		"/api/unknown",
-		"/%61pi/commandments",
-	]) {
-		for (const credentials of [{}, { "x-api-key": "wrong" }]) {
-			const res = await app.inject({
-				method: "POST",
-				url,
-				headers: credentials,
-			});
-			assert.equal(res.statusCode, 401, url);
 		}
 	}
 	for (const url of [
@@ -318,68 +300,20 @@ test("method responses respect route patterns and authentication", async (t) => 
 		"/unknown",
 		"/health/",
 	]) {
-		const res = await app.inject({ method: "POST", url, headers });
+		const res = await app.inject({ method: "POST", url });
 		assert.equal(res.statusCode, 404, url);
 	}
 	const query = await app.inject({
 		method: "POST",
 		url: "/api/commandments?limit=1",
-		headers,
 	});
 	assert.equal(query.statusCode, 405);
 	const head = await app.inject({
 		method: "HEAD",
 		url: "/api/commandments",
-		headers,
 	});
 	assert.equal(head.statusCode, 200);
 	assert.equal(head.body, "");
-});
-
-test("/api needs an API key, at every depth", async (t) => {
-	const app = createApp();
-	t.after(() => app.close());
-
-	for (const url of [
-		"/api/commandments",
-		"/api/commandments/1",
-		"/api/commandments/1/questions",
-		"/api/commandments/1/offenses",
-		"/api/church-precepts",
-		"/api/church-precepts/1",
-		"/api/church-precepts/1/questions",
-	]) {
-		const res = await app.inject({ method: "GET", url });
-		assert.equal(res.statusCode, 401, url);
-		assert.equal(
-			res.headers["content-type"],
-			"application/problem+json; charset=utf-8",
-			url,
-		);
-		assert.deepEqual(res.json(), {
-			title: "Unauthorized",
-			status: 401,
-			detail: "Missing or invalid API key.",
-		});
-	}
-});
-
-test("the API key comes from the options, not the code", async (t) => {
-	const app = createApp({ apiKey: "another-key" });
-	t.after(() => app.close());
-
-	const wrong = await app.inject({
-		method: "GET",
-		url: "/api/commandments",
-		headers,
-	});
-	assert.equal(wrong.statusCode, 401);
-	const right = await app.inject({
-		method: "GET",
-		url: "/api/commandments",
-		headers: { "x-api-key": "another-key" },
-	});
-	assert.equal(right.statusCode, 200);
 });
 
 test("GET /api/commandments lists commandments in number order", async (t) => {
@@ -391,7 +325,6 @@ test("GET /api/commandments lists commandments in number order", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), [
@@ -431,7 +364,7 @@ test("an in-flight HTTP request can query PostgreSQL before shutdown closes the 
 
 	const address = await app.listen({ host: "127.0.0.1", port: 0 });
 	const response = fetch(`${address}/api/commandments`, {
-		headers: { ...headers, connection: "close" },
+		headers: { connection: "close" },
 		signal: AbortSignal.timeout(10_000),
 	});
 	await Promise.race([
@@ -458,7 +391,6 @@ test("GET /api/commandments/:number finds by number, not id", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/5",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -475,7 +407,6 @@ test("a missing commandment is a 404, an out-of-range number is a 400", async (t
 	const missing = await app.inject({
 		method: "GET",
 		url: "/api/commandments/3",
-		headers,
 	});
 	assert.equal(missing.statusCode, 404);
 	assert.equal(
@@ -491,7 +422,6 @@ test("a missing commandment is a 404, an out-of-range number is a 400", async (t
 	const outOfRange = await app.inject({
 		method: "GET",
 		url: "/api/commandments/11",
-		headers,
 	});
 	assert.equal(outOfRange.statusCode, 400);
 	assert.equal(
@@ -514,7 +444,6 @@ test("GET /api/church-precepts lists Church precepts with IDs in number order", 
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), [
@@ -531,7 +460,6 @@ test("GET /api/church-precepts/:number returns the ID of the Church precept foun
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/5",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), { id: 1, number: 5, text: "Fifth" });
@@ -544,7 +472,6 @@ test("a missing Church precept returns a 404 problem response", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/3",
-		headers,
 	});
 	assert.equal(res.statusCode, 404);
 	assert.equal(
@@ -572,7 +499,7 @@ test("an invalid Church precept number returns a 400 problem response", async (t
 			`/api/church-precepts/${number}`,
 			`/api/church-precepts/${number}/questions`,
 		]) {
-			const res = await app.inject({ method: "GET", url, headers });
+			const res = await app.inject({ method: "GET", url });
 			assert.equal(res.statusCode, 400, url);
 			assert.equal(
 				res.headers["content-type"],
@@ -600,7 +527,6 @@ test("questions for the requested Church precept are ordered by position", async
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/2/questions",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), [
@@ -622,7 +548,6 @@ test("a Church precept with no questions returns an empty array", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/3/questions",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), []);
@@ -635,12 +560,10 @@ test("a missing Church precept yields the same 404 problem for its detail and qu
 	const precept = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/3",
-		headers,
 	});
 	const questions = await app.inject({
 		method: "GET",
 		url: "/api/church-precepts/3/questions",
-		headers,
 	});
 	assert.equal(questions.statusCode, 404);
 	assert.equal(
@@ -660,7 +583,6 @@ test("questions come back camelCased and in position order", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/4/questions",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), [
@@ -677,7 +599,6 @@ test("a Commandment with no Examination questions returns an empty array", async
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/4/questions",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), []);
@@ -690,7 +611,6 @@ test("questions for a missing commandment are a 404", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/9/questions",
-		headers,
 	});
 	assert.equal(res.statusCode, 404);
 	assert.deepEqual(res.json(), {
@@ -710,7 +630,6 @@ test("offenses in no category come back alphabetically, with no categories", asy
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/1/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -740,7 +659,6 @@ test("categories and the offenses in each come back alphabetically", async (t) =
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/1/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -777,7 +695,6 @@ test("a category with no offenses is left out", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/1/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -807,7 +724,6 @@ test("a commandment with offenses in and out of categories fills both lists", as
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/1/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -830,7 +746,6 @@ test("a commandment with no offenses has both lists empty", async (t) => {
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/6/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), { categories: [], uncategorized: [] });
@@ -848,7 +763,6 @@ test("the Seventh and Tenth Commandments each return their own Offenses with sha
 	const res = await app.inject({
 		method: "GET",
 		url: "/api/commandments/7/offenses",
-		headers,
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), {
@@ -859,7 +773,6 @@ test("the Seventh and Tenth Commandments each return their own Offenses with sha
 	const tenth = await app.inject({
 		method: "GET",
 		url: "/api/commandments/10/offenses",
-		headers,
 	});
 	assert.equal(tenth.statusCode, 200);
 	assert.deepEqual(tenth.json(), {
@@ -878,7 +791,6 @@ test("offenses for a missing commandment are a 404, a number outside 1-10 is a 4
 	const missing = await app.inject({
 		method: "GET",
 		url: "/api/commandments/9/offenses",
-		headers,
 	});
 	assert.equal(missing.statusCode, 404);
 	assert.equal(
@@ -894,7 +806,6 @@ test("offenses for a missing commandment are a 404, a number outside 1-10 is a 4
 	const outOfRange = await app.inject({
 		method: "GET",
 		url: "/api/commandments/0/offenses",
-		headers,
 	});
 	assert.equal(outOfRange.statusCode, 400);
 	assert.deepEqual(outOfRange.json(), {
@@ -906,7 +817,6 @@ test("offenses for a missing commandment are a 404, a number outside 1-10 is a 4
 	const tooHigh = await app.inject({
 		method: "GET",
 		url: "/api/commandments/11/offenses",
-		headers,
 	});
 	assert.equal(tooHigh.statusCode, 400);
 	assert.deepEqual(tooHigh.json(), {
@@ -921,7 +831,7 @@ test("a route that does not exist is a problem 404", async (t) => {
 	t.after(() => app.close());
 
 	for (const url of ["/nope", "/api/nope"]) {
-		const res = await app.inject({ method: "GET", url, headers });
+		const res = await app.inject({ method: "GET", url });
 		assert.equal(res.statusCode, 404, url);
 		assert.equal(
 			res.headers["content-type"],

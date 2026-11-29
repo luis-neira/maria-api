@@ -10,7 +10,6 @@ function required(name: string): string {
 
 const app = buildApp({
 	databaseUrl: required("DATABASE_URL"),
-	apiKey: required("API_KEY"),
 	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
 	logger: true,
 });
