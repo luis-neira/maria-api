@@ -1,25 +1,17 @@
 import type { FastifyPluginAsync } from "fastify";
+import { S } from "fluent-json-schema";
+import { commandmentNumberParams } from "../commandments-schemas.ts";
 import type { CommandmentQuestionsService } from "./commandment-questions-service.ts";
 
 interface CommandmentQuestionsOptions {
 	commandmentQuestions: CommandmentQuestionsService;
 }
 
-const questionSchema = {
-	type: "object",
-	properties: {
-		id: { type: "integer" },
-		commandmentId: { type: "integer" },
-		questionPosition: { type: "integer" },
-		text: { type: "string" },
-	},
-} as const;
-
-export const commandmentNumberParams = {
-	type: "object",
-	required: ["number"],
-	properties: { number: { type: "integer", minimum: 1, maximum: 10 } },
-} as const;
+const questionSchema = S.object()
+	.prop("id", S.integer())
+	.prop("commandmentId", S.integer())
+	.prop("questionPosition", S.integer())
+	.prop("text", S.string());
 
 const commandmentQuestionsRoutes: FastifyPluginAsync<
 	CommandmentQuestionsOptions
@@ -29,7 +21,7 @@ const commandmentQuestionsRoutes: FastifyPluginAsync<
 		{
 			schema: {
 				params: commandmentNumberParams,
-				response: { 200: { type: "array", items: questionSchema } },
+				response: { 200: S.array().items(questionSchema).valueOf() },
 			},
 		},
 		async (request) =>

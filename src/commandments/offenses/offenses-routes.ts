@@ -1,46 +1,28 @@
 import type { FastifyPluginAsync } from "fastify";
+import { S } from "fluent-json-schema";
+import { commandmentNumberParams } from "../commandments-schemas.ts";
 import type { OffensesService } from "./offenses-service.ts";
 
 interface OffensesOptions {
 	offenses: OffensesService;
 }
 
-const offenseSchema = {
-	type: "object",
-	required: ["id", "text"],
-	additionalProperties: false,
-	properties: {
-		id: { type: "integer" },
-		text: { type: "string" },
-	},
-} as const;
+const offenseSchema = S.object()
+	.additionalProperties(false)
+	.prop("id", S.integer().required())
+	.prop("text", S.string().required());
 
-const offenseCategorySchema = {
-	type: "object",
-	required: ["id", "text", "offenses"],
-	additionalProperties: false,
-	properties: {
-		id: { type: "integer" },
-		text: { type: "string" },
-		offenses: { type: "array", items: offenseSchema },
-	},
-} as const;
+const offenseCategorySchema = S.object()
+	.additionalProperties(false)
+	.prop("id", S.integer().required())
+	.prop("text", S.string().required())
+	.prop("offenses", S.array().items(offenseSchema).required());
 
-const commandmentOffensesSchema = {
-	type: "object",
-	required: ["categories", "uncategorized"],
-	additionalProperties: false,
-	properties: {
-		categories: { type: "array", items: offenseCategorySchema },
-		uncategorized: { type: "array", items: offenseSchema },
-	},
-} as const;
-
-const commandmentNumberParams = {
-	type: "object",
-	required: ["number"],
-	properties: { number: { type: "integer", minimum: 1, maximum: 10 } },
-} as const;
+const commandmentOffensesSchema = S.object()
+	.additionalProperties(false)
+	.prop("categories", S.array().items(offenseCategorySchema).required())
+	.prop("uncategorized", S.array().items(offenseSchema).required())
+	.valueOf();
 
 const offensesRoutes: FastifyPluginAsync<OffensesOptions> = async (
 	app,

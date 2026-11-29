@@ -1,4 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
+import { S } from "fluent-json-schema";
+import { commandmentNumberParams } from "./commandments-schemas.ts";
 import type { CommandmentsService } from "./commandments-service.ts";
 import offensesRoutes from "./offenses/offenses-routes.ts";
 import type { OffensesService } from "./offenses/offenses-service.ts";
@@ -11,20 +13,10 @@ export interface CommandmentsOptions {
 	offenses: OffensesService;
 }
 
-const commandmentSchema = {
-	type: "object",
-	properties: {
-		id: { type: "integer" },
-		number: { type: "integer" },
-		text: { type: "string" },
-	},
-} as const;
-
-const commandmentNumberParams = {
-	type: "object",
-	required: ["number"],
-	properties: { number: { type: "integer", minimum: 1, maximum: 10 } },
-} as const;
+const commandmentSchema = S.object()
+	.prop("id", S.integer())
+	.prop("number", S.integer())
+	.prop("text", S.string());
 
 const commandmentsRoutes: FastifyPluginAsync<CommandmentsOptions> = async (
 	app,
@@ -34,7 +26,7 @@ const commandmentsRoutes: FastifyPluginAsync<CommandmentsOptions> = async (
 		"/",
 		{
 			schema: {
-				response: { 200: { type: "array", items: commandmentSchema } },
+				response: { 200: S.array().items(commandmentSchema).valueOf() },
 			},
 		},
 		async () => opts.commandments.list(),
@@ -45,7 +37,7 @@ const commandmentsRoutes: FastifyPluginAsync<CommandmentsOptions> = async (
 		{
 			schema: {
 				params: commandmentNumberParams,
-				response: { 200: commandmentSchema },
+				response: { 200: commandmentSchema.valueOf() },
 			},
 		},
 		async (request) => opts.commandments.getByNumber(request.params.number),
