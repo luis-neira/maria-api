@@ -64,23 +64,17 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
-			commandments: {
-				commandments: createCommandmentsService(
-					createCommandmentsRepository(db),
-				),
-				commandmentQuestions: createCommandmentQuestionsService(
-					createCommandmentQuestionsRepository(db),
-				),
-				offenses: createOffensesService(createOffensesRepository(db)),
-			},
-			churchPrecepts: {
-				churchPrecepts: createChurchPreceptsService(
-					createChurchPreceptsRepository(db),
-				),
-				churchPreceptQuestions: createChurchPreceptQuestionsService(
-					createChurchPreceptQuestionsRepository(db),
-				),
-			},
+			commandments: createCommandmentsService(createCommandmentsRepository(db)),
+			commandmentQuestions: createCommandmentQuestionsService(
+				createCommandmentQuestionsRepository(db),
+			),
+			offenses: createOffensesService(createOffensesRepository(db)),
+			churchPrecepts: createChurchPreceptsService(
+				createChurchPreceptsRepository(db),
+			),
+			churchPreceptQuestions: createChurchPreceptQuestionsService(
+				createChurchPreceptQuestionsRepository(db),
+			),
 		};
 	};
 
