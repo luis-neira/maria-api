@@ -53,7 +53,7 @@ export function buildApp({
 			callback(null, {
 				origin: ordinaryOptions ? false : origins,
 				methods: ["GET", "HEAD"],
-				allowedHeaders: ["x-api-key"],
+				allowedHeaders: [],
 				exposedHeaders: ["Allow", "WWW-Authenticate"],
 				maxAge: 600,
 			});

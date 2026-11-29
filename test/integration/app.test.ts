@@ -180,13 +180,13 @@ test("CORS permits configured browser origins and preflights without credentials
 		headers: {
 			origin,
 			"access-control-request-method": "GET",
-			"access-control-request-headers": "x-api-key",
+			"access-control-request-headers": "x-custom-header",
 		},
 	});
 	assert.equal(preflight.statusCode, 204);
 	assert.equal(preflight.headers["access-control-allow-origin"], origin);
 	assert.equal(preflight.headers["access-control-allow-methods"], "GET, HEAD");
-	assert.equal(preflight.headers["access-control-allow-headers"], "x-api-key");
+	assert.equal(preflight.headers["access-control-allow-headers"], "");
 	assert.equal(preflight.headers["access-control-max-age"], "600");
 	assert.equal(
 		preflight.headers["access-control-allow-credentials"],

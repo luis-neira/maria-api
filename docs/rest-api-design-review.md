@@ -6,7 +6,7 @@ The review covers commit `c5b984d` and uses the repository's stated scope as a p
 
 ## Routes and existing contract
 
-Each path below supports GET and HEAD. The API requires `x-api-key`. The separate `/health` route is public and reports process liveness. [Application registration](../src/app.ts#L56) · [API key hook](../src/plugins/api.ts#L15)
+Each path below supports GET and HEAD. The separate `/health` route reports process liveness. [Application registration](../src/app.ts#L56)
 
 | Path                                      | GET representation                                                            |
 | ----------------------------------------- | ----------------------------------------------------------------------------- |
