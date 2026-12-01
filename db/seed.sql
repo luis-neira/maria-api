@@ -39,10 +39,13 @@ FROM (VALUES
 JOIN commandments c ON c.number = q.commandment_number
 ON CONFLICT (commandment_id, question_position) DO UPDATE SET text = excluded.text;
 
+-- Source: Catechism of the Catholic Church, 2042–2043
+-- (https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_three/article_3/ii_the_precepts_of_the_church.html).
+-- §2043's duty to provide for the material needs of the Church is left out on purpose: the CCC does not number it as a precept.
 INSERT INTO church_precepts (number, text) VALUES
-  (1,  'To hear Mass on Sundays, and Holy Days of Obligation'),
-  (2,  'To confess one''s sins at least once a year'),
-  (3,  'To receive the Holy Eucharist during the Easter time'),
-  (4,  'To fast and abstain on the days appointed'),
-  (5,  'To provide for the needs of the Church')
+  (1,  'You shall attend Mass on Sundays and holy days of obligation.'),
+  (2,  'You shall confess your sins at least once a year.'),
+  (3,  'You shall humbly receive your Creator in Holy Communion at least during the Easter season.'),
+  (4,  'You shall keep holy the holy days of obligation.'),
+  (5,  'You shall observe the prescribed days of fasting and abstinence.')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text;

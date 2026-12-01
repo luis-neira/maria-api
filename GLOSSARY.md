@@ -1,6 +1,6 @@
 # Examination of Conscience
 
-A reference for a Catholic examination of conscience. It offers two separate examinations: one organised by the Ten Commandments and the Church precepts, and the Order of Penance form. The Commandment content is sourced from the USCCB's "A Brief Examination of Conscience Based on the Ten Commandments".
+A reference for a Catholic examination of conscience. It offers two separate examinations: one organised by the Ten Commandments and the Church precepts, and the Order of Penance form. The Commandment content is sourced from the USCCB's "A Brief Examination of Conscience Based on the Ten Commandments". The Church precept content is sourced from the Catechism of the Catholic Church (2042–2043).
 
 ## Language
 
@@ -23,5 +23,5 @@ One of the Ten Commandments in the Catholic numbering, identified by number 1–
 _Avoid_: Rule, precept
 
 **Church precept**:
-One of five obligations the Church places on Catholics, such as "To confess one's sins at least once a year", identified by number 1–5. It is not a Commandment, even where the two cover similar ground. It owns its Examination questions.
+One of five obligations the Church places on Catholics, such as "You shall confess your sins at least once a year", identified by number 1–5. It is not a Commandment, even where the two cover similar ground. It owns its Examination questions.
 _Avoid_: Precept (on its own), commandment of the Church, rule
