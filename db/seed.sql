@@ -1,8 +1,7 @@
--- Seed data transcribed from docs/Examination-of-Conscience-Ten-Commandments.pdf
--- (USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", 2013).
--- Idempotent: re-running updates text in place; rows removed here are NOT deleted from the database.
--- Run via `npm run db:seed` (psql, ON_ERROR_STOP=1, --single-transaction).
+-- WARNING: re-seeding never deletes rows. Anything removed from this file stays in the database.
 
+-- Source: USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", © 2013
+-- (Examination-of-Conscience-Ten-Commandments.pdf, kept outside this repo).
 INSERT INTO commandments (number, text) VALUES
   (1,  'I am the LORD thy God: thou shalt not have strange Gods before me'),
   (2,  'Thou shalt not take the Name of the LORD thy God in vain'),
@@ -16,6 +15,9 @@ INSERT INTO commandments (number, text) VALUES
   (10, 'Thou shalt not covet thy neighbor''s goods')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text;
 
+-- Source: USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", © 2013
+-- (Examination-of-Conscience-Ten-Commandments.pdf, kept outside this repo).
+-- The Third Commandment's first question leaves out the source's list of Holy Days on purpose.
 INSERT INTO commandment_questions (commandment_id, question_position, text)
 SELECT c.id, q.question_position, q.text
 FROM (VALUES
@@ -38,13 +40,11 @@ JOIN commandments c ON c.number = q.commandment_number
 ON CONFLICT (commandment_id, question_position) DO UPDATE SET text = excluded.text;
 
 
--- Offense categories and Offenses transcribed from docs/examination-of-conscience-10.md,
--- with the trailing "such as:" removed and typos corrected.
--- Commandments 6 and 9 have no Offenses in the source. Where the source has no sub-headings
--- (the Fifth, the Seventh and Tenth, the Eighth), Offenses are in no category. The Third's
--- heading names an act, so it is an Offense, not a category (see GLOSSARY.md).
--- Editing text inserts a new row; the old one remains until `npm run db:reset`.
-
+-- Source of Offense categories and Offenses: examination-of-conscience-10.md (kept outside this
+-- repo). Typos are corrected and the trailing "such as:" removed on purpose.
+-- Commandments 6 and 9 have no Offenses in the source.
+-- WARNING: renaming a category here adds an empty one, and its Offenses stay in the old one.
+-- Rename with an UPDATE migration as well.
 INSERT INTO offense_categories (commandment_id, text)
 SELECT c.id, oc.text
 FROM (VALUES
@@ -61,7 +61,8 @@ FROM (VALUES
 JOIN commandments c ON c.number = oc.commandment_number
 ON CONFLICT (commandment_id, text) DO NOTHING;
 
--- Offenses in a category.
+-- WARNING (all Offense inserts): editing an Offense's text here adds a row and keeps the old one,
+-- and moving it to another category is ignored. Make either change with an UPDATE migration as well.
 INSERT INTO offenses (commandment_id, offense_category_id, text)
 SELECT c.id, oc.id, o.text
 FROM (VALUES
@@ -120,7 +121,6 @@ JOIN commandments c ON c.number = o.commandment_number
 JOIN offense_categories oc ON oc.commandment_id = c.id AND oc.text = o.category_text
 ON CONFLICT (commandment_id, text) DO NOTHING;
 
--- Offenses in no category.
 INSERT INTO offenses (commandment_id, text)
 SELECT c.id, o.text
 FROM (VALUES
@@ -165,8 +165,7 @@ JOIN commandments c ON c.number = o.commandment_number
 ON CONFLICT (commandment_id, text) DO NOTHING;
 
 -- The source gives one list for the Seventh and Tenth. Each Commandment gets its own Offenses
--- with this wording (see docs/adr/0002-offenses-belong-to-one-commandment.md). Rows match on
--- text, so fix a wording with an UPDATE migration, not by editing it here alone.
+-- with this wording (see docs/adr/0002-offenses-belong-to-one-commandment.md).
 INSERT INTO offenses (commandment_id, text)
 SELECT c.id, o.text
 FROM (VALUES
