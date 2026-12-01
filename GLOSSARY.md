@@ -1,6 +1,6 @@
 # Examination of Conscience
 
-A reference for a Catholic examination of conscience. It offers two separate examinations: one organised by the Ten Commandments and the Church precepts, and the Order of Penance form. The Commandment content is sourced from the USCCB's "A Brief Examination of Conscience Based on the Ten Commandments". The Church precept content is sourced from the Catechism of the Catholic Church (2042–2043).
+A reference for a Catholic examination of conscience. It offers two separate examinations: one organised by the Ten Commandments and the Church precepts, and the Order of Penance form. The examination by Commandments and Church precepts takes every Commandment first, then every Church precept. The Commandment content is sourced from the USCCB's "A Brief Examination of Conscience Based on the Ten Commandments". The Church precept content is sourced from the Catechism of the Catholic Church (2042–2043).
 
 ## Language
 
