@@ -3,16 +3,16 @@
 -- Source: USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", © 2013
 -- (Examination-of-Conscience-Ten-Commandments.pdf, kept outside this repo).
 INSERT INTO commandments (number, text) VALUES
-  (1,  'I am the LORD thy God: thou shalt not have strange Gods before me'),
-  (2,  'Thou shalt not take the Name of the LORD thy God in vain'),
-  (3,  'Remember thou keep holy the Sabbath-Day'),
-  (4,  'Honor thy father and thy mother'),
-  (5,  'Thou shalt not kill'),
-  (6,  'Thou shalt not commit adultery'),
-  (7,  'Thou shalt not steal'),
-  (8,  'Thou shalt not bear false witness against thy neighbor'),
-  (9,  'Thou shalt not covet thy neighbor''s wife'),
-  (10, 'Thou shalt not covet thy neighbor''s goods')
+  (1,  'I am the LORD your God: you shall not have strange Gods before me'),
+  (2,  'You shall not take the Name of the LORD your God in vain'),
+  (3,  'Remember to keep holy the LORD''s Day'),
+  (4,  'Honor your father and your mother'),
+  (5,  'You shall not kill'),
+  (6,  'You shall not commit adultery'),
+  (7,  'You shall not steal'),
+  (8,  'You shall not bear false witness against your neighbor'),
+  (9,  'You shall not covet your neighbor''s spouse'),
+  (10, 'You shall not covet your neighbor''s goods')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text;
 
 -- Source: USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", © 2013
@@ -49,3 +49,24 @@ INSERT INTO church_precepts (number, text) VALUES
   (4,  'You shall keep holy the holy days of obligation.'),
   (5,  'You shall observe the prescribed days of fasting and abstinence.')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text;
+
+-- Wording written for this project in the style of the USCCB examination above, drawn from
+-- Catechism of the Catholic Church, 2042–2043 (same URL as the Church precepts). Not a quotation.
+-- Precept 1's first question overlaps the Third Commandment's first question on purpose.
+INSERT INTO church_precept_questions (church_precept_id, question_position, text)
+SELECT c.id, q.question_position, q.text
+FROM (VALUES
+  (1, 1, 'Have I missed Mass on a Sunday or Holy Day of Obligation without a serious reason?'),
+  (1, 2, 'Do I take part in Sunday Mass as a member of the gathered community, honoring the day of the Lord''s Resurrection?'),
+  (2, 1, 'Have I gone more than a year without confessing my sins?'),
+  (2, 2, 'Do I go to Confession to prepare myself to receive Holy Communion?'),
+  (2, 3, 'Do I see Confession as continuing the conversion begun in my Baptism?'),
+  (3, 1, 'Have I failed to receive Holy Communion at least once during the Easter season?'),
+  (4, 1, 'Have I treated a Holy Day of Obligation as an ordinary day?'),
+  (4, 2, 'Do I honor the mysteries of the Lord, the Virgin Mary, and the saints when the Church celebrates their feasts?'),
+  (5, 1, 'Have I failed, without a good reason, to keep the prescribed days of fasting and abstinence?'),
+  (5, 2, 'Do I use fasting and abstinence to prepare for the Church''s feasts?'),
+  (5, 3, 'Do I use fasting and abstinence to grow in mastery over my instincts and in freedom of heart?')
+) AS q (church_precept_number, question_position, text)
+JOIN church_precepts c ON c.number = q.church_precept_number
+ON CONFLICT (church_precept_id, question_position) DO UPDATE SET text = excluded.text;
