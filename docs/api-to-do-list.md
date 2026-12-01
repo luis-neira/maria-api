@@ -4,6 +4,7 @@
 - [ ] Clarify which IDs the client should use. Use the domain number for Commandment and Church precept URLs. Document whether database-generated IDs are safe for the client to store.
 - [x] Fix unsupported-method responses. Return 405 with Allow: GET, HEAD for known paths and 404 for unknown paths.
 - [x] Define a CORS policy for browser clients, including allowed origins, methods, and headers.
+- [ ] Seed the new Church precept question wording. Until then, every Church precept returns no questions.
 - [ ] Test the client’s main workflows. Cover loading a Commandment and its questions, loading a Church precept and its questions, and handling empty results and errors.
 
 ### Optional level 3 experiment
