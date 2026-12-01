@@ -30,11 +30,6 @@ function createApp() {
 				];
 			},
 		},
-		offenses: {
-			async listByCommandmentNumber() {
-				return { categories: [], uncategorized: [] };
-			},
-		},
 	});
 	return app;
 }

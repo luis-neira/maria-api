@@ -36,24 +36,9 @@ export interface Commandments {
 	text: string;
 }
 
-export interface OffenseCategories {
-	commandmentId: number;
-	id: Generated<number>;
-	text: string;
-}
-
-export interface Offenses {
-	commandmentId: number;
-	id: Generated<number>;
-	offenseCategoryId: number | null;
-	text: string;
-}
-
 export interface DB {
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	offenseCategories: OffenseCategories;
-	offenses: Offenses;
 }

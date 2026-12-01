@@ -21,11 +21,6 @@ test("resource routes and their nested routes are registered once", async (t) =>
 				return [];
 			},
 		},
-		offenses: {
-			async listByCommandmentNumber() {
-				return { categories: [], uncategorized: [] };
-			},
-		},
 		churchPrecepts: {
 			async list() {
 				return [];
@@ -44,7 +39,6 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	for (const url of [
 		"/api/commandments",
 		"/api/commandments/1/questions",
-		"/api/commandments/1/offenses",
 		"/api/church-precepts",
 		"/api/church-precepts/1/questions",
 	]) {

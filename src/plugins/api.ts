@@ -12,7 +12,6 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	const {
 		commandments,
 		commandmentQuestions,
-		offenses,
 		churchPrecepts,
 		churchPreceptQuestions,
 	} = opts;
@@ -24,7 +23,6 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		options: {
 			commandments,
 			commandmentQuestions,
-			offenses,
 			churchPrecepts,
 			churchPreceptQuestions,
 		},

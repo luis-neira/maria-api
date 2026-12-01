@@ -38,7 +38,7 @@ before(async () => {
 // Every test starts with empty tables and ids from 1. Tests insert their own rows; they don't load db/seed.sql.
 beforeEach(async () => {
 	await pglite.exec(
-		`TRUNCATE offenses, offense_categories, commandment_questions, commandments,
+		`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts RESTART IDENTITY`,
 	);
 });
@@ -84,31 +84,6 @@ async function insertQuestion(
      SELECT id, $2, $3 FROM commandments WHERE number = $1`,
 		[commandmentNumber, position, text],
 	);
-}
-
-async function insertCategory(commandmentNumber: number, text: string) {
-	await pglite.query(
-		`INSERT INTO offense_categories (commandment_id, text)
-     SELECT id, $2 FROM commandments WHERE number = $1`,
-		[commandmentNumber, text],
-	);
-}
-
-// With a category name, the Offense goes in that category of the same Commandment.
-// A category name that matches nothing is a mistake in the test, so it throws.
-async function insertOffense(
-	commandmentNumber: number,
-	text: string,
-	categoryText?: string,
-) {
-	const { affectedRows } = await pglite.query(
-		`INSERT INTO offenses (commandment_id, offense_category_id, text)
-     SELECT c.id, oc.id, $2 FROM commandments c
-     LEFT JOIN offense_categories oc ON oc.commandment_id = c.id AND oc.text = $3
-     WHERE c.number = $1 AND ($3::text IS NULL OR oc.id IS NOT NULL)`,
-		[commandmentNumber, text, categoryText ?? null],
-	);
-	assert.equal(affectedRows, 1, `no Offense inserted for "${text}"`);
 }
 
 test("/health is public", async (t) => {
@@ -281,7 +256,6 @@ test("method responses respect route patterns", async (t) => {
 		"/api/commandments",
 		"/api/commandments/99",
 		"/api/commandments/nope/questions",
-		"/api/commandments/1/offenses",
 		"/api/church-precepts",
 		"/api/church-precepts/99",
 		"/api/church-precepts/nope/questions",
@@ -617,212 +591,6 @@ test("questions for a missing commandment are a 404", async (t) => {
 		title: "Not Found",
 		status: 404,
 		detail: "Commandment 9 not found.",
-	});
-});
-
-test("offenses in no category come back alphabetically, with no categories", async (t) => {
-	await insertCommandment(1, "I am the Lord your God.");
-	await insertOffense(1, "Superstition");
-	await insertOffense(1, "Despair of God's mercy");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/1/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), {
-		categories: [],
-		uncategorized: [
-			{ id: 2, text: "Despair of God's mercy" },
-			{ id: 1, text: "Superstition" },
-		],
-	});
-});
-
-test("categories and the offenses in each come back alphabetically", async (t) => {
-	await insertCommandment(1, "I am the Lord your God.");
-	await insertCategory(1, "Those against Hope");
-	await insertCategory(1, "Those against Faith");
-	await insertOffense(
-		1,
-		"Willful doubt of any article of Faith",
-		"Those against Faith",
-	);
-	await insertOffense(1, "Heresy", "Those against Faith");
-	await insertOffense(1, "Presumption", "Those against Hope");
-	await insertOffense(1, "Despair of God's mercy", "Those against Hope");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/1/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), {
-		categories: [
-			{
-				id: 2,
-				text: "Those against Faith",
-				offenses: [
-					{ id: 2, text: "Heresy" },
-					{ id: 1, text: "Willful doubt of any article of Faith" },
-				],
-			},
-			{
-				id: 1,
-				text: "Those against Hope",
-				offenses: [
-					{ id: 4, text: "Despair of God's mercy" },
-					{ id: 3, text: "Presumption" },
-				],
-			},
-		],
-		uncategorized: [],
-	});
-});
-
-test("a category with no offenses is left out", async (t) => {
-	await insertCommandment(1, "I am the Lord your God.");
-	await insertCategory(1, "Those against Charity");
-	await insertCategory(1, "Those against Faith");
-	await insertOffense(1, "Heresy", "Those against Faith");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/1/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), {
-		categories: [
-			{
-				id: 2,
-				text: "Those against Faith",
-				offenses: [{ id: 1, text: "Heresy" }],
-			},
-		],
-		uncategorized: [],
-	});
-});
-
-test("a commandment with offenses in and out of categories fills both lists", async (t) => {
-	await insertCommandment(1, "I am the Lord your God.");
-	await insertCategory(1, "Those against Faith");
-	await insertOffense(
-		1,
-		"Willful doubt of any article of Faith",
-		"Those against Faith",
-	);
-	await insertOffense(1, "Superstition");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/1/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), {
-		categories: [
-			{
-				id: 1,
-				text: "Those against Faith",
-				offenses: [{ id: 1, text: "Willful doubt of any article of Faith" }],
-			},
-		],
-		uncategorized: [{ id: 2, text: "Superstition" }],
-	});
-});
-
-test("a commandment with no offenses has both lists empty", async (t) => {
-	await insertCommandment(6, "You shall not commit adultery.");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/6/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), { categories: [], uncategorized: [] });
-});
-
-test("the Seventh and Tenth Commandments each return their own Offenses with shared wording", async (t) => {
-	await insertCommandment(7, "You shall not steal.");
-	await insertCommandment(10, "You shall not covet your neighbor's goods.");
-	await insertOffense(7, "Envy");
-	await insertOffense(10, "Envy");
-	await insertOffense(10, "Greed");
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({
-		method: "GET",
-		url: "/api/commandments/7/offenses",
-	});
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), {
-		categories: [],
-		uncategorized: [{ id: 1, text: "Envy" }],
-	});
-
-	const tenth = await app.inject({
-		method: "GET",
-		url: "/api/commandments/10/offenses",
-	});
-	assert.equal(tenth.statusCode, 200);
-	assert.deepEqual(tenth.json(), {
-		categories: [],
-		uncategorized: [
-			{ id: 2, text: "Envy" },
-			{ id: 3, text: "Greed" },
-		],
-	});
-});
-
-test("offenses for a missing commandment are a 404, a number outside 1-10 is a 400", async (t) => {
-	const app = createApp();
-	t.after(() => app.close());
-
-	const missing = await app.inject({
-		method: "GET",
-		url: "/api/commandments/9/offenses",
-	});
-	assert.equal(missing.statusCode, 404);
-	assert.equal(
-		missing.headers["content-type"],
-		"application/problem+json; charset=utf-8",
-	);
-	assert.deepEqual(missing.json(), {
-		title: "Not Found",
-		status: 404,
-		detail: "Commandment 9 not found.",
-	});
-
-	const outOfRange = await app.inject({
-		method: "GET",
-		url: "/api/commandments/0/offenses",
-	});
-	assert.equal(outOfRange.statusCode, 400);
-	assert.deepEqual(outOfRange.json(), {
-		title: "Bad Request",
-		status: 400,
-		detail: "params/number must be >= 1",
-	});
-
-	const tooHigh = await app.inject({
-		method: "GET",
-		url: "/api/commandments/11/offenses",
-	});
-	assert.equal(tooHigh.statusCode, 400);
-	assert.deepEqual(tooHigh.json(), {
-		title: "Bad Request",
-		status: 400,
-		detail: "params/number must be <= 10",
 	});
 });
 

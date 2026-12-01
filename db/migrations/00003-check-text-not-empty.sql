@@ -6,11 +6,3 @@ ALTER TABLE commandments
 ALTER TABLE examination_questions
   DROP CONSTRAINT IF EXISTS examination_questions_text_not_empty,
   ADD CONSTRAINT examination_questions_text_not_empty CHECK (text <> '');
-
-ALTER TABLE offense_categories
-  DROP CONSTRAINT IF EXISTS offense_categories_text_not_empty,
-  ADD CONSTRAINT offense_categories_text_not_empty CHECK (text <> '');
-
-ALTER TABLE offenses
-  DROP CONSTRAINT IF EXISTS offenses_text_not_empty,
-  ADD CONSTRAINT offenses_text_not_empty CHECK (text <> '');

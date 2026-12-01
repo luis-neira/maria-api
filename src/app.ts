@@ -11,8 +11,6 @@ import { createChurchPreceptQuestionsRepository } from "./church-precepts/questi
 import { createChurchPreceptQuestionsService } from "./church-precepts/questions/church-precept-questions-service.ts";
 import { createCommandmentsRepository } from "./commandments/commandments-repository.ts";
 import { createCommandmentsService } from "./commandments/commandments-service.ts";
-import { createOffensesRepository } from "./commandments/offenses/offenses-repository.ts";
-import { createOffensesService } from "./commandments/offenses/offenses-service.ts";
 import { createCommandmentQuestionsRepository } from "./commandments/questions/commandment-questions-repository.ts";
 import { createCommandmentQuestionsService } from "./commandments/questions/commandment-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
@@ -68,7 +66,6 @@ export function buildApp({
 			commandmentQuestions: createCommandmentQuestionsService(
 				createCommandmentQuestionsRepository(db),
 			),
-			offenses: createOffensesService(createOffensesRepository(db)),
 			churchPrecepts: createChurchPreceptsService(
 				createChurchPreceptsRepository(db),
 			),
