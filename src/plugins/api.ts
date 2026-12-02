@@ -13,6 +13,7 @@ export interface ApiOptions
 const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	const {
 		catholicSocialTeachingThemes,
+		catholicSocialTeachingThemeQuestions,
 		commandments,
 		commandmentQuestions,
 		churchPrecepts,
@@ -25,6 +26,7 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		matchFilter: /^\/[^/]+\/[^/]+-routes\.ts$/,
 		options: {
 			catholicSocialTeachingThemes,
+			catholicSocialTeachingThemeQuestions,
 			commandments,
 			commandmentQuestions,
 			churchPrecepts,

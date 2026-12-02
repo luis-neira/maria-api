@@ -5,7 +5,10 @@ import Fastify, {
 	type FastifyServerOptions,
 } from "fastify";
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
+import { createCatholicSocialTeachingThemesRepository } from "./catholic-social-teaching-themes/catholic-social-teaching-themes-repository.ts";
 import { createCatholicSocialTeachingThemesService } from "./catholic-social-teaching-themes/catholic-social-teaching-themes-service.ts";
+import { createCatholicSocialTeachingThemeQuestionsRepository } from "./catholic-social-teaching-themes/questions/catholic-social-teaching-theme-questions-repository.ts";
+import { createCatholicSocialTeachingThemeQuestionsService } from "./catholic-social-teaching-themes/questions/catholic-social-teaching-theme-questions-service.ts";
 import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
@@ -63,8 +66,13 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
-			catholicSocialTeachingThemes:
-				createCatholicSocialTeachingThemesService(db),
+			catholicSocialTeachingThemes: createCatholicSocialTeachingThemesService(
+				createCatholicSocialTeachingThemesRepository(db),
+			),
+			catholicSocialTeachingThemeQuestions:
+				createCatholicSocialTeachingThemeQuestionsService(
+					createCatholicSocialTeachingThemeQuestionsRepository(db),
+				),
 			commandments: createCommandmentsService(createCommandmentsRepository(db)),
 			commandmentQuestions: createCommandmentQuestionsService(
 				createCommandmentQuestionsRepository(db),

@@ -1,22 +1,15 @@
-import { jsonArrayFrom } from "kysely/helpers/postgres";
-import type { Conn } from "#db/types.ts";
 import { AppError } from "../errors.ts";
+import type { CatholicSocialTeachingThemesRepository } from "./catholic-social-teaching-themes-repository.ts";
 
-export function createCatholicSocialTeachingThemesService(db: Conn) {
+export function createCatholicSocialTeachingThemesService(
+	repository: CatholicSocialTeachingThemesRepository,
+) {
 	return {
 		list() {
-			return db
-				.selectFrom("catholicSocialTeachingThemes")
-				.select(["id", "title", "order"])
-				.orderBy("order")
-				.execute();
+			return repository.list();
 		},
 		async getById(id: number) {
-			const theme = await db
-				.selectFrom("catholicSocialTeachingThemes")
-				.selectAll()
-				.where("id", "=", id)
-				.executeTakeFirst();
+			const theme = await repository.getById(id);
 
 			if (!theme) {
 				throw new AppError(
@@ -28,28 +21,16 @@ export function createCatholicSocialTeachingThemesService(db: Conn) {
 			return theme;
 		},
 		async listQuestions(id: number) {
-			const theme = await db
-				.selectFrom("catholicSocialTeachingThemes")
-				.select((eb) =>
-					jsonArrayFrom(
-						eb
-							.selectFrom("catholicSocialTeachingQuestions")
-							.select(["id", "themeId", "questionPosition", "text"])
-							.whereRef("themeId", "=", "catholicSocialTeachingThemes.id")
-							.orderBy("questionPosition"),
-					).as("questions"),
-				)
-				.where("id", "=", id)
-				.executeTakeFirst();
+			const questions = await repository.listQuestions(id);
 
-			if (!theme) {
+			if (!questions) {
 				throw new AppError(
 					"NOT_FOUND",
 					`Catholic Social Teaching theme ${id} not found.`,
 				);
 			}
 
-			return theme.questions;
+			return questions;
 		},
 	};
 }
