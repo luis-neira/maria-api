@@ -8,8 +8,14 @@ A Catholic examination of conscience is a reflection on one's conduct in prepara
 A question for a penitent reflecting on their conscience. It may contain more than one sentence and belongs to a Commandment, a Church precept, the Order of Penance form, a Catholic Social Teaching theme, or an examination intended for a particular audience.
 _Avoid_: Prompt, checklist item
 
+**Audience**:
+A group of people for whom a specific examination of conscience may be written, such as married people or priests. A person can belong to more than one Audience.
+
+**Audience group**:
+A category of related Audiences, such as Clerical state, which contains Bishop, Priest, and Deacon. Each Audience belongs to one Audience group.
+
 **Audience examination**:
-An examination of conscience intended for a particular audience, such as married or single persons. Each audience has one Audience examination, containing ordered Responsibilities, each with its own ordered Examination questions.
+An examination of conscience intended for one Audience, with ordered Responsibilities that each contain ordered Examination questions. An Audience may have at most one Audience examination.
 
 **Responsibility**:
 A heading within an Audience examination that groups Examination questions about a person's duties, such as responsibilities to God or to society. Each Audience examination has its own Responsibilities and Examination questions, even when their wording matches another examination.
