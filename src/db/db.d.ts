@@ -10,10 +10,10 @@ export type Generated<T> =
 		? ColumnType<S, I | undefined, U>
 		: ColumnType<T, T | undefined, T>;
 
-export interface AudienceExaminationQuestions {
+export interface AudienceExaminationResponsibilityQuestions {
 	id: Generated<number>;
 	questionPosition: number;
-	responsibilityId: number;
+	audienceExaminationResponsibilityId: number;
 	text: string;
 }
 
@@ -30,25 +30,25 @@ export interface AudienceExaminations {
 	title: string;
 }
 
-export interface AudienceGroups {
+export interface AudienceCategories {
 	key: string;
 	title: string;
 }
 
 export interface Audiences {
-	groupKey: string;
+	audienceCategoryKey: string;
 	key: string;
 	title: string;
 }
 
-export interface CatholicSocialTeachingQuestions {
+export interface SocialTeachingThemeQuestions {
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
-	themeId: number;
+	socialTeachingThemeId: number;
 }
 
-export interface CatholicSocialTeachingThemes {
+export interface SocialTeachingThemes {
 	id: Generated<number>;
 	order: number;
 	title: string;
@@ -80,39 +80,39 @@ export interface Commandments {
 	text: string;
 }
 
-export interface GospelSayingQuestions {
-	gospelSayingId: number;
+export interface OrderOfPenanceGospelSayingQuestions {
+	orderOfPenanceGospelSayingId: number;
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
 }
 
-export interface GospelSayings {
+export interface OrderOfPenanceGospelSayings {
 	citation: string;
 	id: Generated<number>;
 	number: number;
 	text: string;
 }
 
-export interface PreliminaryQuestions {
+export interface OrderOfPenancePreliminaryQuestions {
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
 }
 
 export interface DB {
-	audienceExaminationQuestions: AudienceExaminationQuestions;
+	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
 	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
 	audienceExaminations: AudienceExaminations;
-	audienceGroups: AudienceGroups;
+	audienceCategories: AudienceCategories;
 	audiences: Audiences;
-	catholicSocialTeachingQuestions: CatholicSocialTeachingQuestions;
-	catholicSocialTeachingThemes: CatholicSocialTeachingThemes;
+	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
+	socialTeachingThemes: SocialTeachingThemes;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	gospelSayingQuestions: GospelSayingQuestions;
-	gospelSayings: GospelSayings;
-	preliminaryQuestions: PreliminaryQuestions;
+	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
+	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
+	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
 }

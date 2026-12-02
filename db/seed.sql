@@ -74,19 +74,19 @@ ON CONFLICT (church_precept_id, question_position) DO UPDATE SET text = excluded
 -- Source: Form for the Examination of Conscience, The Order of Penance.
 -- Excerpts from the English translation of The Order of Penance © 2019, International Commission on English in the Liturgy Corporation. All rights reserved.
 -- This source and copyright notice also apply to the Gospel sayings and their questions below.
-INSERT INTO preliminary_questions (question_position, text) VALUES
+INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES
   (1, 'Do I come to the Sacrament of Penance with a sincere desire for purification, conversion, renewal of life, and deeper friendship with God, or do I consider it rather as a burden to be undertaken as seldom as possible?'),
   (2, 'Did I forget, or deliberately fail to mention any grave sins in previous confessions?'),
   (3, 'Have I performed the penance imposed on me? Have I made reparation for injuries committed? Have I put into practice the purpose of amendment of life, according to the Gospel?')
 ON CONFLICT (question_position) DO UPDATE SET text = excluded.text;
 
-INSERT INTO gospel_sayings (number, text, citation) VALUES
+INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES
   (1, 'You shall love the Lord your God with all your heart', 'Mt 22:37'),
   (2, 'This is my commandment, that you love one another as I have loved you', 'Jn 15:12'),
   (3, 'Whoever has my commandments and observes them is the one who loves me', 'Jn 14:21')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text, citation = excluded.citation;
 
-INSERT INTO gospel_saying_questions (gospel_saying_id, question_position, text)
+INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, question_position, text)
 SELECT s.id, q.question_position, q.text
 FROM (VALUES
   (1, 1, 'Is my heart directed to God, so that I truly love him above all things by the faithful keeping of his commandments, as a son loves his father, or am I more concerned with worldly matters? Do I have a right intention in what I do?'),
@@ -114,15 +114,15 @@ FROM (VALUES
   (3, 5, 'Have I acted contrary to my conscience through fear or hypocrisy?'),
   (3, 6, 'Have I always tried to act truly in the freedom of the children of God, according to the law of the Spirit, or am I the slave of any passion?')
 ) AS q (saying_number, question_position, text)
-JOIN gospel_sayings s ON s.number = q.saying_number
-ON CONFLICT (gospel_saying_id, question_position) DO UPDATE SET text = excluded.text;
+JOIN order_of_penance_gospel_sayings s ON s.number = q.saying_number
+ON CONFLICT (order_of_penance_gospel_saying_id, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.
 -- Copyright © 2010, United States Conference of Catholic Bishops, Washington, D.C. All rights reserved.
-INSERT INTO catholic_social_teaching_themes (title, "order")
+INSERT INTO social_teaching_themes (title, "order")
 SELECT seed.title,
-  CASE WHEN EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t."order" = seed.position)
-    THEN greatest(7, (SELECT coalesce(max("order"), 0) FROM catholic_social_teaching_themes)) + seed.position
+  CASE WHEN EXISTS (SELECT 1 FROM social_teaching_themes t WHERE t."order" = seed.position)
+    THEN greatest(7, (SELECT coalesce(max("order"), 0) FROM social_teaching_themes)) + seed.position
     ELSE seed.position END
 FROM (VALUES
   ('Life and Dignity of the Human Person', 1),
@@ -133,10 +133,10 @@ FROM (VALUES
   ('Solidarity', 6),
   ('Care for God’s Creation', 7)
 ) AS seed(title, position)
-WHERE NOT EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t.title = seed.title)
+WHERE NOT EXISTS (SELECT 1 FROM social_teaching_themes t WHERE t.title = seed.title)
 ON CONFLICT (title) DO NOTHING;
 
-INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text)
+INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text)
 SELECT t.id, q.question_position, q.text
 FROM (VALUES
   ('Life and Dignity of the Human Person', 1, 'Do I respect the life and dignity of every human person from conception through natural death?'),
@@ -167,8 +167,8 @@ FROM (VALUES
   ('Care for God’s Creation', 3, 'Do I litter? Live wastefully? Use energy too freely? Are there ways I could reduce consumption in my life?'),
   ('Care for God’s Creation', 4, 'Are there ways I could change my daily practices and those of my family, school, workplace, or community to better conserve the earth’s resources for future generations?')
 ) AS q (theme_title, question_position, text)
-JOIN catholic_social_teaching_themes t ON t.title = q.theme_title
-ON CONFLICT (theme_id, question_position) DO UPDATE SET text = excluded.text;
+JOIN social_teaching_themes t ON t.title = q.theme_title
+ON CONFLICT (social_teaching_theme_id, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Fr. Thomas Weinandy, examinations of conscience for married and single persons.
 -- Copyright, Fr. Thomas Weinandy. This resource may be reproduced and distributed
@@ -194,7 +194,7 @@ FROM (VALUES
 JOIN audience_examinations e ON e.audience_key = r.audience_key
 ON CONFLICT (audience_examination_id, position) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_questions (responsibility_id, question_position, text)
+INSERT INTO audience_examination_responsibility_questions (audience_examination_responsibility_id, question_position, text)
 SELECT r.id, q.question_position, q.text
 FROM (VALUES
   ('married', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I day dreamed or been present with a blank mind?'),
@@ -274,4 +274,4 @@ FROM (VALUES
 JOIN audience_examinations e ON e.audience_key = q.audience_key
 JOIN audience_examination_responsibilities r
   ON r.audience_examination_id = e.id AND r.position = q.responsibility_position
-ON CONFLICT (responsibility_id, question_position) DO UPDATE SET text = excluded.text;
+ON CONFLICT (audience_examination_responsibility_id, question_position) DO UPDATE SET text = excluded.text;

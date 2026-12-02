@@ -12,13 +12,18 @@ export function createCatholicSocialTeachingThemeQuestionsRepository(db: Conn) {
 	return {
 		async findByThemeId(id: number) {
 			const theme = await db
-				.selectFrom("catholicSocialTeachingThemes")
+				.selectFrom("socialTeachingThemes")
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
-							.selectFrom("catholicSocialTeachingQuestions")
-							.select(["id", "themeId", "questionPosition", "text"])
-							.whereRef("themeId", "=", "catholicSocialTeachingThemes.id")
+							.selectFrom("socialTeachingThemeQuestions")
+							.select([
+								"id",
+								"socialTeachingThemeId as themeId",
+								"questionPosition",
+								"text",
+							])
+							.whereRef("socialTeachingThemeId", "=", "socialTeachingThemes.id")
 							.orderBy("questionPosition"),
 					).as("questions"),
 				)

@@ -10,14 +10,14 @@ export function createCatholicSocialTeachingThemesRepository(db: Conn) {
 	return {
 		list() {
 			return db
-				.selectFrom("catholicSocialTeachingThemes")
+				.selectFrom("socialTeachingThemes")
 				.select(["id", "title", "order"])
 				.orderBy("order")
 				.execute();
 		},
 		getById(id: number) {
 			return db
-				.selectFrom("catholicSocialTeachingThemes")
+				.selectFrom("socialTeachingThemes")
 				.selectAll()
 				.where("id", "=", id)
 				.executeTakeFirst();

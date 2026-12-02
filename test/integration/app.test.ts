@@ -40,7 +40,7 @@ beforeEach(async () => {
 	await pglite.exec(
 		`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
-		catholic_social_teaching_questions, catholic_social_teaching_themes RESTART IDENTITY`,
+		social_teaching_theme_questions, social_teaching_themes RESTART IDENTITY`,
 	);
 });
 
@@ -107,8 +107,8 @@ test("the Catholic Social Teaching themes list is available when empty", async (
 });
 
 test("themes and questions are retrieved by ID and listed in order", async (t) => {
-	await pglite.exec(`INSERT INTO catholic_social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
-	INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
+	await pglite.exec(`INSERT INTO social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
+	INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 	const app = createApp();
 	t.after(() => app.close());
 	const list = await app.inject({
