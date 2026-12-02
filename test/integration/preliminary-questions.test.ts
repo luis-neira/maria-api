@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { applyMigrations, connect } from "@databases/pg-migrations";
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+
+const db = new PGlite();
+const server = new PGLiteSocketServer({ db, port: 0 });
+
+before(async () => {
+	await server.start();
+	const connection = connect({
+		connectionString: `postgres://postgres@${server.getServerConn()}/postgres?sslmode=disable`,
+		bigIntMode: "number",
+	});
+	try {
+		await applyMigrations({ connection, migrationsDirectory: "db/migrations" });
+	} finally {
+		await connection.dispose();
+	}
+});
+
+after(async () => {
+	await server.stop();
+	await db.close();
+});
+
+test("a Preliminary question cannot have empty text", async () => {
+	await assert.rejects(
+		db.query(
+			"INSERT INTO preliminary_questions (question_position, text) VALUES (1, '')",
+		),
+		{ code: "23514" },
+	);
+});
+
+test("Preliminary question positions must be unique", async () => {
+	await db.query(
+		"INSERT INTO preliminary_questions (question_position, text) VALUES (2, 'First?')",
+	);
+	await assert.rejects(
+		db.query(
+			"INSERT INTO preliminary_questions (question_position, text) VALUES (2, 'Second?')",
+		),
+		{ code: "23505" },
+	);
+});
+
+test("a Preliminary question position must be at least 1", async () => {
+	await assert.rejects(
+		db.query(
+			"INSERT INTO preliminary_questions (question_position, text) VALUES (0, 'Question?')",
+		),
+		{ code: "23514" },
+	);
+});

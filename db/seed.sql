@@ -70,3 +70,11 @@ FROM (VALUES
 ) AS q (church_precept_number, question_position, text)
 JOIN church_precepts c ON c.number = q.church_precept_number
 ON CONFLICT (church_precept_id, question_position) DO UPDATE SET text = excluded.text;
+
+-- Source: Form for the Examination of Conscience, The Order of Penance.
+-- Excerpts from the English translation of The Order of Penance © 2019, International Commission on English in the Liturgy Corporation. All rights reserved.
+INSERT INTO preliminary_questions (question_position, text) VALUES
+  (1, 'Do I come to the Sacrament of Penance with a sincere desire for purification, conversion, renewal of life, and deeper friendship with God, or do I consider it rather as a burden to be undertaken as seldom as possible?'),
+  (2, 'Did I forget, or deliberately fail to mention any grave sins in previous confessions?'),
+  (3, 'Have I performed the penance imposed on me? Have I made reparation for injuries committed? Have I put into practice the purpose of amendment of life, according to the Gospel?')
+ON CONFLICT (question_position) DO UPDATE SET text = excluded.text;
