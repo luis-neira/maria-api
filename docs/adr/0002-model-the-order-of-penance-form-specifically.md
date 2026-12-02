@@ -1,6 +1,6 @@
 # Model the Order of Penance form specifically, with Preliminary questions in their own table
 
-The Order of Penance form is a second examination, separate from the Commandments and Church precepts. Its source groups questions under three sayings of the Lord, not by Commandment, and one numbered item can touch several Commandments, so linking its questions to them would be our own editorial work. We model this one form with three tables: `preliminary_questions`, `gospel_sayings` and `gospel_saying_questions`. The Preliminary questions are a different kind of thing from the rest: they ask how a penitent approaches the Sacrament of Penance, are asked before all others, and sit under no Gospel saying. [Issue #31](https://github.com/luis-neira/maria-api/issues/31)
+The Order of Penance form is a second examination, separate from the Commandments and Church precepts. Its source groups questions under three sayings of the Lord, not by Commandment, and one numbered item can touch several Commandments, so linking its questions to them would be our own editorial work. We model this one form with three tables: `order_of_penance_preliminary_questions`, `order_of_penance_gospel_sayings` and `order_of_penance_gospel_saying_questions`. The Preliminary questions are a different kind of thing from the rest: they ask how a penitent approaches the Sacrament of Penance, are asked before all others, and sit under no Gospel saying. [Issue #31](https://github.com/luis-neira/maria-api/issues/31)
 
 ## Considered options
 

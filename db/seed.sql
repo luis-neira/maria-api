@@ -74,19 +74,19 @@ ON CONFLICT (church_precept_id, question_position) DO UPDATE SET text = excluded
 -- Source: Form for the Examination of Conscience, The Order of Penance.
 -- Excerpts from the English translation of The Order of Penance © 2019, International Commission on English in the Liturgy Corporation. All rights reserved.
 -- This source and copyright notice also apply to the Gospel sayings and their questions below.
-INSERT INTO preliminary_questions (question_position, text) VALUES
+INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES
   (1, 'Do I come to the Sacrament of Penance with a sincere desire for purification, conversion, renewal of life, and deeper friendship with God, or do I consider it rather as a burden to be undertaken as seldom as possible?'),
   (2, 'Did I forget, or deliberately fail to mention any grave sins in previous confessions?'),
   (3, 'Have I performed the penance imposed on me? Have I made reparation for injuries committed? Have I put into practice the purpose of amendment of life, according to the Gospel?')
 ON CONFLICT (question_position) DO UPDATE SET text = excluded.text;
 
-INSERT INTO gospel_sayings (number, text, citation) VALUES
+INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES
   (1, 'You shall love the Lord your God with all your heart', 'Mt 22:37'),
   (2, 'This is my commandment, that you love one another as I have loved you', 'Jn 15:12'),
   (3, 'Whoever has my commandments and observes them is the one who loves me', 'Jn 14:21')
 ON CONFLICT (number) DO UPDATE SET text = excluded.text, citation = excluded.citation;
 
-INSERT INTO gospel_saying_questions (gospel_saying_id, question_position, text)
+INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, question_position, text)
 SELECT s.id, q.question_position, q.text
 FROM (VALUES
   (1, 1, 'Is my heart directed to God, so that I truly love him above all things by the faithful keeping of his commandments, as a son loves his father, or am I more concerned with worldly matters? Do I have a right intention in what I do?'),
@@ -114,8 +114,8 @@ FROM (VALUES
   (3, 5, 'Have I acted contrary to my conscience through fear or hypocrisy?'),
   (3, 6, 'Have I always tried to act truly in the freedom of the children of God, according to the law of the Spirit, or am I the slave of any passion?')
 ) AS q (saying_number, question_position, text)
-JOIN gospel_sayings s ON s.number = q.saying_number
-ON CONFLICT (gospel_saying_id, question_position) DO UPDATE SET text = excluded.text;
+JOIN order_of_penance_gospel_sayings s ON s.number = q.saying_number
+ON CONFLICT (order_of_penance_gospel_saying_id, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.
 -- Copyright © 2010, United States Conference of Catholic Bishops, Washington, D.C. All rights reserved.
