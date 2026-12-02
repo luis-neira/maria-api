@@ -1,15 +1,18 @@
 import { fileURLToPath } from "node:url";
 import autoload from "@fastify/autoload";
 import type { FastifyPluginAsync } from "fastify";
+import type { CatholicSocialTeachingThemesOptions } from "../catholic-social-teaching-themes/catholic-social-teaching-themes-routes.ts";
 import type { ChurchPreceptsOptions } from "../church-precepts/church-precepts-routes.ts";
 import type { CommandmentsOptions } from "../commandments/commandments-routes.ts";
 
 export interface ApiOptions
-	extends CommandmentsOptions,
+	extends CatholicSocialTeachingThemesOptions,
+		CommandmentsOptions,
 		ChurchPreceptsOptions {}
 
 const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	const {
+		catholicSocialTeachingThemes,
 		commandments,
 		commandmentQuestions,
 		churchPrecepts,
@@ -21,6 +24,7 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		maxDepth: 1,
 		matchFilter: /^\/[^/]+\/[^/]+-routes\.ts$/,
 		options: {
+			catholicSocialTeachingThemes,
 			commandments,
 			commandmentQuestions,
 			churchPrecepts,

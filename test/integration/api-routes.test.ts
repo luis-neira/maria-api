@@ -8,6 +8,17 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	t.after(() => app.close());
 	app.register(apiRoutes, {
 		prefix: "/api",
+		catholicSocialTeachingThemes: {
+			async list() {
+				return [];
+			},
+			async getById() {
+				throw new Error("unused");
+			},
+			async listQuestions() {
+				return [];
+			},
+		},
 		commandments: {
 			async list() {
 				return [];

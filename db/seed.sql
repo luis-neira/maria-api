@@ -119,14 +119,21 @@ ON CONFLICT (gospel_saying_id, question_position) DO UPDATE SET text = excluded.
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.
 -- Copyright © 2010, United States Conference of Catholic Bishops, Washington, D.C. All rights reserved.
-INSERT INTO catholic_social_teaching_themes (title) VALUES
-  ('Life and Dignity of the Human Person'),
-  ('Call to Family, Community, and Participation'),
-  ('Rights and Responsibilities'),
-  ('Option for the Poor and Vulnerable'),
-  ('The Dignity of Work and the Rights of Workers'),
-  ('Solidarity'),
-  ('Care for God’s Creation')
+INSERT INTO catholic_social_teaching_themes (title, "order")
+SELECT seed.title,
+  CASE WHEN EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t."order" = seed.position)
+    THEN greatest(7, (SELECT coalesce(max("order"), 0) FROM catholic_social_teaching_themes)) + seed.position
+    ELSE seed.position END
+FROM (VALUES
+  ('Life and Dignity of the Human Person', 1),
+  ('Call to Family, Community, and Participation', 2),
+  ('Rights and Responsibilities', 3),
+  ('Option for the Poor and Vulnerable', 4),
+  ('The Dignity of Work and the Rights of Workers', 5),
+  ('Solidarity', 6),
+  ('Care for God’s Creation', 7)
+) AS seed(title, position)
+WHERE NOT EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t.title = seed.title)
 ON CONFLICT (title) DO NOTHING;
 
 INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text)

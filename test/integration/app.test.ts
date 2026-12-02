@@ -39,7 +39,8 @@ before(async () => {
 beforeEach(async () => {
 	await pglite.exec(
 		`TRUNCATE commandment_questions, commandments,
-		church_precept_questions, church_precepts RESTART IDENTITY`,
+		church_precept_questions, church_precepts,
+		catholic_social_teaching_questions, catholic_social_teaching_themes RESTART IDENTITY`,
 	);
 });
 
@@ -92,6 +93,71 @@ test("/health is public", async (t) => {
 
 	const res = await app.inject({ method: "GET", url: "/health" });
 	assert.equal(res.statusCode, 200);
+});
+
+test("the Catholic Social Teaching themes list is available when empty", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/api/catholic-social-teaching-themes",
+	});
+	assert.equal(res.statusCode, 200);
+	assert.deepEqual(res.json(), []);
+});
+
+test("themes and questions are retrieved by ID and listed in order", async (t) => {
+	await pglite.exec(`INSERT INTO catholic_social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
+	INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
+	const app = createApp();
+	t.after(() => app.close());
+	const list = await app.inject({
+		method: "GET",
+		url: "/api/catholic-social-teaching-themes",
+	});
+	assert.deepEqual(list.json(), [
+		{ id: 2, title: "First", order: 1 },
+		{ id: 1, title: "Second", order: 2 },
+	]);
+	const detail = await app.inject({
+		method: "GET",
+		url: "/api/catholic-social-teaching-themes/1",
+	});
+	assert.equal(detail.statusCode, 200);
+	assert.deepEqual(detail.json(), { id: 1, title: "Second", order: 2 });
+	const questions = await app.inject({
+		method: "GET",
+		url: "/api/catholic-social-teaching-themes/1/questions",
+	});
+	assert.deepEqual(questions.json(), [
+		{ id: 2, themeId: 1, questionPosition: 1, text: "First?" },
+		{ id: 1, themeId: 1, questionPosition: 2, text: "Second?" },
+	]);
+	const empty = await app.inject({
+		method: "GET",
+		url: "/api/catholic-social-teaching-themes/2/questions",
+	});
+	assert.deepEqual(empty.json(), []);
+	for (const suffix of ["", "/questions"]) {
+		assert.equal(
+			(
+				await app.inject({
+					method: "GET",
+					url: `/api/catholic-social-teaching-themes/999${suffix}`,
+				})
+			).statusCode,
+			404,
+		);
+		assert.equal(
+			(
+				await app.inject({
+					method: "GET",
+					url: `/api/catholic-social-teaching-themes/abc${suffix}`,
+				})
+			).statusCode,
+			400,
+		);
+	}
 });
 
 test("health responses carry the security policy", async (t) => {
