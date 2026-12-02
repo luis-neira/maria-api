@@ -162,3 +162,109 @@ FROM (VALUES
 ) AS q (theme_position, question_position, text)
 JOIN catholic_social_teaching_themes t ON t.position = q.theme_position
 ON CONFLICT (theme_id, question_position) DO UPDATE SET text = excluded.text;
+
+-- Source: Fr. Thomas Weinandy, examinations of conscience for married and single persons.
+-- Copyright, Fr. Thomas Weinandy. This resource may be reproduced and distributed
+-- free of charge by permission of the author.
+-- Source files: docs/resources/examination-of-conscience-married.md and
+-- docs/resources/examination-of-conscience-single.md (in the parent repository).
+INSERT INTO audience_examinations (audience_key, title) VALUES
+  ('married', 'An Examination of Conscience for Married Persons'),
+  ('single', 'An Examination of Conscience for Single Persons')
+ON CONFLICT (audience_key) DO UPDATE SET title = excluded.title;
+
+INSERT INTO audience_examination_responsibilities (audience_examination_id, position, title)
+SELECT e.id, r.position, r.title
+FROM (VALUES
+  ('married', 1, 'Responsibilities to God:'),
+  ('married', 2, 'Responsibilities to my spouse:'),
+  ('married', 3, 'Responsibilities to children:'),
+  ('married', 4, 'Responsibilities to society:'),
+  ('single', 1, 'Responsibilities to God:'),
+  ('single', 2, 'Responsibilities to others and to myself:'),
+  ('single', 3, 'Responsibilities to society:')
+) AS r (audience_key, position, title)
+JOIN audience_examinations e ON e.audience_key = r.audience_key
+ON CONFLICT (audience_examination_id, position) DO UPDATE SET title = excluded.title;
+
+INSERT INTO audience_examination_questions (responsibility_id, question_position, text)
+SELECT r.id, q.question_position, q.text
+FROM (VALUES
+  ('married', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I day dreamed or been present with a blank mind?'),
+  ('married', 1, 2, 'Have I prayed every day (15-20 minutes)?'),
+  ('married', 1, 3, 'Have I read the Bible? Have I studied the truths of our faith and allowed them to become more part of the way I think and act? Have I read any spiritual books or religious literature?'),
+  ('married', 1, 4, 'Have I told God that I want to love him with my whole heart, mind and strength? Do I hold any resentments toward God?'),
+  ('married', 1, 5, 'Have I recognized my need for Jesus and his salvation? Have I asked the Holy Spirit to empower me to live the Christian life, to be a proper husband/wife and parent?'),
+  ('married', 1, 6, 'Have I been financially generous to the Church? Have I participated in parish or religious activities?'),
+  ('married', 1, 7, 'Have I held resentments toward the Church or Church authorities? Have I forgiven them?'),
+  ('married', 2, 1, 'Have I cared for my spouse? Have I been generous with my time? Have I been affectionate and loving? Have I told my spouse that I love him or her?'),
+  ('married', 2, 2, 'Have I been concerned about the spiritual well-being of my spouse?'),
+  ('married', 2, 3, 'Have I listened to my spouse? Have I paid attention to his or her concerns, worries, and problems? Have I sought these out?'),
+  ('married', 2, 4, 'Have I allowed resentments and bitterness toward my spouse to take root in my mind? Have I nurtured these? Have I forgiven my spouse for the wrongs he or she has committed against me?'),
+  ('married', 2, 5, 'Have I allowed misunderstanding, miscommunication or accidents to cause anger and mistrust? Have I nurtured critical and negative thoughts about my spouse?'),
+  ('married', 2, 6, 'Have I manipulated my spouse in order to get my own way?'),
+  ('married', 2, 7, 'Have I tried to bully or overpower my spouse?'),
+  ('married', 2, 8, 'Have I spoken sharply or sarcastically to my spouse? Have I spoken in a demeaning or negative way? Have I injured my spouse through taunting and negative teasing? Have I called my spouse harsh names or used language that is not respectful?'),
+  ('married', 2, 9, 'Have I physically abused my spouse?'),
+  ('married', 2, 10, 'Have I gossiped about my spouse?'),
+  ('married', 2, 11, 'Have I undermined the authority and dignity of my spouse through disrespect and rebelliousness?'),
+  ('married', 2, 12, 'Have I been moody and sullen?'),
+  ('married', 2, 13, 'Have I bickered with my spouse out of stubbornness and selfishness?'),
+  ('married', 2, 14, 'Have I lied or been deceitful to my spouse?'),
+  ('married', 2, 15, 'Have I misused sexuality? Have I used sexual relations solely for my own selfish pleasure? Have I been too demanding in my desire for sexual fulfillment? Have I been loving and physically affectionate in my sexual relations or have I used sexual relations in a way that would be demeaning or disrespectful to my spouse? Have I refused sexual relations out of laziness, revenge or manipulation?'),
+  ('married', 2, 16, 'Have I refused to conceive children out of selfishness or material greed? Have I used artificial means of contraception?'),
+  ('married', 2, 17, 'Have I had an abortion or encouraged others to have one?'),
+  ('married', 2, 18, 'Have I masturbated?'),
+  ('married', 2, 19, 'Have I flirted or fostered improper relationships with someone else, either in my mind or through words and actions?'),
+  ('married', 2, 20, 'Have I used pornography: books, magazines or movies?'),
+  ('married', 2, 21, 'Have I committed adultery?'),
+  ('married', 2, 22, 'Have I misused alcohol or drugs?'),
+  ('married', 2, 23, 'Have I been financially responsible?'),
+  ('married', 3, 1, 'Have I cared for the spiritual needs of my children? Have I been a shepherd and guardian as God has appointed me? Have I tried to foster a Christian family where Jesus is Lord? Have I taught my children the Gospel and the commandments of God?'),
+  ('married', 3, 2, 'Have I prayed with them?'),
+  ('married', 3, 3, 'Have I been persistent and courageous in my training and teaching? Have I disciplined them when necessary? Have I been lazy and apathetic?'),
+  ('married', 3, 4, 'Have I talked with them to find out their problems, concerns and fears? Have I been affectionate toward them? Have I hugged them and told them that I love them? Have I played or recreated with them?'),
+  ('married', 3, 5, 'Have I been impatient and frustrated with them? Have I corrected them out of love in order to teach them what is right and good? Have I treated them with respect? Have I spoken to them in a sarcastic or demeaning way?'),
+  ('married', 3, 6, 'Have I held resentments against them? Have I forgiven them?'),
+  ('married', 3, 7, 'Have I been of one heart and mind with my spouse in the upbringing of the children? Or have I allowed disagreements and dissension to disrupt the training, educating and disciplining of our children?'),
+  ('married', 3, 8, 'Have I undermined the role of authority in the eyes of my children by speaking negatively against God, the Church, my spouse or others who hold legitimate authority over them?'),
+  ('married', 3, 9, 'Have I been a good Christian witness to my children in what I say and do? Or do I demand one standard for them and another for myself?'),
+  ('married', 3, 10, 'Have I been properly generous with my children regarding money and physical and material well-being? Have I been miserly? Have I been extravagant, thus spoiling them?'),
+  ('married', 4, 1, 'Have I been a Christian witness to those with whom I work or associate? Have I spoken to anyone about the Gospel and how important it is to believe in Jesus?'),
+  ('married', 4, 2, 'Have I held resentments and anger against those with whom I work, relatives or friends? Have I forgiven them?'),
+  ('married', 4, 3, 'Have I been unethical in my business dealings? Have I stolen or lied?'),
+  ('married', 4, 4, 'Have I allowed the Gospel to influence my political and social opinions?'),
+  ('married', 4, 5, 'Have I had a proper Christian concern for the poor and needy?'),
+  ('married', 4, 6, 'Have I paid my taxes?'),
+  ('married', 4, 7, 'Have I fostered or nurtured hatred toward my “political” enemies, either local, national or international?'),
+  ('married', 4, 8, 'Have I been prejudiced toward others because of race, color, religion or social status?'),
+  ('single', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I daydreamed or been present with a blank mind?'),
+  ('single', 1, 2, 'Have I prayed every day (15-20 minutes)?'),
+  ('single', 1, 3, 'Have I read the Bible? Have I studied the truths of our faith and allowed them to become more a part of the way I think and act? Have I read any spiritual books or religious literature?'),
+  ('single', 1, 4, 'Have I told God that I want to love him with my whole heart, mind and strength? Do I hold any resentments toward God?'),
+  ('single', 1, 5, 'Have I recognized my need for Jesus and his salvation? Have I asked the Holy Spirit to empower me to live the Christian life?'),
+  ('single', 1, 6, 'Have I been financially generous to the Church? Have I participated in parish or religious activities?'),
+  ('single', 1, 7, 'Have I held resentments toward the Church or Church authorities? Have I forgiven them?'),
+  ('single', 2, 1, 'Have I been rebellious, disobedient or disrespectful to anyone in authority?'),
+  ('single', 2, 2, 'Have I lied to or deceived others—friends, boss, or coworkers?'),
+  ('single', 2, 3, 'Have I been arrogant and stubborn?'),
+  ('single', 2, 4, 'Have I gotten angry or nurtured and held grudges and resentments?'),
+  ('single', 2, 5, 'Have I refused to forgive others—parents, relatives, employers, former friend, a former spouse? Have I cultivated hatred?'),
+  ('single', 2, 6, 'Have I felt sorry for myself or nurtured self-pity?'),
+  ('single', 2, 7, 'Have I engaged in sexual fantasies? Have I looked at others lustfully?'),
+  ('single', 2, 8, 'Have I read pornographic literature or looked at pornographic pictures, shows or movies?'),
+  ('single', 2, 9, 'Have I masturbated?'),
+  ('single', 2, 10, 'Have I lustfully kissed or sexually touched someone? Have I had sexual intercourse?'),
+  ('single', 2, 11, 'Have I had an abortion or encouraged another to have one?'),
+  ('single', 2, 12, 'Have I gossiped about others? Have I slandered anyone? Have I told lies about others? Have I mocked or made fun of others?'),
+  ('single', 3, 1, 'Have I been a Christian witness to those with whom I work or associate? Have I spoken to anyone about the Gospel and how important it is to believe in Jesus?'),
+  ('single', 3, 2, 'Have I allowed the Gospel to influence my political and social opinions?'),
+  ('single', 3, 3, 'Have I had a proper Christian concern for the poor and needy?'),
+  ('single', 3, 4, 'Have I paid my taxes?'),
+  ('single', 3, 5, 'Have I fostered or nurtured hatred toward my ‘political’ opponents, either local, national or international?'),
+  ('single', 3, 6, 'Have I been prejudiced toward others because of race, color, religion or social status?')
+) AS q (audience_key, responsibility_position, question_position, text)
+JOIN audience_examinations e ON e.audience_key = q.audience_key
+JOIN audience_examination_responsibilities r
+  ON r.audience_examination_id = e.id AND r.position = q.responsibility_position
+ON CONFLICT (responsibility_id, question_position) DO UPDATE SET text = excluded.text;
