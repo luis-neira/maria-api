@@ -36,6 +36,20 @@ export interface Commandments {
 	text: string;
 }
 
+export interface GospelSayingQuestions {
+	gospelSayingId: number;
+	id: Generated<number>;
+	questionPosition: number;
+	text: string;
+}
+
+export interface GospelSayings {
+	citation: string;
+	id: Generated<number>;
+	number: number;
+	text: string;
+}
+
 export interface PreliminaryQuestions {
 	id: Generated<number>;
 	questionPosition: number;
@@ -47,5 +61,7 @@ export interface DB {
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
+	gospelSayingQuestions: GospelSayingQuestions;
+	gospelSayings: GospelSayings;
 	preliminaryQuestions: PreliminaryQuestions;
 }
