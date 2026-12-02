@@ -14,7 +14,8 @@
 		"#src/*": "./src/*"
 	},
 	"scripts": {
-		"dev": "node --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty",
+		"dev": "node --env-file=.env --env-file-if-exists=.env.local src/server.ts | pino-pretty",
+		"dev:watch": "node --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty",
 		"start": "node src/server.ts",
 		"test": "borp",
 		"test:watch": "borp --watch",
