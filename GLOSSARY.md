@@ -1,27 +1,30 @@
 # Examination of Conscience
 
-A reference for a Catholic examination of conscience. It offers two separate examinations: one organised by the Ten Commandments and the Church precepts, and the Order of Penance form. The examination by Commandments and Church precepts takes every Commandment first, then every Church precept. The Commandment content is sourced from the USCCB's "A Brief Examination of Conscience Based on the Ten Commandments". The Church precept content is sourced from the Catechism of the Catholic Church (2042–2043).
+A Catholic examination of conscience is a reflection on one's conduct in preparation for the Sacrament of Penance. This context includes an examination grouped by the Ten Commandments and Church precepts, the Order of Penance form, and questions grouped by Catholic Social Teaching themes.
 
 ## Language
 
 **Examination question**:
-An ordered prompt a penitent asks themselves. It is either about exactly one Commandment or Church precept, and ordered within it, or part of the Order of Penance form, where it is linked to neither.
+A question for a penitent reflecting on their conscience. It belongs to a Commandment, a Church precept, the Order of Penance form, or a Catholic Social Teaching theme.
 _Avoid_: Prompt, checklist item
 
+**Catholic Social Teaching theme**:
+One of seven themes of Catholic Social Teaching that group Examination questions. An Examination question can contain more than one sentence.
+
 **Order of Penance form**:
-The examination of conscience proposed in The Order of Penance. It is separate from the examination by Commandments and Church precepts. It consists of the Preliminary questions, followed by three Gospel sayings with their Examination questions.
+A form of examination of conscience that opens with Preliminary questions and groups the remaining Examination questions under three Gospel sayings.
 
 **Gospel saying**:
-One of the three sayings of the Lord from the Gospels that head the questions of the Order of Penance form, such as "You shall love the Lord your God with all your heart" (Mt 22:37). It owns its Examination questions.
+One of the multiple sayings of the Lord that head groups of Examination questions in the Order of Penance form.
 _Avoid_: Section, category, group
 
 **Preliminary question**:
-One of the Examination questions of the Order of Penance form that a penitent asks before all others, about how they approach the Sacrament of Penance. It is under no Gospel saying. Preliminary questions are ordered.
+An opening Examination question in the Order of Penance form about the penitent's approach to the Sacrament of Penance.
 
 **Commandment**:
-One of the Ten Commandments in the Catholic numbering, identified by number 1–10 (the Ninth and Tenth are the two commandments against coveting). Other traditions' numberings are out of scope. It owns its Examination questions.
+One of the Ten Commandments in the Catholic numbering, in which the Ninth and Tenth concern coveting. A Commandment groups Examination questions on the duties it describes.
 _Avoid_: Rule, precept
 
 **Church precept**:
-One of five obligations the Church places on Catholics, such as "You shall confess your sins at least once a year", identified by number 1–5. It is not a Commandment, even where the two cover similar ground. It owns its Examination questions.
+One of five obligations the Church places on Catholics, such as confessing one's sins at least once a year. A Church precept groups Examination questions about that obligation.
 _Avoid_: Precept (on its own), commandment of the Church, rule

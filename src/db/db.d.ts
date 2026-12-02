@@ -10,6 +10,19 @@ export type Generated<T> =
 		? ColumnType<S, I | undefined, U>
 		: ColumnType<T, T | undefined, T>;
 
+export interface CatholicSocialTeachingQuestions {
+	id: Generated<number>;
+	questionPosition: number;
+	text: string;
+	themeId: number;
+}
+
+export interface CatholicSocialTeachingThemes {
+	id: Generated<number>;
+	position: number;
+	title: string;
+}
+
 export interface ChurchPreceptQuestions {
 	churchPreceptId: number;
 	id: Generated<number>;
@@ -57,6 +70,8 @@ export interface PreliminaryQuestions {
 }
 
 export interface DB {
+	catholicSocialTeachingQuestions: CatholicSocialTeachingQuestions;
+	catholicSocialTeachingThemes: CatholicSocialTeachingThemes;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
