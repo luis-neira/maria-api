@@ -80,21 +80,21 @@ export interface Commandments {
 	text: string;
 }
 
-export interface GospelSayingQuestions {
-	gospelSayingId: number;
+export interface OrderOfPenanceGospelSayingQuestions {
+	orderOfPenanceGospelSayingId: number;
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
 }
 
-export interface GospelSayings {
+export interface OrderOfPenanceGospelSayings {
 	citation: string;
 	id: Generated<number>;
 	number: number;
 	text: string;
 }
 
-export interface PreliminaryQuestions {
+export interface OrderOfPenancePreliminaryQuestions {
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
@@ -112,7 +112,7 @@ export interface DB {
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	gospelSayingQuestions: GospelSayingQuestions;
-	gospelSayings: GospelSayings;
-	preliminaryQuestions: PreliminaryQuestions;
+	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
+	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
+	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
 }
