@@ -8,7 +8,7 @@ export interface CatholicSocialTeachingThemeQuestionsOptions {
 
 const questionSchema = Type.Object({
 	id: Type.Optional(Type.Integer()),
-	churchPreceptId: Type.Optional(Type.Integer()),
+	themeId: Type.Integer(),
 	questionPosition: Type.Integer(),
 	text: Type.String(),
 });

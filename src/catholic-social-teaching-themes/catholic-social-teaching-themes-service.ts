@@ -20,18 +20,6 @@ export function createCatholicSocialTeachingThemesService(
 
 			return theme;
 		},
-		async listQuestions(id: number) {
-			const questions = await repository.listQuestions(id);
-
-			if (!questions) {
-				throw new AppError(
-					"NOT_FOUND",
-					`Catholic Social Teaching theme ${id} not found.`,
-				);
-			}
-
-			return questions;
-		},
 	};
 }
 

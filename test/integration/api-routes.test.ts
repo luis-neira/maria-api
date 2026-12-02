@@ -15,7 +15,9 @@ test("resource routes and their nested routes are registered once", async (t) =>
 			async getById() {
 				throw new Error("unused");
 			},
-			async listQuestions() {
+		},
+		catholicSocialTeachingThemeQuestions: {
+			async listbyThemeId() {
 				return [];
 			},
 		},
@@ -48,6 +50,8 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	});
 
 	for (const url of [
+		"/api/catholic-social-teaching-themes",
+		"/api/catholic-social-teaching-themes/1/questions",
 		"/api/commandments",
 		"/api/commandments/1/questions",
 		"/api/church-precepts",
