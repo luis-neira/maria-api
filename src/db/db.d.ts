@@ -50,7 +50,6 @@ export interface CatholicSocialTeachingQuestions {
 
 export interface CatholicSocialTeachingThemes {
 	id: Generated<number>;
-	position: number;
 	title: string;
 }
 

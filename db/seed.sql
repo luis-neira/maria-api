@@ -119,48 +119,48 @@ ON CONFLICT (gospel_saying_id, question_position) DO UPDATE SET text = excluded.
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.
 -- Copyright © 2010, United States Conference of Catholic Bishops, Washington, D.C. All rights reserved.
-INSERT INTO catholic_social_teaching_themes (position, title) VALUES
-  (1, 'Life and Dignity of the Human Person'),
-  (2, 'Call to Family, Community, and Participation'),
-  (3, 'Rights and Responsibilities'),
-  (4, 'Option for the Poor and Vulnerable'),
-  (5, 'The Dignity of Work and the Rights of Workers'),
-  (6, 'Solidarity'),
-  (7, 'Care for God’s Creation')
-ON CONFLICT (position) DO UPDATE SET title = excluded.title;
+INSERT INTO catholic_social_teaching_themes (title) VALUES
+  ('Life and Dignity of the Human Person'),
+  ('Call to Family, Community, and Participation'),
+  ('Rights and Responsibilities'),
+  ('Option for the Poor and Vulnerable'),
+  ('The Dignity of Work and the Rights of Workers'),
+  ('Solidarity'),
+  ('Care for God’s Creation')
+ON CONFLICT (title) DO NOTHING;
 
 INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text)
 SELECT t.id, q.question_position, q.text
 FROM (VALUES
-  (1, 1, 'Do I respect the life and dignity of every human person from conception through natural death?'),
-  (1, 2, 'Do I recognize the face of Christ reflected in all others around me whatever their race, class, age, or abilities?'),
-  (1, 3, 'Do I work to protect the dignity of others when it is being threatened?'),
-  (1, 4, 'Am I committed to both protecting human life and to ensuring that every human being is able to live in dignity?'),
-  (2, 1, 'Do I try to make positive contributions in my family and in my community?'),
-  (2, 2, 'Are my beliefs, attitudes, and choices such that they strengthen or undermine the institution of the family?'),
-  (2, 3, 'Am I aware of problems facing my local community and involved in efforts to find solutions? Do I stay informed and make my voice heard when needed?'),
-  (2, 4, 'Do I support the efforts of poor persons to work for change in their neighborhoods and communities? Do my attitudes and interactions empower or disempower others?'),
-  (3, 1, 'Do I recognize and respect the economic, social, political, and cultural rights of others?'),
-  (3, 2, 'Do I live in material comfort and excess while remaining insensitive to the needs of others whose rights are unfulfilled?'),
-  (3, 3, 'Do I take seriously my responsibility to ensure that the rights of persons in need are realized?'),
-  (3, 4, 'Do I urge those in power to implement programs and policies that give priority to the human dignity and rights of all, especially the vulnerable?'),
-  (4, 1, 'Do I give special attention to the needs of the poor and vulnerable in my community and in the world?'),
-  (4, 2, 'Am I disproportionately concerned for my own good at the expense of others?'),
-  (4, 3, 'Do I engage in service and advocacy work that protects the dignity of poor and vulnerable persons?'),
-  (5, 1, 'As a worker, do I give my employer a fair day’s work for my wages? As an owner, do I treat workers fairly?'),
-  (5, 2, 'Do I treat all workers with whom I interact with respect, no matter their position or class?'),
-  (5, 3, 'Do I support the rights of all workers to adequate wages, health insurance, vacation and sick leave? Do I affirm their right to form or join unions or worker associations?'),
-  (5, 4, 'Do my purchasing choices take into account the hands involved in the production of what I buy? When possible, do I buy products produced by workers whose rights and dignity were respected?'),
-  (6, 1, 'Does the way I spend my time reflect a genuine concern for others?'),
-  (6, 2, 'Is solidarity incorporated into my prayer and spirituality? Do I lift up vulnerable people throughout the world in my prayer, or is it reserved for only my personal concerns?'),
-  (6, 3, 'Am I attentive only to my local neighbors or also those across the globe?'),
-  (6, 4, 'Do I see all members of the human family as my brothers and sisters?'),
-  (7, 1, 'Do I live out my responsibility to care for God’s creation?'),
-  (7, 2, 'Do I see my care for creation as connected to my concern for poor persons, who are most at risk from environmental problems?'),
-  (7, 3, 'Do I litter? Live wastefully? Use energy too freely? Are there ways I could reduce consumption in my life?'),
-  (7, 4, 'Are there ways I could change my daily practices and those of my family, school, workplace, or community to better conserve the earth’s resources for future generations?')
-) AS q (theme_position, question_position, text)
-JOIN catholic_social_teaching_themes t ON t.position = q.theme_position
+  ('Life and Dignity of the Human Person', 1, 'Do I respect the life and dignity of every human person from conception through natural death?'),
+  ('Life and Dignity of the Human Person', 2, 'Do I recognize the face of Christ reflected in all others around me whatever their race, class, age, or abilities?'),
+  ('Life and Dignity of the Human Person', 3, 'Do I work to protect the dignity of others when it is being threatened?'),
+  ('Life and Dignity of the Human Person', 4, 'Am I committed to both protecting human life and to ensuring that every human being is able to live in dignity?'),
+  ('Call to Family, Community, and Participation', 1, 'Do I try to make positive contributions in my family and in my community?'),
+  ('Call to Family, Community, and Participation', 2, 'Are my beliefs, attitudes, and choices such that they strengthen or undermine the institution of the family?'),
+  ('Call to Family, Community, and Participation', 3, 'Am I aware of problems facing my local community and involved in efforts to find solutions? Do I stay informed and make my voice heard when needed?'),
+  ('Call to Family, Community, and Participation', 4, 'Do I support the efforts of poor persons to work for change in their neighborhoods and communities? Do my attitudes and interactions empower or disempower others?'),
+  ('Rights and Responsibilities', 1, 'Do I recognize and respect the economic, social, political, and cultural rights of others?'),
+  ('Rights and Responsibilities', 2, 'Do I live in material comfort and excess while remaining insensitive to the needs of others whose rights are unfulfilled?'),
+  ('Rights and Responsibilities', 3, 'Do I take seriously my responsibility to ensure that the rights of persons in need are realized?'),
+  ('Rights and Responsibilities', 4, 'Do I urge those in power to implement programs and policies that give priority to the human dignity and rights of all, especially the vulnerable?'),
+  ('Option for the Poor and Vulnerable', 1, 'Do I give special attention to the needs of the poor and vulnerable in my community and in the world?'),
+  ('Option for the Poor and Vulnerable', 2, 'Am I disproportionately concerned for my own good at the expense of others?'),
+  ('Option for the Poor and Vulnerable', 3, 'Do I engage in service and advocacy work that protects the dignity of poor and vulnerable persons?'),
+  ('The Dignity of Work and the Rights of Workers', 1, 'As a worker, do I give my employer a fair day’s work for my wages? As an owner, do I treat workers fairly?'),
+  ('The Dignity of Work and the Rights of Workers', 2, 'Do I treat all workers with whom I interact with respect, no matter their position or class?'),
+  ('The Dignity of Work and the Rights of Workers', 3, 'Do I support the rights of all workers to adequate wages, health insurance, vacation and sick leave? Do I affirm their right to form or join unions or worker associations?'),
+  ('The Dignity of Work and the Rights of Workers', 4, 'Do my purchasing choices take into account the hands involved in the production of what I buy? When possible, do I buy products produced by workers whose rights and dignity were respected?'),
+  ('Solidarity', 1, 'Does the way I spend my time reflect a genuine concern for others?'),
+  ('Solidarity', 2, 'Is solidarity incorporated into my prayer and spirituality? Do I lift up vulnerable people throughout the world in my prayer, or is it reserved for only my personal concerns?'),
+  ('Solidarity', 3, 'Am I attentive only to my local neighbors or also those across the globe?'),
+  ('Solidarity', 4, 'Do I see all members of the human family as my brothers and sisters?'),
+  ('Care for God’s Creation', 1, 'Do I live out my responsibility to care for God’s creation?'),
+  ('Care for God’s Creation', 2, 'Do I see my care for creation as connected to my concern for poor persons, who are most at risk from environmental problems?'),
+  ('Care for God’s Creation', 3, 'Do I litter? Live wastefully? Use energy too freely? Are there ways I could reduce consumption in my life?'),
+  ('Care for God’s Creation', 4, 'Are there ways I could change my daily practices and those of my family, school, workplace, or community to better conserve the earth’s resources for future generations?')
+) AS q (theme_title, question_position, text)
+JOIN catholic_social_teaching_themes t ON t.title = q.theme_title
 ON CONFLICT (theme_id, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Fr. Thomas Weinandy, examinations of conscience for married and single persons.
