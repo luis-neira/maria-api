@@ -119,10 +119,10 @@ ON CONFLICT (gospel_saying_id, question_position) DO UPDATE SET text = excluded.
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.
 -- Copyright © 2010, United States Conference of Catholic Bishops, Washington, D.C. All rights reserved.
-INSERT INTO catholic_social_teaching_themes (title, "order")
+INSERT INTO social_teaching_themes (title, "order")
 SELECT seed.title,
-  CASE WHEN EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t."order" = seed.position)
-    THEN greatest(7, (SELECT coalesce(max("order"), 0) FROM catholic_social_teaching_themes)) + seed.position
+  CASE WHEN EXISTS (SELECT 1 FROM social_teaching_themes t WHERE t."order" = seed.position)
+    THEN greatest(7, (SELECT coalesce(max("order"), 0) FROM social_teaching_themes)) + seed.position
     ELSE seed.position END
 FROM (VALUES
   ('Life and Dignity of the Human Person', 1),
@@ -133,10 +133,10 @@ FROM (VALUES
   ('Solidarity', 6),
   ('Care for God’s Creation', 7)
 ) AS seed(title, position)
-WHERE NOT EXISTS (SELECT 1 FROM catholic_social_teaching_themes t WHERE t.title = seed.title)
+WHERE NOT EXISTS (SELECT 1 FROM social_teaching_themes t WHERE t.title = seed.title)
 ON CONFLICT (title) DO NOTHING;
 
-INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text)
+INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text)
 SELECT t.id, q.question_position, q.text
 FROM (VALUES
   ('Life and Dignity of the Human Person', 1, 'Do I respect the life and dignity of every human person from conception through natural death?'),
@@ -167,8 +167,8 @@ FROM (VALUES
   ('Care for God’s Creation', 3, 'Do I litter? Live wastefully? Use energy too freely? Are there ways I could reduce consumption in my life?'),
   ('Care for God’s Creation', 4, 'Are there ways I could change my daily practices and those of my family, school, workplace, or community to better conserve the earth’s resources for future generations?')
 ) AS q (theme_title, question_position, text)
-JOIN catholic_social_teaching_themes t ON t.title = q.theme_title
-ON CONFLICT (theme_id, question_position) DO UPDATE SET text = excluded.text;
+JOIN social_teaching_themes t ON t.title = q.theme_title
+ON CONFLICT (social_teaching_theme_id, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Fr. Thomas Weinandy, examinations of conscience for married and single persons.
 -- Copyright, Fr. Thomas Weinandy. This resource may be reproduced and distributed

@@ -41,14 +41,14 @@ export interface Audiences {
 	title: string;
 }
 
-export interface CatholicSocialTeachingQuestions {
+export interface SocialTeachingThemeQuestions {
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
-	themeId: number;
+	socialTeachingThemeId: number;
 }
 
-export interface CatholicSocialTeachingThemes {
+export interface SocialTeachingThemes {
 	id: Generated<number>;
 	order: number;
 	title: string;
@@ -106,8 +106,8 @@ export interface DB {
 	audienceExaminations: AudienceExaminations;
 	audienceGroups: AudienceGroups;
 	audiences: Audiences;
-	catholicSocialTeachingQuestions: CatholicSocialTeachingQuestions;
-	catholicSocialTeachingThemes: CatholicSocialTeachingThemes;
+	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
+	socialTeachingThemes: SocialTeachingThemes;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
