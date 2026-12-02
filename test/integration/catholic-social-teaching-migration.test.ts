@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { migrateAndSeedTwice } from "./migration-helpers.ts";
 
 test("migration preserves existing themes and seeding preserves their order", async (t) => {
 	const db = new PGlite();
@@ -66,6 +67,7 @@ test("migration preserves existing themes and seeding preserves their order", as
 test("renaming Social Teaching tables preserves data and constraints", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
+
 	for (const file of [
 		"00010-create-catholic-social-teaching-supplement.sql",
 		"00013-remove-theme-position.sql",
@@ -73,6 +75,7 @@ test("renaming Social Teaching tables preserves data and constraints", async (t)
 	]) {
 		await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 	}
+
 	await db.exec(`INSERT INTO catholic_social_teaching_themes (title, "order") VALUES ('Solidarity', 6);
 		INSERT INTO catholic_social_teaching_questions (theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 	await db.exec(
@@ -131,15 +134,7 @@ test("renaming Social Teaching tables preserves data and constraints", async (t)
 test("fresh database can be seeded repeatedly with ordered Social Teaching content", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
-	const { readdir } = await import("node:fs/promises");
-	for (const file of (await readdir("db/migrations"))
-		.filter((name) => name.endsWith(".sql"))
-		.sort()) {
-		await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-	}
-	const seed = await readFile("db/seed.sql", "utf8");
-	await db.exec(seed);
-	await db.exec(seed);
+	await migrateAndSeedTwice(db);
 	const themes = await db.query(
 		'SELECT title, "order" FROM social_teaching_themes ORDER BY "order"',
 	);

@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { migrateAndSeedTwice } from "./migration-helpers.ts";
 
 test("renaming preserves Order of Penance content and relationships", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
+
 	for (const name of [
 		"00008-create-preliminary-questions.sql",
 		"00009-create-gospel-sayings.sql",
 	]) {
 		await db.exec(await readFile(`db/migrations/${name}`, "utf8"));
 	}
+
 	await db.exec(`
 		INSERT INTO preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?');
 		INSERT INTO gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation');
@@ -21,6 +24,15 @@ test("renaming preserves Order of Penance content and relationships", async (t) 
 	await db.exec(
 		await readFile("db/migrations/00015-rename-order-of-penance.sql", "utf8"),
 	);
+	const oldConstraints = await db.query(`
+		SELECT conname FROM pg_constraint
+		WHERE conrelid IN ('order_of_penance_preliminary_questions'::regclass,
+			'order_of_penance_gospel_sayings'::regclass,
+			'order_of_penance_gospel_saying_questions'::regclass)
+		AND (conname LIKE 'preliminary_questions_%' OR conname LIKE 'gospel_sayings_%'
+			OR conname LIKE 'gospel_saying_questions_%')
+	`);
+	assert.deepEqual(oldConstraints.rows, []);
 	assert.deepEqual(
 		(
 			await db.query(
@@ -45,14 +57,7 @@ test("renaming preserves Order of Penance content and relationships", async (t) 
 test("fresh initialization and repeated seeding retain Order of Penance content", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
-	for (const name of (await readdir("db/migrations"))
-		.filter((name) => name.endsWith(".sql"))
-		.sort()) {
-		await db.exec(await readFile(`db/migrations/${name}`, "utf8"));
-	}
-	const seed = await readFile("db/seed.sql", "utf8");
-	await db.exec(seed);
-	await db.exec(seed);
+	await migrateAndSeedTwice(db);
 	const result =
 		await db.query(`SELECT s.number, count(q.id)::integer AS questions
 		FROM order_of_penance_gospel_sayings s

@@ -23,3 +23,22 @@ ALTER TABLE order_of_penance_gospel_saying_questions RENAME CONSTRAINT gospel_sa
 ALTER SEQUENCE preliminary_questions_id_seq RENAME TO oop_preliminary_questions_id_seq;
 ALTER SEQUENCE gospel_sayings_id_seq RENAME TO oop_gospel_sayings_id_seq;
 ALTER SEQUENCE gospel_saying_questions_id_seq RENAME TO oop_gospel_saying_questions_id_seq;
+
+-- PostgreSQL 18 records NOT NULL constraints in pg_constraint; older versions do not.
+DO $$
+DECLARE
+  item record;
+BEGIN
+  FOR item IN
+    SELECT c.conrelid::regclass AS table_name, c.conname, a.attname
+    FROM pg_constraint c
+    JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+    WHERE c.contype = 'n'
+      AND ((c.conrelid = 'order_of_penance_preliminary_questions'::regclass AND c.conname LIKE 'preliminary_questions_%')
+        OR (c.conrelid = 'order_of_penance_gospel_sayings'::regclass AND c.conname LIKE 'gospel_sayings_%')
+        OR (c.conrelid = 'order_of_penance_gospel_saying_questions'::regclass AND c.conname LIKE 'gospel_saying_questions_%'))
+  LOOP
+    EXECUTE format('ALTER TABLE %s RENAME CONSTRAINT %I TO %I', item.table_name, item.conname, item.attname || '_not_null');
+  END LOOP;
+END;
+$$;

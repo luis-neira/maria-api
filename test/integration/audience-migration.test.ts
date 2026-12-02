@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { migrateAndSeedTwice } from "./migration-helpers.ts";
 
 test("audience migration preserves categories and ordered examination content", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
+
 	for (const file of [
 		"00011-create-audience-examinations.sql",
 		"00012-group-audiences.sql",
 	]) {
 		await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 	}
+
 	await db.exec(`
 		INSERT INTO audience_examinations (audience_key, title) VALUES ('priest', 'Examination');
 		INSERT INTO audience_examination_responsibilities (audience_examination_id, position, title)
@@ -69,15 +72,7 @@ test("audience migration preserves categories and ordered examination content", 
 test("fresh initialization and repeated seeding create audience examination content", async (t) => {
 	const db = new PGlite();
 	t.after(() => db.close());
-	const { readdir } = await import("node:fs/promises");
-	for (const file of (await readdir("db/migrations"))
-		.filter((name) => name.endsWith(".sql"))
-		.sort()) {
-		await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-	}
-	const seed = await readFile("db/seed.sql", "utf8");
-	await db.exec(seed);
-	await db.exec(seed);
+	await migrateAndSeedTwice(db);
 	const result = await db.query<{
 		key: string;
 		category: string;
