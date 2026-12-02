@@ -11,8 +11,9 @@ _Avoid_: Prompt, checklist item
 **Audience**:
 A group of people for whom a specific examination of conscience may be written, such as married people or priests. A person can belong to more than one Audience.
 
-**Audience group**:
-A category of related Audiences, such as Clerical state, which contains Bishop, Priest, and Deacon. Each Audience belongs to one Audience group.
+**Audience category**:
+A category of related Audiences, such as Clerical state, which contains Bishop, Priest, and Deacon. Each Audience belongs to one Audience category.
+_Avoid_: Audience group
 
 **Audience examination**:
 An examination of conscience intended for one Audience, with ordered Responsibilities that each contain ordered Examination questions. An Audience may have at most one Audience examination.
