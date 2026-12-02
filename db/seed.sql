@@ -194,7 +194,7 @@ FROM (VALUES
 JOIN audience_examinations e ON e.audience_key = r.audience_key
 ON CONFLICT (audience_examination_id, position) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_questions (responsibility_id, question_position, text)
+INSERT INTO audience_examination_responsibility_questions (audience_examination_responsibility_id, question_position, text)
 SELECT r.id, q.question_position, q.text
 FROM (VALUES
   ('married', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I day dreamed or been present with a blank mind?'),
@@ -274,4 +274,4 @@ FROM (VALUES
 JOIN audience_examinations e ON e.audience_key = q.audience_key
 JOIN audience_examination_responsibilities r
   ON r.audience_examination_id = e.id AND r.position = q.responsibility_position
-ON CONFLICT (responsibility_id, question_position) DO UPDATE SET text = excluded.text;
+ON CONFLICT (audience_examination_responsibility_id, question_position) DO UPDATE SET text = excluded.text;
