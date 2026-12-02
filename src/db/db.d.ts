@@ -36,9 +36,16 @@ export interface Commandments {
 	text: string;
 }
 
+export interface PreliminaryQuestions {
+	id: Generated<number>;
+	questionPosition: number;
+	text: string;
+}
+
 export interface DB {
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
+	preliminaryQuestions: PreliminaryQuestions;
 }
