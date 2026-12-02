@@ -6,14 +6,14 @@ These conventions apply to database objects added or renamed by contributors and
 
 Name each entity in the singular using the domain terms in `GLOSSARY.md`. Name its table with a plural entity name in lowercase `snake_case`. Include the parent or context when it identifies what the entity belongs to.
 
-| Entity | Table |
-| --- | --- |
-| Commandment | `commandments` |
-| Commandment Examination question | `commandment_questions` |
-| Order of Penance Gospel saying | `order_of_penance_gospel_sayings` |
-| Catholic Social Teaching theme | `social_teaching_themes` |
-| Catholic Social Teaching theme Examination question | `social_teaching_theme_questions` |
-| Audience examination Responsibility | `audience_examination_responsibilities` |
+| Entity                                              | Table                                   |
+| --------------------------------------------------- | --------------------------------------- |
+| Commandment                                         | `commandments`                          |
+| Commandment Examination question                    | `commandment_questions`                 |
+| Order of Penance Gospel saying                      | `order_of_penance_gospel_sayings`       |
+| Catholic Social Teaching theme                      | `social_teaching_themes`                |
+| Catholic Social Teaching theme Examination question | `social_teaching_theme_questions`       |
+| Audience examination Responsibility                 | `audience_examination_responsibilities` |
 
 The application is Catholic, so omit `catholic` from Social Teaching table names.
 
