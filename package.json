@@ -16,6 +16,7 @@
 	"scripts": {
 		"dev": "node --env-file=.env --env-file-if-exists=.env.local src/server.ts | pino-pretty",
 		"dev:watch": "node --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty",
+		"dev:all": "npx --yes concurrently --names db,api 'pglite-server --db=./data/pgdata --port=54329 --max-connections=10' 'node --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty'",
 		"start": "node src/server.ts",
 		"test": "borp",
 		"test:watch": "borp --watch",
