@@ -6,6 +6,10 @@ Return `undefined` when a repository lookup finds no matching resource. When the
 
 Follow `docs/coding-style.md` when adding or changing code.
 
+## Database naming
+
+Follow `docs/database-naming.md` when naming or renaming database tables, foreign keys, constraints, indexes, or sequences.
+
 ## API architecture
 
 Follow `docs/api-architecture.md` when adding or changing database-backed API resources or nested collections.
