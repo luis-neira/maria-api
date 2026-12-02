@@ -5,3 +5,7 @@ Return `undefined` when a repository lookup finds no matching resource. When the
 ## Coding style
 
 Follow `docs/coding-style.md` when adding or changing code.
+
+## API architecture
+
+Follow `docs/api-architecture.md` when adding or changing database-backed API resources or nested collections.
