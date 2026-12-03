@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type {
-	Commandment,
-	CommandmentsRepository,
-} from "#src/commandments/commandments-repository.ts";
+import type { CommandmentsRepository } from "#src/commandments/commandments-repository.ts";
+import type { Commandment } from "#src/commandments/commandments-schemas.ts";
 import { createCommandmentsService } from "#src/commandments/commandments-service.ts";
 import { AppError } from "#src/errors.ts";
 

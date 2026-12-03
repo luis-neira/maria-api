@@ -9,8 +9,18 @@ const questions = {
 		switch (number) {
 			case 1:
 				return [
-					{ id: 2, churchPreceptId: 8, questionPosition: 1, text: "First?" },
-					{ id: 1, churchPreceptId: 8, questionPosition: 2, text: "Second?" },
+					{
+						id: 2,
+						churchPreceptNumber: 1,
+						questionPosition: 1,
+						text: "First?",
+					},
+					{
+						id: 1,
+						churchPreceptNumber: 1,
+						questionPosition: 2,
+						text: "Second?",
+					},
 				];
 			case 2:
 				return [];
@@ -27,8 +37,8 @@ test("lists a Church precept's Examination questions in position order", async (
 	assert.deepEqual(
 		await churchPreceptQuestionsService.listByChurchPreceptNumber(1),
 		[
-			{ id: 2, churchPreceptId: 8, questionPosition: 1, text: "First?" },
-			{ id: 1, churchPreceptId: 8, questionPosition: 2, text: "Second?" },
+			{ id: 2, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
+			{ id: 1, churchPreceptNumber: 1, questionPosition: 2, text: "Second?" },
 		],
 	);
 });
