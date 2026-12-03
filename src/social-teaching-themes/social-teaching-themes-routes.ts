@@ -41,7 +41,7 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 	);
 
 	app.register(socialTeachingThemeQuestionsRoutes, {
-		prefix: "/:id/questions",
+		prefix: "/:socialTeachingThemeId/questions",
 		socialTeachingThemeQuestions: opts.socialTeachingThemeQuestions,
 	});
 };

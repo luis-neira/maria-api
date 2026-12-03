@@ -238,14 +238,14 @@ async function insertChurchPrecept(number: number, text: string) {
 }
 
 async function insertChurchPreceptQuestion(
-	churchPreceptId: number,
+	churchPreceptNumber: number,
 	position: number,
 	text: string,
 ) {
 	await pglite.query(
-		`INSERT INTO church_precept_questions (church_precept_id, question_position, text)
+		`INSERT INTO church_precept_questions (church_precept_number, question_position, text)
 		VALUES ($1, $2, $3)`,
-		[churchPreceptId, position, text],
+		[churchPreceptNumber, position, text],
 	);
 }
 
@@ -304,8 +304,8 @@ test("themes and questions are retrieved by ID and listed in order", async (t) =
 		url: "/api/social-teaching-themes/1/questions",
 	});
 	assert.deepEqual(questions.json(), [
-		{ id: 2, themeId: 1, questionPosition: 1, text: "First?" },
-		{ id: 1, themeId: 1, questionPosition: 2, text: "Second?" },
+		{ id: 2, socialTeachingThemeId: 1, questionPosition: 1, text: "First?" },
+		{ id: 1, socialTeachingThemeId: 1, questionPosition: 2, text: "Second?" },
 	]);
 	const empty = await app.inject({
 		method: "GET",
@@ -713,15 +713,15 @@ test("an invalid Church precept number returns a 400 problem response", async (t
 	const app = createApp();
 	t.after(() => app.close());
 
-	for (const [number, detail] of [
-		["0", "params/number must be >= 1"],
-		["6", "params/number must be <= 5"],
-		["2.5", "params/number must be integer"],
-		["abc", "params/number must be integer"],
+	for (const [number, validation] of [
+		["0", "must be >= 1"],
+		["6", "must be <= 5"],
+		["2.5", "must be integer"],
+		["abc", "must be integer"],
 	]) {
-		for (const url of [
-			`/api/church-precepts/${number}`,
-			`/api/church-precepts/${number}/questions`,
+		for (const [url, parameter] of [
+			[`/api/church-precepts/${number}`, "number"],
+			[`/api/church-precepts/${number}/questions`, "churchPreceptNumber"],
 		]) {
 			const res = await app.inject({ method: "GET", url });
 			assert.equal(res.statusCode, 400, url);
@@ -733,7 +733,7 @@ test("an invalid Church precept number returns a 400 problem response", async (t
 			assert.deepEqual(res.json(), {
 				title: "Bad Request",
 				status: 400,
-				detail,
+				detail: `params/${parameter} ${validation}`,
 			});
 		}
 	}
@@ -742,9 +742,9 @@ test("an invalid Church precept number returns a 400 problem response", async (t
 test("questions for the requested Church precept are ordered by position", async (t) => {
 	await insertChurchPrecept(2, "Second");
 	await insertChurchPrecept(1, "First");
-	await insertChurchPreceptQuestion(1, 2, "Second question?");
-	await insertChurchPreceptQuestion(2, 1, "Another Church precept's question?");
-	await insertChurchPreceptQuestion(1, 1, "First question?");
+	await insertChurchPreceptQuestion(2, 2, "Second question?");
+	await insertChurchPreceptQuestion(1, 1, "Another Church precept's question?");
+	await insertChurchPreceptQuestion(2, 1, "First question?");
 	const app = createApp();
 	t.after(() => app.close());
 
@@ -754,10 +754,15 @@ test("questions for the requested Church precept are ordered by position", async
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), [
-		{ id: 3, churchPreceptId: 1, questionPosition: 1, text: "First question?" },
+		{
+			id: 3,
+			churchPreceptNumber: 2,
+			questionPosition: 1,
+			text: "First question?",
+		},
 		{
 			id: 1,
-			churchPreceptId: 1,
+			churchPreceptNumber: 2,
 			questionPosition: 2,
 			text: "Second question?",
 		},

@@ -36,7 +36,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 	);
 
 	app.register(churchPreceptQuestionsRoutes, {
-		prefix: "/:number/questions",
+		prefix: "/:churchPreceptNumber/questions",
 		churchPreceptQuestions: opts.churchPreceptQuestions,
 	});
 };
