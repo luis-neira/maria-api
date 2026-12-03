@@ -9,6 +9,7 @@ import examinationRoutes, {
 export interface AudiencesOptions extends ExaminationOptions {
 	audiences: AudiencesService;
 }
+
 const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 	app,
 	opts,
@@ -18,6 +19,7 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		{ schema: { response: { 200: Type.Array(Audience) } } },
 		async () => opts.audiences.list(),
 	);
+
 	app.get(
 		"/:key",
 		{
@@ -28,6 +30,7 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		},
 		async (request) => opts.audiences.getByKey(request.params.key),
 	);
+
 	app.register(examinationRoutes, {
 		prefix: "/:key/examination",
 		examination: opts.examination,
@@ -35,4 +38,5 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		responsibilityQuestions: opts.responsibilityQuestions,
 	});
 };
+
 export default routes;

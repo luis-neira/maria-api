@@ -16,6 +16,7 @@ export function createResponsibilityQuestionsService(
 			}
 
 			const href = `/api/audiences/${encodeURIComponent(key)}/examination/responsibilities/${id}`;
+
 			return questions.map((question) => ({
 				...question,
 				links: [{ rel: "responsibility", href, action: "GET" as const }],
@@ -23,6 +24,7 @@ export function createResponsibilityQuestionsService(
 		},
 	};
 }
+
 export type ResponsibilityQuestionsService = ReturnType<
 	typeof createResponsibilityQuestionsService
 >;

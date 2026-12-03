@@ -6,9 +6,11 @@ import type { AudienceCategoriesService } from "./audience-categories-service.ts
 import categoryAudiencesRoutes, {
 	type CategoryAudiencesOptions,
 } from "./audiences/category-audiences-routes.ts";
+
 export interface AudienceCategoriesOptions extends CategoryAudiencesOptions {
 	audienceCategories: AudienceCategoriesService;
 }
+
 const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 	app,
 	opts,
@@ -18,6 +20,7 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 		{ schema: { response: { 200: Type.Array(AudienceCategory) } } },
 		async () => opts.audienceCategories.list(),
 	);
+
 	app.get(
 		"/:key",
 		{
@@ -28,9 +31,11 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 		},
 		async (request) => opts.audienceCategories.getByKey(request.params.key),
 	);
+
 	app.register(categoryAudiencesRoutes, {
 		prefix: "/:key/audiences",
 		categoryAudiences: opts.categoryAudiences,
 	});
 };
+
 export default routes;

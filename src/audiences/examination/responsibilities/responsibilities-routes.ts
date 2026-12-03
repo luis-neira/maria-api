@@ -11,6 +11,7 @@ export interface ResponsibilitiesOptions
 	extends ResponsibilityQuestionsOptions {
 	responsibilities: ResponsibilitiesService;
 }
+
 const Responsibility = Type.Object({
 	id: Type.Integer(),
 	audienceExaminationId: Type.Integer(),
@@ -24,6 +25,7 @@ const Responsibility = Type.Object({
 		}),
 	),
 });
+
 const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 	app,
 	opts,
@@ -32,6 +34,7 @@ const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 		prefix: "/:responsibilityId/questions",
 		responsibilityQuestions: opts.responsibilityQuestions,
 	});
+
 	app.get(
 		"/",
 		{
@@ -43,6 +46,7 @@ const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 		async (request) =>
 			opts.responsibilities.listByAudienceKey(request.params.key),
 	);
+
 	app.get(
 		"/:responsibilityId",
 		{
@@ -61,4 +65,5 @@ const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 			),
 	);
 };
+
 export default routes;

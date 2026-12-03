@@ -3,6 +3,7 @@ import type { AudienceCategoriesRepository } from "./audience-categories-reposit
 
 function withLinks(category: { key: string; title: string }) {
 	const path = `/api/audience-categories/${encodeURIComponent(category.key)}`;
+
 	return {
 		...category,
 		links: [
@@ -15,6 +16,7 @@ function withLinks(category: { key: string; title: string }) {
 		],
 	};
 }
+
 export function createAudienceCategoriesService(
 	repository: AudienceCategoriesRepository,
 ) {
@@ -33,6 +35,7 @@ export function createAudienceCategoriesService(
 		},
 	};
 }
+
 export type AudienceCategoriesService = ReturnType<
 	typeof createAudienceCategoriesService
 >;

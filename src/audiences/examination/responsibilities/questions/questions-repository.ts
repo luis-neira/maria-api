@@ -28,10 +28,12 @@ export function createResponsibilityQuestionsRepository(db: Conn) {
 				.where("audienceExaminations.audienceKey", "=", key)
 				.where("audienceExaminationResponsibilities.id", "=", id)
 				.executeTakeFirst();
+
 			return responsibility?.questions;
 		},
 	};
 }
+
 export type ResponsibilityQuestionsRepository = ReturnType<
 	typeof createResponsibilityQuestionsRepository
 >;

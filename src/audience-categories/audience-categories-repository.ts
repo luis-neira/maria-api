@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+
 export function createAudienceCategoriesRepository(db: Conn) {
 	return {
 		list: () =>
@@ -15,6 +16,7 @@ export function createAudienceCategoriesRepository(db: Conn) {
 				.executeTakeFirst(),
 	};
 }
+
 export type AudienceCategoriesRepository = ReturnType<
 	typeof createAudienceCategoriesRepository
 >;

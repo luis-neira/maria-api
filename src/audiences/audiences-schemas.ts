@@ -5,6 +5,7 @@ const Link = Type.Object({
 	href: Type.String(),
 	action: Type.Literal("GET"),
 });
+
 export const Audience = Type.Object({
 	key: Type.String(),
 	audienceCategoryKey: Type.String(),

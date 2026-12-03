@@ -1,6 +1,7 @@
 import { audienceWithLinks } from "../../audiences/audiences-service.ts";
 import { AppError } from "../../errors.ts";
 import type { CategoryAudiencesRepository } from "./category-audiences-repository.ts";
+
 export function createCategoryAudiencesService(
 	repository: CategoryAudiencesRepository,
 ) {
@@ -16,6 +17,7 @@ export function createCategoryAudiencesService(
 		},
 	};
 }
+
 export type CategoryAudiencesService = ReturnType<
 	typeof createCategoryAudiencesService
 >;

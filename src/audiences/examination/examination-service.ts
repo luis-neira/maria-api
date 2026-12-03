@@ -14,7 +14,9 @@ export function createExaminationService(repository: ExaminationRepository) {
 			}
 
 			const audience = `/api/audiences/${encodeURIComponent(examination.audienceKey)}`;
+
 			const self = `${audience}/examination`;
+
 			return {
 				...examination,
 				links: [

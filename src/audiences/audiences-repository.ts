@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+
 export function audiencesQuery(db: Conn) {
 	return db
 		.selectFrom("audiences")
@@ -22,4 +23,5 @@ export function createAudiencesRepository(db: Conn) {
 			audiencesQuery(db).where("audiences.key", "=", key).executeTakeFirst(),
 	};
 }
+
 export type AudiencesRepository = ReturnType<typeof createAudiencesRepository>;

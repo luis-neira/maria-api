@@ -7,6 +7,7 @@ import type { ResponsibilityQuestionsService } from "./questions-service.ts";
 export interface ResponsibilityQuestionsOptions {
 	responsibilityQuestions: ResponsibilityQuestionsService;
 }
+
 const routes: FastifyPluginAsyncTypebox<
 	ResponsibilityQuestionsOptions
 > = async (app, opts) => {
@@ -44,4 +45,5 @@ const routes: FastifyPluginAsyncTypebox<
 			),
 	);
 };
+
 export default routes;

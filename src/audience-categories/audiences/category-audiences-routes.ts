@@ -3,9 +3,11 @@ import { Type } from "typebox";
 
 import { Audience } from "../../audiences/audiences-schemas.ts";
 import type { CategoryAudiencesService } from "./category-audiences-service.ts";
+
 export interface CategoryAudiencesOptions {
 	categoryAudiences: CategoryAudiencesService;
 }
+
 const routes: FastifyPluginAsyncTypebox<CategoryAudiencesOptions> = async (
 	app,
 	opts,
@@ -22,4 +24,5 @@ const routes: FastifyPluginAsyncTypebox<CategoryAudiencesOptions> = async (
 			opts.categoryAudiences.listByCategoryKey(request.params.key),
 	);
 };
+
 export default routes;

@@ -11,7 +11,9 @@ function withLinks(
 	},
 ) {
 	const examination = `/api/audiences/${encodeURIComponent(key)}/examination`;
+
 	const self = `${examination}/responsibilities/${responsibility.id}`;
+
 	return {
 		...responsibility,
 		links: [
@@ -21,6 +23,7 @@ function withLinks(
 		],
 	};
 }
+
 export function createResponsibilitiesService(
 	repository: ResponsibilitiesRepository,
 ) {
@@ -50,6 +53,7 @@ export function createResponsibilitiesService(
 		},
 	};
 }
+
 export type ResponsibilitiesService = ReturnType<
 	typeof createResponsibilitiesService
 >;

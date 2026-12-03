@@ -1,5 +1,6 @@
 import { AppError } from "../errors.ts";
 import type { AudiencesRepository } from "./audiences-repository.ts";
+
 export function audienceWithLinks({
 	examinationId,
 	...audience
@@ -10,6 +11,7 @@ export function audienceWithLinks({
 	examinationId: number | null;
 }) {
 	const path = `/api/audiences/${encodeURIComponent(audience.key)}`;
+
 	const links: { rel: string; href: string; action: "GET" }[] = [
 		{ rel: "self", href: path, action: "GET" },
 		{
@@ -29,6 +31,7 @@ export function audienceWithLinks({
 
 	return { ...audience, links };
 }
+
 export function createAudiencesService(repository: AudiencesRepository) {
 	return {
 		async list() {
@@ -45,4 +48,5 @@ export function createAudiencesService(repository: AudiencesRepository) {
 		},
 	};
 }
+
 export type AudiencesService = ReturnType<typeof createAudiencesService>;
