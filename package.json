@@ -50,6 +50,8 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@electric-sql/pglite": "0.6.0",
 		"@electric-sql/pglite-socket": "0.3.0",
 		"@tsconfig/node-ts": "^23.6.5",
