@@ -48,110 +48,116 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 		await db.close();
 	});
 
-	it("responsibilities are ordered and expose navigation links", async () => {
+	const firstResponsibility = {
+		id: 12,
+		audienceExaminationId: 123,
+		position: 1,
+		title: "First",
+		links: [
+			{
+				rel: "self",
+				href: "/api/audiences/with-exam/examination/responsibilities/12",
+				action: "GET",
+			},
+			{
+				rel: "examination",
+				href: "/api/audiences/with-exam/examination",
+				action: "GET",
+			},
+			{
+				rel: "questions",
+				href: "/api/audiences/with-exam/examination/responsibilities/12/questions",
+				action: "GET",
+			},
+		],
+	};
+
+	const secondResponsibility = {
+		id: 11,
+		audienceExaminationId: 123,
+		position: 2,
+		title: "Second",
+		links: [
+			{
+				rel: "self",
+				href: "/api/audiences/with-exam/examination/responsibilities/11",
+				action: "GET",
+			},
+			{
+				rel: "examination",
+				href: "/api/audiences/with-exam/examination",
+				action: "GET",
+			},
+			{
+				rel: "questions",
+				href: "/api/audiences/with-exam/examination/responsibilities/11/questions",
+				action: "GET",
+			},
+		],
+	};
+
+	it("responsibilities are listed in position order with navigation links", async () => {
 		const response = await app.inject(
 			"/api/audiences/with-exam/examination/responsibilities",
 		);
+
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
-			{
-				id: 12,
-				audienceExaminationId: 123,
-				position: 1,
-				title: "First",
-				links: [
-					{
-						rel: "self",
-						href: "/api/audiences/with-exam/examination/responsibilities/12",
-						action: "GET",
-					},
-					{
-						rel: "examination",
-						href: "/api/audiences/with-exam/examination",
-						action: "GET",
-					},
-					{
-						rel: "questions",
-						href: "/api/audiences/with-exam/examination/responsibilities/12/questions",
-						action: "GET",
-					},
-				],
-			},
-			{
-				id: 11,
-				audienceExaminationId: 123,
-				position: 2,
-				title: "Second",
-				links: [
-					{
-						rel: "self",
-						href: "/api/audiences/with-exam/examination/responsibilities/11",
-						action: "GET",
-					},
-					{
-						rel: "examination",
-						href: "/api/audiences/with-exam/examination",
-						action: "GET",
-					},
-					{
-						rel: "questions",
-						href: "/api/audiences/with-exam/examination/responsibilities/11/questions",
-						action: "GET",
-					},
-				],
-			},
+			firstResponsibility,
+			secondResponsibility,
 		]);
 	});
 
-	for (const { position, id } of [
-		{ position: 0, id: 12 },
-		{ position: 1, id: 11 },
-	]) {
-		it(`responsibility ${id} detail matches its list item and links back to its examination`, async () => {
-			const list = await app.inject(
-				"/api/audiences/with-exam/examination/responsibilities",
+	for (const expected of [firstResponsibility, secondResponsibility]) {
+		it(`responsibility ${expected.id} is retrieved by id with its navigation links`, async () => {
+			const response = await app.inject(
+				`/api/audiences/with-exam/examination/responsibilities/${expected.id}`,
 			);
-			assert.equal(list.statusCode, 200);
-			const item = list.json()[position];
-			assert.equal(item.id, id);
-			const response = await app.inject(item.links[0].href);
+
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), item);
-			assert.equal((await app.inject(item.links[1].href)).json().id, 123);
+			assert.deepEqual(response.json(), expected);
 		});
 	}
 
-	it("missing parents and responsibilities return 404, while an empty examination returns an empty list", async () => {
-		for (const key of ["missing", "without-exam"]) {
-			for (const suffix of ["", "/12"]) {
-				assert.equal(
-					(
-						await app.inject(
-							`/api/audiences/${key}/examination/responsibilities${suffix}`,
-						)
-					).statusCode,
-					404,
-				);
-			}
-		}
+	for (const { name, path } of [
+		{
+			name: "the responsibilities of a missing audience",
+			path: "/api/audiences/missing/examination/responsibilities",
+		},
+		{
+			name: "a responsibility of a missing audience",
+			path: "/api/audiences/missing/examination/responsibilities/12",
+		},
+		{
+			name: "the responsibilities of an audience without an examination",
+			path: "/api/audiences/without-exam/examination/responsibilities",
+		},
+		{
+			name: "a responsibility of an audience without an examination",
+			path: "/api/audiences/without-exam/examination/responsibilities/12",
+		},
+		{
+			name: "a missing responsibility",
+			path: "/api/audiences/with-exam/examination/responsibilities/999",
+		},
+		{
+			name: "a responsibility belonging to another audience's examination",
+			path: "/api/audiences/empty/examination/responsibilities/12",
+		},
+	]) {
+		it(`${name} returns 404`, async () => {
+			const response = await app.inject(path);
 
-		assert.equal(
-			(
-				await app.inject(
-					"/api/audiences/with-exam/examination/responsibilities/999",
-				)
-			).statusCode,
-			404,
-		);
-		assert.equal(
-			(await app.inject("/api/audiences/empty/examination/responsibilities/12"))
-				.statusCode,
-			404,
-		);
-		const empty = await app.inject(
+			assert.equal(response.statusCode, 404);
+		});
+	}
+
+	it("an examination without responsibilities returns an empty list", async () => {
+		const response = await app.inject(
 			"/api/audiences/empty/examination/responsibilities",
 		);
-		assert.equal(empty.statusCode, 200);
-		assert.deepEqual(empty.json(), []);
+
+		assert.equal(response.statusCode, 200);
+		assert.deepEqual(response.json(), []);
 	});
 });

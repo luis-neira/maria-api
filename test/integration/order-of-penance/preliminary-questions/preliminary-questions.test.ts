@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { after, before, beforeEach, describe, it } from "node:test";
 
 import { applyMigrations, connect } from "@databases/pg-migrations";
 import { PGlite } from "@electric-sql/pglite";
@@ -23,6 +23,10 @@ describe("order-of-penance/preliminary-questions/preliminary-questions", () => {
 		} finally {
 			await connection.dispose();
 		}
+	});
+
+	beforeEach(async () => {
+		await db.exec("TRUNCATE order_of_penance_preliminary_questions");
 	});
 
 	after(async () => {

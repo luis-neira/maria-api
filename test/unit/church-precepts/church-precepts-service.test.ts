@@ -1,44 +1,43 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
-import type { ChurchPreceptsRepository } from "#src/church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "#src/church-precepts/church-precepts-service.ts";
-import { AppError } from "#src/errors.ts";
+
+type ChurchPrecept = { id: number; number: number; text: string };
+
+// Answers lookups the way the real repository does: undefined when no row has the number.
+function serviceWithStoredChurchPrecepts(churchPrecepts: ChurchPrecept[]) {
+	return createChurchPreceptsService({
+		async findAll() {
+			return churchPrecepts;
+		},
+		async findByChurchPreceptNumber(number) {
+			return churchPrecepts.find((precept) => precept.number === number);
+		},
+	});
+}
 
 describe("church precepts service", () => {
-	let classUnderTest: ReturnType<typeof createChurchPreceptsService>;
-
-	beforeEach(() => {
-		const churchPrecepts = [
-			{ id: 8, number: 1, text: "First" },
-			{ id: 4, number: 2, text: "Second" },
-		];
-
-		const repository: ChurchPreceptsRepository = {
-			async findAll() {
-				return churchPrecepts;
-			},
-			async findByChurchPreceptNumber(number) {
-				return churchPrecepts.find((precept) => precept.number === number);
-			},
-		};
-
-		classUnderTest = createChurchPreceptsService(repository);
-	});
-
 	describe("getByNumber", () => {
-		it("returns the Church precept with the requested number", async () => {
+		it("returns the Church precept whose number matches, not whose id matches", async () => {
+			const classUnderTest = serviceWithStoredChurchPrecepts([
+				{ id: 2, number: 1, text: "First" },
+				{ id: 1, number: 2, text: "Second" },
+			]);
+
 			const result = await classUnderTest.getByNumber(2);
 
-			assert.deepEqual(result, { id: 4, number: 2, text: "Second" });
+			assert.deepEqual(result, { id: 1, number: 2, text: "Second" });
 		});
 
-		it("throws a NOT_FOUND AppError when the Church precept is missing", async () => {
-			await assert.rejects(classUnderTest.getByNumber(3), (err) => {
-				assert.ok(err instanceof AppError);
-				assert.equal(err.code, "NOT_FOUND");
-				return true;
-			});
+		it("rejects with a NOT_FOUND AppError when no Church precept has the number", async () => {
+			const classUnderTest = serviceWithStoredChurchPrecepts([
+				{ id: 1, number: 1, text: "First" },
+			]);
+
+			const result = classUnderTest.getByNumber(3);
+
+			await assert.rejects(result, { name: "AppError", code: "NOT_FOUND" });
 		});
 	});
 });

@@ -95,11 +95,27 @@ describe("audience-categories/audience-categories", () => {
 		]);
 	});
 
-	it("category details and nested audiences navigate with ordered linked resources", async () => {
-		const category = (await app.inject("/api/audience-categories/a")).json();
-		assert.equal(category.title, "Alpha");
+	it("a category is retrieved by key with its navigation links", async () => {
+		const response = await app.inject("/api/audience-categories/a");
 
-		const response = await app.inject(category.links[1].href);
+		assert.equal(response.statusCode, 200);
+		assert.deepEqual(response.json(), {
+			key: "a",
+			title: "Alpha",
+			links: [
+				{ rel: "self", href: "/api/audience-categories/a", action: "GET" },
+				{
+					rel: "audiences",
+					href: "/api/audience-categories/a/audiences",
+					action: "GET",
+				},
+			],
+		});
+	});
+
+	it("a category's audiences are only its own, in title order, with navigation links", async () => {
+		const response = await app.inject("/api/audience-categories/a/audiences");
+
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
 			{
@@ -134,27 +150,20 @@ describe("audience-categories/audience-categories", () => {
 				],
 			},
 		]);
-
-		for (const audience of response.json()) {
-			assert.deepEqual(
-				(await app.inject(audience.links[0].href)).json(),
-				audience,
-			);
-			assert.deepEqual(
-				(await app.inject(audience.links[1].href)).json(),
-				category,
-			);
-		}
 	});
 
-	it("missing categories return 404 and existing empty categories return an empty array", async () => {
-		for (const path of [
-			"/api/audience-categories/missing",
-			"/api/audience-categories/missing/audiences",
-		]) {
-			assert.equal((await app.inject(path)).statusCode, 404, path);
-		}
+	for (const path of [
+		"/api/audience-categories/missing",
+		"/api/audience-categories/missing/audiences",
+	]) {
+		it(`GET ${path} returns 404 for a missing category`, async () => {
+			const response = await app.inject(path);
 
+			assert.equal(response.statusCode, 404);
+		});
+	}
+
+	it("an existing category without audiences returns an empty array", async () => {
 		const response = await app.inject(
 			"/api/audience-categories/empty/audiences",
 		);

@@ -1,68 +1,74 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
-import type { ChurchPreceptQuestionsRepository } from "#src/church-precepts/questions/church-precept-questions-repository.ts";
 import { createChurchPreceptQuestionsService } from "#src/church-precepts/questions/church-precept-questions-service.ts";
-import { AppError } from "#src/errors.ts";
+
+type Question = {
+	id: number;
+	churchPreceptNumber: number;
+	questionPosition: number;
+	text: string;
+};
+
+// Mirrors the repository contract: undefined for a missing Church precept,
+// [] for an existing Church precept without questions.
+function serviceWithQuestionsByChurchPreceptNumber(
+	questionsByNumber: Record<number, Question[]>,
+) {
+	return createChurchPreceptQuestionsService({
+		async findByChurchPreceptNumber(number) {
+			return questionsByNumber[number];
+		},
+	});
+}
 
 describe("church precept questions service", () => {
-	let classUnderTest: ReturnType<typeof createChurchPreceptQuestionsService>;
-
-	beforeEach(() => {
-		const repository: ChurchPreceptQuestionsRepository = {
-			async findByChurchPreceptNumber(number) {
-				switch (number) {
-					case 1:
-						return [
-							{
-								id: 2,
-								churchPreceptNumber: 1,
-								questionPosition: 1,
-								text: "First?",
-							},
-							{
-								id: 1,
-								churchPreceptNumber: 1,
-								questionPosition: 2,
-								text: "Second?",
-							},
-						];
-					case 2:
-						return [];
-					default:
-						return undefined;
-				}
-			},
-		};
-
-		classUnderTest = createChurchPreceptQuestionsService(repository);
-	});
-
 	describe("listByChurchPreceptNumber", () => {
-		it("returns the Examination questions for an existing Church precept", async () => {
+		it("returns the Examination questions of the requested Church precept", async () => {
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
+				1: [
+					{
+						id: 7,
+						churchPreceptNumber: 1,
+						questionPosition: 1,
+						text: "First?",
+					},
+				],
+				2: [
+					{
+						id: 8,
+						churchPreceptNumber: 2,
+						questionPosition: 1,
+						text: "Other?",
+					},
+				],
+			});
+
 			const result = await classUnderTest.listByChurchPreceptNumber(1);
 
 			assert.deepEqual(result, [
-				{ id: 2, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
-				{ id: 1, churchPreceptNumber: 1, questionPosition: 2, text: "Second?" },
+				{ id: 7, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
 			]);
 		});
 
-		it("returns an empty list when the Church precept has no questions", async () => {
+		it("returns an empty list for an existing Church precept without questions", async () => {
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
+				2: [],
+			});
+
 			const result = await classUnderTest.listByChurchPreceptNumber(2);
 
 			assert.deepEqual(result, []);
 		});
 
-		it("throws a NOT_FOUND AppError when the Church precept is missing", async () => {
-			await assert.rejects(
-				classUnderTest.listByChurchPreceptNumber(3),
-				(err) => {
-					assert.ok(err instanceof AppError);
-					assert.equal(err.code, "NOT_FOUND");
-					return true;
-				},
-			);
+		it("rejects with a NOT_FOUND AppError when the Church precept does not exist", async () => {
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
+				2: [],
+			});
+
+			const result = classUnderTest.listByChurchPreceptNumber(3);
+
+			await assert.rejects(result, { name: "AppError", code: "NOT_FOUND" });
 		});
 	});
 });

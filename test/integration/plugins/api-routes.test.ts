@@ -5,77 +5,60 @@ import Fastify from "fastify";
 
 import apiRoutes from "#src/plugins/api.ts";
 
+const maxInt4 = 2147483647; // PostgreSQL int4 maximum, 2^31 - 1
+
 describe("plugins/api-routes", () => {
-	it("path numbers above the 32-bit integer maximum are rejected before the service runs", async (t) => {
+	// Every service refuses to run unless it receives exactly maxInt4, so a 200
+	// proves the path number reached the service intact.
+	function createApp() {
 		const unused = async () => {
 			throw new Error("service must not run");
 		};
-		const sayingResult = {
-			id: 1,
-			number: 2147483647,
-			text: "text",
-			citation: "citation",
-			links: [],
-		};
-		const themeResult = { id: 2147483647, title: "title", order: 1 };
 		const app = Fastify();
-		t.after(() => app.close());
 		app.register(apiRoutes, {
+			prefix: "/api",
 			gospelSayings: {
 				list: unused,
 				async getByNumber(number: number) {
-					if (number !== 2147483647) {
+					if (number !== maxInt4) {
 						return unused();
 					}
 
-					return sayingResult;
+					return {
+						id: 1,
+						number: maxInt4,
+						text: "text",
+						citation: "citation",
+						links: [],
+					};
 				},
 			},
 			gospelSayingQuestions: {
 				async listByGospelSayingId(id: number) {
-					if (id !== 2147483647) {
+					if (id !== maxInt4) {
 						return unused();
 					}
 
 					return [];
 				},
 			},
-			prefix: "/api",
-			audienceCategories: {
-				async list() {
-					return [];
-				},
-				async getByKey() {
-					throw new Error("not found");
-				},
-			},
-			categoryAudiences: {
-				async listByCategoryKey() {
-					return [];
-				},
-			},
-			audiences: {
-				async list() {
-					return [];
-				},
-				async getByKey() {
-					throw new Error("not found");
-				},
-			},
+			audienceCategories: { list: unused, getByKey: unused },
+			categoryAudiences: { listByCategoryKey: unused },
+			audiences: { list: unused, getByKey: unused },
 			preliminaryQuestions: { list: unused },
 			socialTeachingThemes: {
 				list: unused,
 				async getById(id: number) {
-					if (id !== 2147483647) {
+					if (id !== maxInt4) {
 						return unused();
 					}
 
-					return themeResult;
+					return { id: maxInt4, title: "title", order: 1 };
 				},
 			},
 			socialTeachingThemeQuestions: {
 				async listbyThemeId(id: number) {
-					if (id !== 2147483647) {
+					if (id !== maxInt4) {
 						return unused();
 					}
 
@@ -87,28 +70,37 @@ describe("plugins/api-routes", () => {
 			churchPrecepts: { list: unused, getByNumber: unused },
 			churchPreceptQuestions: { listByChurchPreceptNumber: unused },
 		} as never);
+		return app;
+	}
 
-		for (const path of [
-			"/api/order-of-penance/gospel-sayings/#",
-			"/api/order-of-penance/gospel-sayings/#/questions",
-			"/api/social-teaching-themes/#",
-			"/api/social-teaching-themes/#/questions",
-		]) {
-			const tooLarge = await app.inject({
+	for (const route of [
+		"/api/order-of-penance/gospel-sayings/:number",
+		"/api/order-of-penance/gospel-sayings/:number/questions",
+		"/api/social-teaching-themes/:number",
+		"/api/social-teaching-themes/:number/questions",
+	]) {
+		it(`${route} rejects a number one above the int4 maximum with 400`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
 				method: "GET",
-				url: path.replace("#", "2147483648"),
+				url: route.replace(":number", "2147483648"),
 			});
-			assert.equal(tooLarge.statusCode, 400, path);
-		}
 
-		for (const [path, expected] of [
-			["/api/order-of-penance/gospel-sayings/2147483647", 200],
-			["/api/order-of-penance/gospel-sayings/2147483647/questions", 200],
-			["/api/social-teaching-themes/2147483647", 200],
-			["/api/social-teaching-themes/2147483647/questions", 200],
-		] as const) {
-			const response = await app.inject({ method: "GET", url: path });
-			assert.equal(response.statusCode, expected, path);
-		}
-	});
+			assert.equal(response.statusCode, 400);
+		});
+
+		it(`${route} passes the int4 maximum through to the service`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: route.replace(":number", "2147483647"),
+			});
+
+			assert.equal(response.statusCode, 200);
+		});
+	}
 });

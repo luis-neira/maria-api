@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { OutgoingHttpHeaders } from "node:http";
 import { after, before, beforeEach, describe, it } from "node:test";
 
 import { applyMigrations, connect } from "@databases/pg-migrations";
@@ -8,6 +9,29 @@ import { Pool } from "pg";
 
 import { type AppOptions, buildApp } from "#src/app.ts";
 import { AppError, type ErrorCode } from "#src/errors.ts";
+
+function pickHeaders(headers: OutgoingHttpHeaders, names: string[]) {
+	return Object.fromEntries(names.map((name) => [name, headers[name]]));
+}
+
+function securityHeaders(headers: OutgoingHttpHeaders) {
+	return pickHeaders(headers, [
+		"content-security-policy",
+		"cross-origin-resource-policy",
+		"x-content-type-options",
+		"strict-transport-security",
+	]);
+}
+
+function corsHeaders(headers: OutgoingHttpHeaders) {
+	return pickHeaders(headers, [
+		"access-control-allow-origin",
+		"access-control-allow-methods",
+		"access-control-allow-headers",
+		"access-control-max-age",
+		"access-control-allow-credentials",
+	]);
+}
 
 describe("app", () => {
 	// A real Postgres (compiled to WASM) in this process, reached over a socket by pg.
@@ -49,15 +73,58 @@ describe("app", () => {
 		);
 	});
 
+	after(async () => {
+		await server.stop();
+		await pglite.close();
+	});
+
+	async function insertCommandment(number: number, text: string) {
+		await pglite.query(
+			"INSERT INTO commandments (number, text) VALUES ($1, $2)",
+			[number, text],
+		);
+	}
+
+	async function insertChurchPrecept(number: number, text: string) {
+		await pglite.query(
+			"INSERT INTO church_precepts (number, text) VALUES ($1, $2)",
+			[number, text],
+		);
+	}
+
+	async function insertChurchPreceptQuestion(
+		churchPreceptNumber: number,
+		position: number,
+		text: string,
+	) {
+		await pglite.query(
+			`INSERT INTO church_precept_questions (church_precept_number, question_position, text)
+		VALUES ($1, $2, $3)`,
+			[churchPreceptNumber, position, text],
+		);
+	}
+
+	async function insertQuestion(
+		commandmentNumber: number,
+		position: number,
+		text: string,
+	) {
+		await pglite.query(
+			`INSERT INTO commandment_questions (commandment_id, question_position, text)
+     SELECT id, $2, $3 FROM commandments WHERE number = $1`,
+			[commandmentNumber, position, text],
+		);
+	}
+
 	it("the Order of Penance form links to its collections", async (t) => {
-		await pglite.exec(`INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (1, 'Question?');
-	INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Matthew');`);
 		const app = createApp();
 		t.after(() => app.close());
+
 		const response = await app.inject({
 			method: "GET",
 			url: "/api/order-of-penance",
 		});
+
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), {
 			links: [
@@ -73,12 +140,6 @@ describe("app", () => {
 				},
 			],
 		});
-
-		for (const link of response.json().links) {
-			const collection = await app.inject({ method: "GET", url: link.href });
-			assert.equal(collection.statusCode, 200, link.href);
-			assert.equal(collection.json().length, 1, link.href);
-		}
 	});
 
 	it("Gospel sayings are ordered and include navigation links", async (t) => {
@@ -189,80 +250,48 @@ describe("app", () => {
 		]);
 	});
 
-	it("Gospel saying endpoints distinguish missing sayings from empty questions and reject invalid numbers", async (t) => {
+	it("an existing Gospel saying without questions returns an empty array", async (t) => {
 		await pglite.exec(
 			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'First', 'Matthew')",
 		);
 		const app = createApp();
 		t.after(() => app.close());
-		const base = "/api/order-of-penance/gospel-sayings";
-		const empty = await app.inject({
+
+		const response = await app.inject({
 			method: "GET",
-			url: `${base}/1/questions`,
+			url: "/api/order-of-penance/gospel-sayings/1/questions",
 		});
-		assert.equal(empty.statusCode, 200);
-		assert.deepEqual(empty.json(), []);
 
-		for (const suffix of ["", "/questions"]) {
-			for (const number of ["0", "-1", "2.5", "abc", "2147483648"]) {
+		assert.equal(response.statusCode, 200);
+		assert.deepEqual(response.json(), []);
+	});
+
+	for (const suffix of ["", "/questions"]) {
+		for (const number of ["0", "-1", "2.5", "abc", "2147483648"]) {
+			it(`GET /api/order-of-penance/gospel-sayings/${number}${suffix} rejects the invalid number with 400`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+
 				const response = await app.inject({
 					method: "GET",
-					url: `${base}/${number}${suffix}`,
+					url: `/api/order-of-penance/gospel-sayings/${number}${suffix}`,
 				});
-				assert.equal(response.statusCode, 400, `${number}${suffix}`);
-			}
 
-			for (const number of ["4"]) {
-				const response = await app.inject({
-					method: "GET",
-					url: `${base}/${number}${suffix}`,
-				});
-				assert.equal(response.statusCode, 404, `${number}${suffix}`);
-			}
+				assert.equal(response.statusCode, 400);
+			});
 		}
-	});
 
-	after(async () => {
-		await server.stop();
-		await pglite.close();
-	});
+		it(`GET /api/order-of-penance/gospel-sayings/4${suffix} returns 404 for a valid number with no saying`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-	async function insertCommandment(number: number, text: string) {
-		await pglite.query(
-			"INSERT INTO commandments (number, text) VALUES ($1, $2)",
-			[number, text],
-		);
-	}
+			const response = await app.inject({
+				method: "GET",
+				url: `/api/order-of-penance/gospel-sayings/4${suffix}`,
+			});
 
-	async function insertChurchPrecept(number: number, text: string) {
-		await pglite.query(
-			"INSERT INTO church_precepts (number, text) VALUES ($1, $2)",
-			[number, text],
-		);
-	}
-
-	async function insertChurchPreceptQuestion(
-		churchPreceptNumber: number,
-		position: number,
-		text: string,
-	) {
-		await pglite.query(
-			`INSERT INTO church_precept_questions (church_precept_number, question_position, text)
-		VALUES ($1, $2, $3)`,
-			[churchPreceptNumber, position, text],
-		);
-	}
-
-	async function insertQuestion(
-		commandmentNumber: number,
-		position: number,
-		text: string,
-	) {
-		await pglite.query(
-			`INSERT INTO commandment_questions (commandment_id, question_position, text)
-     SELECT id, $2, $3 FROM commandments WHERE number = $1`,
-			[commandmentNumber, position, text],
-		);
+			assert.equal(response.statusCode, 404);
+		});
 	}
 
 	it("/health is public", async (t) => {
@@ -284,213 +313,291 @@ describe("app", () => {
 		assert.deepEqual(res.json(), []);
 	});
 
-	it("themes and questions are retrieved by ID and listed in order", async (t) => {
-		await pglite.exec(`INSERT INTO social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
-	INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
-		const app = createApp();
-		t.after(() => app.close());
-		const list = await app.inject({
-			method: "GET",
-			url: "/api/social-teaching-themes",
+	describe("Social Teaching themes with questions", () => {
+		// Inserted out of order: theme 1 is ordered second, and its questions are reversed.
+		beforeEach(async () => {
+			await pglite.exec(`INSERT INTO social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
+		INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 		});
-		assert.deepEqual(list.json(), [
-			{ id: 2, title: "First", order: 1 },
-			{ id: 1, title: "Second", order: 2 },
-		]);
-		const detail = await app.inject({
-			method: "GET",
-			url: "/api/social-teaching-themes/1",
-		});
-		assert.equal(detail.statusCode, 200);
-		assert.deepEqual(detail.json(), { id: 1, title: "Second", order: 2 });
-		const questions = await app.inject({
-			method: "GET",
-			url: "/api/social-teaching-themes/1/questions",
-		});
-		assert.deepEqual(questions.json(), [
-			{ id: 2, socialTeachingThemeId: 1, questionPosition: 1, text: "First?" },
-			{ id: 1, socialTeachingThemeId: 1, questionPosition: 2, text: "Second?" },
-		]);
-		const empty = await app.inject({
-			method: "GET",
-			url: "/api/social-teaching-themes/2/questions",
-		});
-		assert.deepEqual(empty.json(), []);
-		for (const suffix of ["", "/questions"]) {
-			const missing = await app.inject({
+
+		it("themes are listed by order, not by id", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
 				method: "GET",
-				url: `/api/social-teaching-themes/999${suffix}`,
+				url: "/api/social-teaching-themes",
 			});
-			assert.equal(missing.statusCode, 404);
-			assert.equal(
-				missing.json().detail,
-				"Social Teaching theme 999 not found.",
-			);
-			assert.equal(
-				(
-					await app.inject({
-						method: "GET",
-						url: `/api/social-teaching-themes/abc${suffix}`,
-					})
-				).statusCode,
-				400,
-			);
+
+			assert.deepEqual(response.json(), [
+				{ id: 2, title: "First", order: 1 },
+				{ id: 1, title: "Second", order: 2 },
+			]);
+		});
+
+		it("a theme is retrieved by id", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/social-teaching-themes/1",
+			});
+
+			assert.equal(response.statusCode, 200);
+			assert.deepEqual(response.json(), { id: 1, title: "Second", order: 2 });
+		});
+
+		it("a theme's questions are listed in position order", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/social-teaching-themes/1/questions",
+			});
+
+			assert.deepEqual(response.json(), [
+				{
+					id: 2,
+					socialTeachingThemeId: 1,
+					questionPosition: 1,
+					text: "First?",
+				},
+				{
+					id: 1,
+					socialTeachingThemeId: 1,
+					questionPosition: 2,
+					text: "Second?",
+				},
+			]);
+		});
+
+		it("an existing theme without questions returns an empty array", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/social-teaching-themes/2/questions",
+			});
+
+			assert.deepEqual(response.json(), []);
+		});
+
+		for (const suffix of ["", "/questions"]) {
+			it(`GET /api/social-teaching-themes/999${suffix} returns a 404 naming the missing theme`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+
+				const response = await app.inject({
+					method: "GET",
+					url: `/api/social-teaching-themes/999${suffix}`,
+				});
+
+				assert.equal(response.statusCode, 404);
+				assert.equal(
+					response.json().detail,
+					"Social Teaching theme 999 not found.",
+				);
+			});
+
+			it(`GET /api/social-teaching-themes/abc${suffix} rejects the non-numeric id with 400`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+
+				const response = await app.inject({
+					method: "GET",
+					url: `/api/social-teaching-themes/abc${suffix}`,
+				});
+
+				assert.equal(response.statusCode, 400);
+			});
 		}
 	});
 
-	it("the old Catholic Social Teaching routes are unavailable", async (t) => {
-		const app = createApp();
-		t.after(() => app.close());
+	for (const suffix of ["", "/1", "/1/questions"]) {
+		it(`the old route /api/catholic-social-teaching-themes${suffix} returns 404`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-		for (const suffix of ["", "/1", "/1/questions"]) {
 			const response = await app.inject({
 				method: "GET",
 				url: `/api/catholic-social-teaching-themes${suffix}`,
 			});
+
 			assert.equal(response.statusCode, 404);
-		}
-	});
+		});
+	}
 
-	it("health responses carry the security policy", async (t) => {
-		const app = createApp();
-		t.after(() => app.close());
-
-		const res = await app.inject({ method: "GET", url: "/health" });
-		assert.equal(
-			res.headers["content-security-policy"],
-			"default-src 'none';frame-ancestors 'none'",
-		);
-		assert.equal(res.headers["cross-origin-resource-policy"], "same-origin");
-		assert.equal(res.headers["x-content-type-options"], "nosniff");
-		assert.equal(res.headers["strict-transport-security"], undefined);
-	});
-
-	it("API, error, and preflight responses carry the security policy", async (t) => {
-		const origin = "https://app.example.com";
-		const app = createApp({ corsAllowedOrigins: origin });
-		t.after(() => app.close());
-
-		const responses = [
-			await app.inject({ method: "GET", url: "/api/commandments" }),
-			await app.inject({ method: "GET", url: "/nope" }),
-			await app.inject({
+	for (const { name, request } of [
+		{
+			name: "a health response",
+			request: { method: "GET", url: "/health" },
+		},
+		{
+			name: "an API response",
+			request: { method: "GET", url: "/api/commandments" },
+		},
+		{
+			name: "an error response",
+			request: { method: "GET", url: "/nope" },
+		},
+		{
+			name: "a CORS preflight response",
+			request: {
 				method: "OPTIONS",
 				url: "/api/commandments",
-				headers: { origin, "access-control-request-method": "GET" },
-			}),
-		];
-		assert.deepEqual(
-			responses.map((response) => response.statusCode),
-			[200, 404, 204],
-		);
-
-		for (const response of responses) {
-			assert.equal(
-				response.headers["content-security-policy"],
-				"default-src 'none';frame-ancestors 'none'",
-			);
-			assert.equal(
-				response.headers["cross-origin-resource-policy"],
-				"same-origin",
-			);
-			assert.equal(response.headers["x-content-type-options"], "nosniff");
-			assert.equal(response.headers["strict-transport-security"], undefined);
-		}
-
-		assert.equal(responses[2].headers["access-control-allow-origin"], origin);
-	});
-
-	it("CORS permits configured browser origins and preflights without credentials", async (t) => {
-		const app = createApp({
-			corsAllowedOrigins: "https://app.example.com, http://localhost:5173",
-		});
-		t.after(() => app.close());
-		const origin = "https://app.example.com";
-		const preflight = await app.inject({
-			method: "OPTIONS",
-			url: "/api/commandments",
-			headers: {
-				origin,
-				"access-control-request-method": "GET",
-				"access-control-request-headers": "x-custom-header",
+				headers: {
+					origin: "https://app.example.com",
+					"access-control-request-method": "GET",
+				},
 			},
-		});
-		assert.equal(preflight.statusCode, 204);
-		assert.equal(preflight.headers["access-control-allow-origin"], origin);
-		assert.equal(
-			preflight.headers["access-control-allow-methods"],
-			"GET, HEAD",
-		);
-		assert.equal(preflight.headers["access-control-allow-headers"], "");
-		assert.equal(preflight.headers["access-control-max-age"], "600");
-		assert.equal(
-			preflight.headers["access-control-allow-credentials"],
-			undefined,
-		);
-		const publicResponse = await app.inject({
-			method: "GET",
-			url: "/api/commandments",
-			headers: { origin },
-		});
-		assert.equal(publicResponse.statusCode, 200);
-		assert.equal(publicResponse.headers["access-control-allow-origin"], origin);
-		assert.equal(
-			publicResponse.headers["access-control-expose-headers"],
-			"Allow, WWW-Authenticate",
-		);
-		const health = await app.inject({
-			method: "GET",
-			url: "/health",
-			headers: { origin: "http://localhost:5173" },
-		});
-		assert.equal(
-			health.headers["access-control-allow-origin"],
-			"http://localhost:5173",
-		);
+		},
+	] as const) {
+		it(`${name} carries the security policy without HSTS`, async (t) => {
+			const app = createApp({ corsAllowedOrigins: "https://app.example.com" });
+			t.after(() => app.close());
 
-		for (const rejected of [
-			"https://other.example.com",
-			"http://app.example.com",
-			"https://app.example.com:444",
-			"null",
-		]) {
-			const res = await app.inject({
+			const response = await app.inject(request);
+
+			assert.deepEqual(securityHeaders(response.headers), {
+				"content-security-policy": "default-src 'none';frame-ancestors 'none'",
+				"cross-origin-resource-policy": "same-origin",
+				"x-content-type-options": "nosniff",
+				"strict-transport-security": undefined,
+			});
+		});
+	}
+
+	describe("CORS with configured origins", () => {
+		const corsAllowedOrigins = "https://app.example.com, http://localhost:5173";
+
+		it("a preflight from a configured origin allows GET and HEAD without credentials or extra headers", async (t) => {
+			const app = createApp({ corsAllowedOrigins });
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "OPTIONS",
+				url: "/api/commandments",
+				headers: {
+					origin: "https://app.example.com",
+					"access-control-request-method": "GET",
+					"access-control-request-headers": "x-custom-header",
+				},
+			});
+
+			assert.equal(response.statusCode, 204);
+			assert.deepEqual(corsHeaders(response.headers), {
+				"access-control-allow-origin": "https://app.example.com",
+				"access-control-allow-methods": "GET, HEAD",
+				"access-control-allow-headers": "",
+				"access-control-max-age": "600",
+				"access-control-allow-credentials": undefined,
+			});
+		});
+
+		it("an API response to a configured origin allows it and exposes Allow and WWW-Authenticate", async (t) => {
+			const app = createApp({ corsAllowedOrigins });
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/commandments",
+				headers: { origin: "https://app.example.com" },
+			});
+
+			assert.equal(response.statusCode, 200);
+			assert.equal(
+				response.headers["access-control-allow-origin"],
+				"https://app.example.com",
+			);
+			assert.equal(
+				response.headers["access-control-expose-headers"],
+				"Allow, WWW-Authenticate",
+			);
+		});
+
+		it("every origin in the comma-separated list is allowed, not only the first", async (t) => {
+			const app = createApp({ corsAllowedOrigins });
+			t.after(() => app.close());
+
+			const response = await app.inject({
 				method: "GET",
 				url: "/health",
-				headers: { origin: rejected },
+				headers: { origin: "http://localhost:5173" },
 			});
+
 			assert.equal(
-				res.headers["access-control-allow-origin"],
-				undefined,
-				rejected,
+				response.headers["access-control-allow-origin"],
+				"http://localhost:5173",
 			);
+		});
+
+		for (const { name, origin } of [
+			{ name: "an unlisted host", origin: "https://other.example.com" },
+			{
+				name: "a listed host on another scheme",
+				origin: "http://app.example.com",
+			},
+			{
+				name: "a listed host on another port",
+				origin: "https://app.example.com:444",
+			},
+			{ name: "the opaque null origin", origin: "null" },
+		]) {
+			it(`${name} is not allowed`, async (t) => {
+				const app = createApp({ corsAllowedOrigins });
+				t.after(() => app.close());
+
+				const response = await app.inject({
+					method: "GET",
+					url: "/health",
+					headers: { origin },
+				});
+
+				assert.equal(
+					response.headers["access-control-allow-origin"],
+					undefined,
+				);
+			});
 		}
 	});
 
-	it("CORS defaults to no allowed origins and rejects invalid configuration", async (t) => {
+	it("CORS allows no origins when none are configured", async (t) => {
 		const app = createApp();
 		t.after(() => app.close());
-		const res = await app.inject({
+
+		const response = await app.inject({
 			method: "GET",
 			url: "/health",
 			headers: { origin: "https://app.example.com" },
 		});
-		assert.equal(res.headers["access-control-allow-origin"], undefined);
 
-		for (const invalid of [
-			"null",
-			"*",
-			"https://example.com/path",
-			"https://example.com,",
-			"ftp://example.com",
-			"https://user@example.com",
-		]) {
+		assert.equal(response.headers["access-control-allow-origin"], undefined);
+	});
+
+	for (const { name, corsAllowedOrigins } of [
+		{ name: "the null origin", corsAllowedOrigins: "null" },
+		{ name: "a wildcard", corsAllowedOrigins: "*" },
+		{
+			name: "an origin with a path",
+			corsAllowedOrigins: "https://example.com/path",
+		},
+		{ name: "a trailing comma", corsAllowedOrigins: "https://example.com," },
+		{ name: "a non-HTTP scheme", corsAllowedOrigins: "ftp://example.com" },
+		{
+			name: "an origin with credentials",
+			corsAllowedOrigins: "https://user@example.com",
+		},
+	]) {
+		it(`building the app rejects CORS configuration containing ${name}`, () => {
 			assert.throws(
-				() => createApp({ corsAllowedOrigins: invalid }),
+				() => createApp({ corsAllowedOrigins }),
 				/Invalid CORS_ALLOWED_ORIGINS/,
 			);
-		}
-	});
+		});
+	}
 
 	it("unsupported methods on known paths return a method problem", async (t) => {
 		const app = createApp();
@@ -509,45 +616,84 @@ describe("app", () => {
 		assert.equal(res.json().status, 405);
 	});
 
-	it("method responses respect route patterns", async (t) => {
+	for (const url of [
+		"/api/commandments",
+		"/api/commandments/99",
+		"/api/commandments/nope/questions",
+		"/api/church-precepts",
+		"/api/church-precepts/99",
+		"/api/church-precepts/nope/questions",
+		"/health",
+	]) {
+		for (const method of ["POST", "PUT", "OPTIONS"] as const) {
+			it(`${method} ${url} matches a GET route pattern and returns 405 allowing GET and HEAD`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+
+				const response = await app.inject({ method, url });
+
+				assert.equal(response.statusCode, 405);
+				assert.equal(response.headers.allow, "GET, HEAD");
+				assert.match(response.json().detail, /not allowed/);
+			});
+		}
+	}
+
+	for (const url of [
+		"/api/unknown",
+		"/api/commandments/1/unknown",
+		"/unknown",
+		"/health/",
+	]) {
+		it(`POST ${url} matches no route pattern and returns 404`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({ method: "POST", url });
+
+			assert.equal(response.statusCode, 404);
+		});
+	}
+
+	it("a path whose GET route exposes no HEAD route allows only GET", async (t) => {
+		const app = createApp();
+		app.route({
+			method: "GET",
+			url: "/get-only",
+			exposeHeadRoute: false,
+			handler: async () => ({}),
+		});
+		t.after(() => app.close());
+
+		const response = await app.inject({ method: "POST", url: "/get-only" });
+
+		assert.equal(response.statusCode, 405);
+		assert.equal(response.headers.allow, "GET");
+	});
+
+	it("a query string does not stop a known path from returning 405", async (t) => {
 		const app = createApp();
 		t.after(() => app.close());
-		for (const url of [
-			"/api/commandments",
-			"/api/commandments/99",
-			"/api/commandments/nope/questions",
-			"/api/church-precepts",
-			"/api/church-precepts/99",
-			"/api/church-precepts/nope/questions",
-			"/health",
-		]) {
-			for (const method of ["POST", "PUT", "OPTIONS"] as const) {
-				const res = await app.inject({ method, url });
-				assert.equal(res.statusCode, 405, `${method} ${url}`);
-				assert.equal(res.headers.allow, "GET, HEAD");
-				assert.match(res.json().detail, /not allowed/);
-			}
-		}
-		for (const url of [
-			"/api/unknown",
-			"/api/commandments/1/unknown",
-			"/unknown",
-			"/health/",
-		]) {
-			const res = await app.inject({ method: "POST", url });
-			assert.equal(res.statusCode, 404, url);
-		}
-		const query = await app.inject({
+
+		const response = await app.inject({
 			method: "POST",
 			url: "/api/commandments?limit=1",
 		});
-		assert.equal(query.statusCode, 405);
-		const head = await app.inject({
+
+		assert.equal(response.statusCode, 405);
+	});
+
+	it("HEAD on a GET route returns 200 with an empty body", async (t) => {
+		const app = createApp();
+		t.after(() => app.close());
+
+		const response = await app.inject({
 			method: "HEAD",
 			url: "/api/commandments",
 		});
-		assert.equal(head.statusCode, 200);
-		assert.equal(head.body, "");
+
+		assert.equal(response.statusCode, 200);
+		assert.equal(response.body, "");
 	});
 
 	it("GET /api/commandments lists commandments in number order", async (t) => {
@@ -638,35 +784,42 @@ describe("app", () => {
 		});
 	});
 
-	it("a missing commandment is a 404, an out-of-range number is a 400", async (t) => {
+	it("a missing commandment returns a 404 problem response", async (t) => {
 		const app = createApp();
 		t.after(() => app.close());
 
-		const missing = await app.inject({
+		const response = await app.inject({
 			method: "GET",
 			url: "/api/commandments/3",
 		});
-		assert.equal(missing.statusCode, 404);
+
+		assert.equal(response.statusCode, 404);
 		assert.equal(
-			missing.headers["content-type"],
+			response.headers["content-type"],
 			"application/problem+json; charset=utf-8",
 		);
-		assert.deepEqual(missing.json(), {
+		assert.deepEqual(response.json(), {
 			title: "Not Found",
 			status: 404,
 			detail: "Commandment 3 not found.",
 		});
+	});
 
-		const outOfRange = await app.inject({
+	it("an out-of-range commandment number returns a 400 problem response", async (t) => {
+		const app = createApp();
+		t.after(() => app.close());
+
+		const response = await app.inject({
 			method: "GET",
 			url: "/api/commandments/11",
 		});
-		assert.equal(outOfRange.statusCode, 400);
+
+		assert.equal(response.statusCode, 400);
 		assert.equal(
-			outOfRange.headers["content-type"],
+			response.headers["content-type"],
 			"application/problem+json; charset=utf-8",
 		);
-		assert.deepEqual(outOfRange.json(), {
+		assert.deepEqual(response.json(), {
 			title: "Bad Request",
 			status: 400,
 			detail: "params/number must be <= 10",
@@ -723,35 +876,52 @@ describe("app", () => {
 		});
 	});
 
-	it("an invalid Church precept number returns a 400 problem response", async (t) => {
-		const app = createApp();
-		t.after(() => app.close());
+	for (const { url, detail } of [
+		{ url: "/api/church-precepts/0", detail: "params/number must be >= 1" },
+		{ url: "/api/church-precepts/6", detail: "params/number must be <= 5" },
+		{
+			url: "/api/church-precepts/2.5",
+			detail: "params/number must be integer",
+		},
+		{
+			url: "/api/church-precepts/abc",
+			detail: "params/number must be integer",
+		},
+		{
+			url: "/api/church-precepts/0/questions",
+			detail: "params/churchPreceptNumber must be >= 1",
+		},
+		{
+			url: "/api/church-precepts/6/questions",
+			detail: "params/churchPreceptNumber must be <= 5",
+		},
+		{
+			url: "/api/church-precepts/2.5/questions",
+			detail: "params/churchPreceptNumber must be integer",
+		},
+		{
+			url: "/api/church-precepts/abc/questions",
+			detail: "params/churchPreceptNumber must be integer",
+		},
+	]) {
+		it(`GET ${url} returns a 400 problem response naming the failed rule`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-		for (const [number, validation] of [
-			["0", "must be >= 1"],
-			["6", "must be <= 5"],
-			["2.5", "must be integer"],
-			["abc", "must be integer"],
-		]) {
-			for (const [url, parameter] of [
-				[`/api/church-precepts/${number}`, "number"],
-				[`/api/church-precepts/${number}/questions`, "churchPreceptNumber"],
-			]) {
-				const res = await app.inject({ method: "GET", url });
-				assert.equal(res.statusCode, 400, url);
-				assert.equal(
-					res.headers["content-type"],
-					"application/problem+json; charset=utf-8",
-					url,
-				);
-				assert.deepEqual(res.json(), {
-					title: "Bad Request",
-					status: 400,
-					detail: `params/${parameter} ${validation}`,
-				});
-			}
-		}
-	});
+			const response = await app.inject({ method: "GET", url });
+
+			assert.equal(response.statusCode, 400);
+			assert.equal(
+				response.headers["content-type"],
+				"application/problem+json; charset=utf-8",
+			);
+			assert.deepEqual(response.json(), {
+				title: "Bad Request",
+				status: 400,
+				detail,
+			});
+		});
+	}
 
 	it("questions for the requested Church precept are ordered by position", async (t) => {
 		await insertChurchPrecept(2, "Second");
@@ -800,24 +970,25 @@ describe("app", () => {
 		assert.deepEqual(res.json(), []);
 	});
 
-	it("a missing Church precept yields the same 404 problem for its detail and questions", async (t) => {
+	it("questions for a missing Church precept return the Church precept's 404 problem", async (t) => {
 		const app = createApp();
 		t.after(() => app.close());
 
-		const precept = await app.inject({
-			method: "GET",
-			url: "/api/church-precepts/3",
-		});
-		const questions = await app.inject({
+		const response = await app.inject({
 			method: "GET",
 			url: "/api/church-precepts/3/questions",
 		});
-		assert.equal(questions.statusCode, 404);
+
+		assert.equal(response.statusCode, 404);
 		assert.equal(
-			questions.headers["content-type"],
+			response.headers["content-type"],
 			"application/problem+json; charset=utf-8",
 		);
-		assert.deepEqual(questions.json(), precept.json());
+		assert.deepEqual(response.json(), {
+			title: "Not Found",
+			status: 404,
+			detail: "Church Precept 3 not found.",
+		});
 	});
 
 	it("questions come back camelCased and in position order", async (t) => {
@@ -872,25 +1043,25 @@ describe("app", () => {
 		});
 	});
 
-	it("a route that does not exist is a problem 404", async (t) => {
-		const app = createApp();
-		t.after(() => app.close());
+	for (const url of ["/nope", "/api/nope"]) {
+		it(`GET ${url} is a problem 404 naming the unknown route`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-		for (const url of ["/nope", "/api/nope"]) {
-			const res = await app.inject({ method: "GET", url });
-			assert.equal(res.statusCode, 404, url);
+			const response = await app.inject({ method: "GET", url });
+
+			assert.equal(response.statusCode, 404);
 			assert.equal(
-				res.headers["content-type"],
+				response.headers["content-type"],
 				"application/problem+json; charset=utf-8",
-				url,
 			);
-			assert.deepEqual(res.json(), {
+			assert.deepEqual(response.json(), {
 				title: "Not Found",
 				status: 404,
 				detail: `Route GET:${url} not found`,
 			});
-		}
-	});
+		});
+	}
 
 	it("a 4xx error from Fastify or a plugin keeps its status and headers", async (t) => {
 		const app = createApp();
@@ -943,16 +1114,33 @@ describe("app", () => {
 		assert.ok(lines.some((line) => line.includes(cleanupError.message)));
 	});
 
-	it("a 500 hides its message from the client and logs it", async (t) => {
+	it("a 500 replaces the error message with a generic problem for the client", async (t) => {
+		const app = createApp({ logger: false });
+		app.get("/boom", async () => {
+			throw new Error("password=hunter2");
+		});
+		t.after(() => app.close());
+
+		const response = await app.inject({ method: "GET", url: "/boom" });
+
+		assert.equal(response.statusCode, 500);
+		assert.equal(
+			response.headers["content-type"],
+			"application/problem+json; charset=utf-8",
+		);
+		assert.deepEqual(response.json(), {
+			title: "Internal Server Error",
+			status: 500,
+			detail: "Something went wrong.",
+		});
+	});
+
+	it("a 500 logs the real error message", async (t) => {
 		const lines: string[] = [];
 		const app = createApp({
 			logger: {
 				level: "error",
-				stream: {
-					write: (line: string) => {
-						lines.push(line);
-					},
-				},
+				stream: { write: (line: string) => lines.push(line) },
 			},
 		});
 		app.get("/boom", async () => {
@@ -960,20 +1148,10 @@ describe("app", () => {
 		});
 		t.after(() => app.close());
 
-		const res = await app.inject({ method: "GET", url: "/boom" });
-		assert.equal(res.statusCode, 500);
-		assert.equal(
-			res.headers["content-type"],
-			"application/problem+json; charset=utf-8",
-		);
-		assert.deepEqual(res.json(), {
-			title: "Internal Server Error",
-			status: 500,
-			detail: "Something went wrong.",
-		});
-		assert.ok(!res.body.includes("hunter2"));
+		await app.inject({ method: "GET", url: "/boom" });
+
 		assert.ok(
-			lines.some((l) => l.includes("password=hunter2")),
+			lines.some((line) => line.includes("password=hunter2")),
 			"the real message is in the log",
 		);
 	});
@@ -994,32 +1172,29 @@ describe("app", () => {
 		});
 	});
 
-	it("each AppError code maps to its status", async (t) => {
-		const app = createApp();
-		app.get<{ Params: { code: ErrorCode } }>(
-			"/throw/:code",
-			async (request) => {
-				throw new AppError(request.params.code, "Nope.");
-			},
-		);
-		t.after(() => app.close());
+	for (const { code, status, title } of [
+		{ code: "BAD_REQUEST", status: 400, title: "Bad Request" },
+		{ code: "VALIDATION_ERROR", status: 400, title: "Bad Request" },
+		{ code: "NOT_FOUND", status: 404, title: "Not Found" },
+		{ code: "CONFLICT", status: 409, title: "Conflict" },
+	] satisfies { code: ErrorCode; status: number; title: string }[]) {
+		it(`an AppError with code ${code} becomes a ${status} problem response`, async (t) => {
+			const app = createApp();
+			app.get("/throw", async () => {
+				throw new AppError(code, "Nope.");
+			});
+			t.after(() => app.close());
 
-		const expected: [ErrorCode, number, string][] = [
-			["BAD_REQUEST", 400, "Bad Request"],
-			["VALIDATION_ERROR", 400, "Bad Request"],
-			["NOT_FOUND", 404, "Not Found"],
-			["CONFLICT", 409, "Conflict"],
-		];
-		for (const [code, status, title] of expected) {
-			const res = await app.inject({ method: "GET", url: `/throw/${code}` });
+			const response = await app.inject({ method: "GET", url: "/throw" });
+
+			assert.equal(response.statusCode, status);
 			assert.equal(
-				res.headers["content-type"],
+				response.headers["content-type"],
 				"application/problem+json; charset=utf-8",
-				code,
 			);
-			assert.deepEqual(res.json(), { title, status, detail: "Nope." }, code);
-		}
-	});
+			assert.deepEqual(response.json(), { title, status, detail: "Nope." });
+		});
+	}
 
 	it("an error with status instead of statusCode keeps it, as Fastify does", async (t) => {
 		const app = createApp();

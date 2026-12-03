@@ -37,31 +37,33 @@ describe("commandments/commandments-routes", () => {
 		return app;
 	}
 
-	it("the schema rejects a bad number", async (t) => {
-		const app = createApp();
-		t.after(() => app.close());
+	for (const url of [
+		"/commandments/0",
+		"/commandments/11",
+		"/commandments/abc",
+		"/commandments/11/questions",
+	]) {
+		it(`GET ${url} is rejected with 400 before the service runs`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-		for (const url of [
-			"/commandments/0",
-			"/commandments/11",
-			"/commandments/abc",
-			"/commandments/11/questions",
-		]) {
-			const res = await app.inject({ method: "GET", url });
-			assert.equal(res.statusCode, 400, url);
-		}
-	});
+			const response = await app.inject({ method: "GET", url });
+
+			assert.equal(response.statusCode, 400);
+		});
+	}
 
 	it("the Examination question route passes the Commandment number to the service", async (t) => {
 		const app = createApp();
 		t.after(() => app.close());
 
-		const res = await app.inject({
+		const response = await app.inject({
 			method: "GET",
 			url: "/commandments/3/questions",
 		});
-		assert.equal(res.statusCode, 200);
-		assert.deepEqual(res.json(), [
+
+		assert.equal(response.statusCode, 200);
+		assert.deepEqual(response.json(), [
 			{ id: 1, commandmentId: 3, questionPosition: 1, text: "Have I?" },
 		]);
 	});

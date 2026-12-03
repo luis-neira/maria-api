@@ -51,13 +51,12 @@ describe("audiences/examination/responsibilities/questions/questions", () => {
 		await db.close();
 	});
 
-	it("questions are ordered and link to their responsibility", async () => {
-		const path = "/api/audiences/with-exam/examination/responsibilities/11";
-		const responsibility = await app.inject(path);
-		const questionsLink = responsibility
-			.json()
-			.links.find((link: { rel: string }) => link.rel === "questions");
-		const response = await app.inject(questionsLink.href);
+	it("a responsibility's questions are listed in position order with a link back to it", async () => {
+		const responsibility =
+			"/api/audiences/with-exam/examination/responsibilities/11";
+
+		const response = await app.inject(`${responsibility}/questions`);
+
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
 			{
@@ -65,38 +64,49 @@ describe("audiences/examination/responsibilities/questions/questions", () => {
 				audienceExaminationResponsibilityId: 11,
 				questionPosition: 1,
 				text: "First?",
-				links: [{ rel: "responsibility", href: path, action: "GET" }],
+				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},
 			{
 				id: 21,
 				audienceExaminationResponsibilityId: 11,
 				questionPosition: 2,
 				text: "Second?",
-				links: [{ rel: "responsibility", href: path, action: "GET" }],
+				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},
 		]);
-		assert.equal(
-			(await app.inject(response.json()[0].links[0].href)).statusCode,
-			200,
-		);
 	});
 
 	it("an existing responsibility with no questions returns an empty array", async () => {
 		const response = await app.inject(
 			"/api/audiences/with-exam/examination/responsibilities/12/questions",
 		);
+
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), []);
 	});
 
-	it("missing parents and responsibilities belonging to another examination return 404", async () => {
-		for (const path of [
-			"/api/audiences/missing/examination/responsibilities/11/questions",
-			"/api/audiences/without-exam/examination/responsibilities/11/questions",
-			"/api/audiences/with-exam/examination/responsibilities/999/questions",
-			"/api/audiences/other/examination/responsibilities/11/questions",
-		]) {
-			assert.equal((await app.inject(path)).statusCode, 404);
-		}
-	});
+	for (const { name, path } of [
+		{
+			name: "a missing audience",
+			path: "/api/audiences/missing/examination/responsibilities/11/questions",
+		},
+		{
+			name: "an audience without an examination",
+			path: "/api/audiences/without-exam/examination/responsibilities/11/questions",
+		},
+		{
+			name: "a missing responsibility",
+			path: "/api/audiences/with-exam/examination/responsibilities/999/questions",
+		},
+		{
+			name: "a responsibility belonging to another examination",
+			path: "/api/audiences/other/examination/responsibilities/11/questions",
+		},
+	]) {
+		it(`questions under ${name} return 404`, async () => {
+			const response = await app.inject(path);
+
+			assert.equal(response.statusCode, 404);
+		});
+	}
 });

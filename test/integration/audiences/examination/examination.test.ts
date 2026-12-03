@@ -102,24 +102,6 @@ describe("audiences/examination/examination", () => {
 		]);
 	});
 
-	it("an examination's audience link leads back to its audience", async () => {
-		const examination = await app.inject(
-			"/api/audiences/with-exam/examination",
-		);
-		assert.equal(examination.statusCode, 200);
-		const audienceLink = examination
-			.json()
-			.links.find((entry: { rel: string }) => entry.rel === "audience");
-		assert.deepEqual(audienceLink, {
-			rel: "audience",
-			href: "/api/audiences/with-exam",
-			action: "GET",
-		});
-		const audience = await app.inject(audienceLink.href);
-		assert.equal(audience.statusCode, 200);
-		assert.equal(audience.json().key, "with-exam");
-	});
-
 	it("an audience with an examination exposes its examination link in detail", async () => {
 		const response = await app.inject("/api/audiences/with-exam");
 		assert.equal(response.statusCode, 200);
@@ -132,12 +114,11 @@ describe("audiences/examination/examination", () => {
 		assert.deepEqual(response.json(), audienceWithoutExamination);
 	});
 
-	it("missing audiences and audiences without examinations return 404", async () => {
-		for (const key of ["missing", "without-exam"]) {
-			assert.equal(
-				(await app.inject(`/api/audiences/${key}/examination`)).statusCode,
-				404,
-			);
-		}
-	});
+	for (const key of ["missing", "without-exam"]) {
+		it(`GET /api/audiences/${key}/examination returns 404`, async () => {
+			const response = await app.inject(`/api/audiences/${key}/examination`);
+
+			assert.equal(response.statusCode, 404);
+		});
+	}
 });

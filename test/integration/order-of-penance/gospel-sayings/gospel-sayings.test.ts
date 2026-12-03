@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { after, before, beforeEach, describe, it } from "node:test";
 
 import { applyMigrations, connect } from "@databases/pg-migrations";
 import { PGlite } from "@electric-sql/pglite";
@@ -25,6 +25,10 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 		}
 	});
 
+	beforeEach(async () => {
+		await db.exec("TRUNCATE order_of_penance_gospel_sayings CASCADE");
+	});
+
 	after(async () => {
 		await server.stop();
 		await db.close();
@@ -39,7 +43,7 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 		);
 	});
 
-	it("Gospel saying citations cannot be empty", async () => {
+	it("a Gospel saying cannot have an empty citation", async () => {
 		await assert.rejects(
 			db.query(
 				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', '')",
@@ -48,18 +52,21 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 		);
 	});
 
-	it("Gospel saying numbers are unique and between 1 and 3", async () => {
+	it("a second Gospel saying with the same number is rejected", async () => {
 		await db.query(
 			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation')",
 		);
+
 		await assert.rejects(
 			db.query(
 				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Other', 'Citation')",
 			),
 			{ code: "23505" },
 		);
+	});
 
-		for (const number of [0, 4]) {
+	for (const number of [0, 4]) {
+		it(`Gospel saying number ${number} is outside 1 to 3 and rejected`, async () => {
 			await assert.rejects(
 				db.query(
 					"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES ($1, 'Saying', 'Citation')",
@@ -67,6 +74,6 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 				),
 				{ code: "23514" },
 			);
-		}
-	});
+		});
+	}
 });
