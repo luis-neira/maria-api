@@ -8,18 +8,11 @@ export interface ChurchPreceptQuestion {
 	text: string;
 }
 
-export interface ChurchPreceptQuestionsRepository {
-	/** Returns Examination questions in position order, or undefined for a missing Church precept. */
-	findByChurchPreceptNumber(
-		number: number,
-	): Promise<ChurchPreceptQuestion[] | undefined>;
-}
-
 export function createChurchPreceptQuestionsRepository(
 	db: Conn,
-): ChurchPreceptQuestionsRepository {
+) {
 	return {
-		async findByChurchPreceptNumber(number) {
+		async findByChurchPreceptNumber(number: number) {
 			const precept = await db
 				.selectFrom("churchPrecepts")
 				.select((eb) =>
@@ -38,3 +31,7 @@ export function createChurchPreceptQuestionsRepository(
 		},
 	};
 }
+
+export type ChurchPreceptQuestionsRepository = ReturnType<
+	typeof createChurchPreceptQuestionsRepository
+>;

@@ -8,18 +8,11 @@ export interface CommandmentQuestion {
 	text: string;
 }
 
-export interface CommandmentQuestionsRepository {
-	/** Returns Examination questions in position order, or undefined for a missing Commandment. */
-	findByCommandmentNumber(
-		number: number,
-	): Promise<CommandmentQuestion[] | undefined>;
-}
-
 export function createCommandmentQuestionsRepository(
 	db: Conn,
-): CommandmentQuestionsRepository {
+) {
 	return {
-		async findByCommandmentNumber(number) {
+		async findByCommandmentNumber(number: number) {
 			const commandment = await db
 				.selectFrom("commandments")
 				.select((eb) =>
@@ -38,3 +31,7 @@ export function createCommandmentQuestionsRepository(
 		},
 	};
 }
+
+export type CommandmentQuestionsRepository = ReturnType<
+	typeof createCommandmentQuestionsRepository
+>;
