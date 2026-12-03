@@ -1,12 +1,6 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
-import type { Conn } from "#db/types.ts";
 
-export interface SocialTeachingThemeQuestion {
-	id: number;
-	questionPosition: number;
-	text: string;
-	themeId: number;
-}
+import type { Conn } from "#db/types.ts";
 
 export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
 	return {
@@ -19,7 +13,7 @@ export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
 							.selectFrom("socialTeachingThemeQuestions")
 							.select([
 								"id",
-								"socialTeachingThemeId as themeId",
+								"socialTeachingThemeId",
 								"questionPosition",
 								"text",
 							])

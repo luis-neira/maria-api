@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { createConnection, createServer, type Server } from "node:net";
 import { test } from "node:test";
 import { promisify } from "node:util";
+
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 

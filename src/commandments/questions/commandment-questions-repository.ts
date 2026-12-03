@@ -1,16 +1,8 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
+
 import type { Conn } from "#db/types.ts";
 
-export interface CommandmentQuestion {
-	id: number;
-	commandmentId: number;
-	questionPosition: number;
-	text: string;
-}
-
-export function createCommandmentQuestionsRepository(
-	db: Conn,
-) {
+export function createCommandmentQuestionsRepository(db: Conn) {
 	return {
 		async findByCommandmentNumber(number: number) {
 			const commandment = await db

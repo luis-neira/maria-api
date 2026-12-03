@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+
 import type { PGlite } from "@electric-sql/pglite";
 
 export async function migrateAndSeedTwice(db: PGlite): Promise<void> {

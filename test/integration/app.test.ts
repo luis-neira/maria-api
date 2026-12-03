@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
+
 import { applyMigrations, connect } from "@databases/pg-migrations";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { Pool } from "pg";
+
 import { type AppOptions, buildApp } from "#src/app.ts";
 import { AppError, type ErrorCode } from "#src/errors.ts";
 

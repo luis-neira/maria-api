@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import type { CommandmentQuestionsRepository } from "#src/commandments/questions/commandment-questions-repository.ts";
 import { createCommandmentQuestionsService } from "#src/commandments/questions/commandment-questions-service.ts";
 import { AppError } from "#src/errors.ts";

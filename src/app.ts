@@ -4,6 +4,7 @@ import Fastify, {
 	type FastifyInstance,
 	type FastifyServerOptions,
 } from "fastify";
+
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
 import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";

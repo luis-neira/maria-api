@@ -1,11 +1,5 @@
 import type { Conn } from "#db/types.ts";
 
-export interface SocialTeachingTheme {
-	id: number;
-	title: string;
-	order: number;
-}
-
 export function createSocialTeachingThemesRepository(db: Conn) {
 	return {
 		list() {

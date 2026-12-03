@@ -1,11 +1,5 @@
 import type { Conn } from "#db/types.ts";
 
-export interface Commandment {
-	id: number;
-	number: number;
-	text: string;
-}
-
 export function createCommandmentsRepository(db: Conn) {
 	return {
 		async findAll() {

@@ -1,14 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export interface ChurchPrecept {
-	id: number;
-	number: number;
-	text: string;
-}
-
-export function createChurchPreceptsRepository(
-	db: Conn,
-) {
+export function createChurchPreceptsRepository(db: Conn) {
 	return {
 		async findAll() {
 			return db

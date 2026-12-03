@@ -10,11 +10,9 @@ export type Generated<T> =
 		? ColumnType<S, I | undefined, U>
 		: ColumnType<T, T | undefined, T>;
 
-export interface AudienceExaminationResponsibilityQuestions {
-	id: Generated<number>;
-	questionPosition: number;
-	audienceExaminationResponsibilityId: number;
-	text: string;
+export interface AudienceCategories {
+	key: string;
+	title: string;
 }
 
 export interface AudienceExaminationResponsibilities {
@@ -24,14 +22,16 @@ export interface AudienceExaminationResponsibilities {
 	title: string;
 }
 
+export interface AudienceExaminationResponsibilityQuestions {
+	audienceExaminationResponsibilityId: number;
+	id: Generated<number>;
+	questionPosition: number;
+	text: string;
+}
+
 export interface AudienceExaminations {
 	audienceKey: string;
 	id: Generated<number>;
-	title: string;
-}
-
-export interface AudienceCategories {
-	key: string;
 	title: string;
 }
 
@@ -41,21 +41,8 @@ export interface Audiences {
 	title: string;
 }
 
-export interface SocialTeachingThemeQuestions {
-	id: Generated<number>;
-	questionPosition: number;
-	text: string;
-	socialTeachingThemeId: number;
-}
-
-export interface SocialTeachingThemes {
-	id: Generated<number>;
-	order: number;
-	title: string;
-}
-
 export interface ChurchPreceptQuestions {
-	churchPreceptId: number;
+	churchPreceptNumber: number;
 	id: Generated<number>;
 	questionPosition: number;
 	text: string;
@@ -81,8 +68,8 @@ export interface Commandments {
 }
 
 export interface OrderOfPenanceGospelSayingQuestions {
-	orderOfPenanceGospelSayingId: number;
 	id: Generated<number>;
+	orderOfPenanceGospelSayingId: number;
 	questionPosition: number;
 	text: string;
 }
@@ -100,14 +87,25 @@ export interface OrderOfPenancePreliminaryQuestions {
 	text: string;
 }
 
+export interface SocialTeachingThemeQuestions {
+	id: Generated<number>;
+	questionPosition: number;
+	socialTeachingThemeId: number;
+	text: string;
+}
+
+export interface SocialTeachingThemes {
+	id: Generated<number>;
+	order: number;
+	title: string;
+}
+
 export interface DB {
-	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
-	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
-	audienceExaminations: AudienceExaminations;
 	audienceCategories: AudienceCategories;
+	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
+	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
+	audienceExaminations: AudienceExaminations;
 	audiences: Audiences;
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
-	socialTeachingThemes: SocialTeachingThemes;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
@@ -115,4 +113,6 @@ export interface DB {
 	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
 	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
 	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
+	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
+	socialTeachingThemes: SocialTeachingThemes;
 }

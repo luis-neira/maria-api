@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+
 import { PGlite } from "@electric-sql/pglite";
+
 import { migrateAndSeedTwice } from "./migration-helpers.ts";
 
 test("migration preserves existing themes and seeding preserves their order", async (t) => {

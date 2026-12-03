@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
+
 import autoload from "@fastify/autoload";
 import type { FastifyPluginAsync } from "fastify";
+
 import type { ChurchPreceptsOptions } from "../church-precepts/church-precepts-routes.ts";
 import type { CommandmentsOptions } from "../commandments/commandments-routes.ts";
 import type { SocialTeachingThemesOptions } from "../social-teaching-themes/social-teaching-themes-routes.ts";

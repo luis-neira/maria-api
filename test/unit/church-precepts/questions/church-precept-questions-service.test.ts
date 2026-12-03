@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { createChurchPreceptQuestionsService } from "#src/church-precepts/questions/church-precept-questions-service.ts";
 import { AppError } from "#src/errors.ts";
 

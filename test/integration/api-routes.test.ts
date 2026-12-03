@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import Fastify from "fastify";
+
 import apiRoutes from "#src/plugins/api.ts";
 
 test("resource routes and their nested routes are registered once", async (t) => {

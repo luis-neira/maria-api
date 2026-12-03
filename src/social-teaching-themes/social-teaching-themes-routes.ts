@@ -1,23 +1,15 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
+
 import socialTeachingThemeQuestionsRoutes from "./questions/social-teaching-theme-questions-routes.ts";
 import type { SocialTeachingThemeQuestionsService } from "./questions/social-teaching-theme-questions-service.ts";
+import { SocialTeachingTheme } from "./social-teaching-themes-schemas.ts";
 import type { SocialTeachingThemesService } from "./social-teaching-themes-service.ts";
 
 export interface SocialTeachingThemesOptions {
 	socialTeachingThemes: SocialTeachingThemesService;
 	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
 }
-
-const socialTeachingThemeSchema = Type.Object({
-	id: Type.Optional(Type.Integer()),
-	title: Type.Optional(Type.String()),
-	order: Type.Optional(Type.Integer()),
-});
-
-const socialTeachingThemeIdParams = Type.Object({
-	id: Type.Integer({ minimum: 1 }),
-});
 
 const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 	app,
@@ -28,7 +20,7 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 		{
 			schema: {
 				response: {
-					200: Type.Array(socialTeachingThemeSchema),
+					200: Type.Array(SocialTeachingTheme),
 				},
 			},
 		},
@@ -39,9 +31,9 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 		"/:id",
 		{
 			schema: {
-				params: socialTeachingThemeIdParams,
+				params: Type.Pick(SocialTeachingTheme, ["id"]),
 				response: {
-					200: socialTeachingThemeSchema,
+					200: SocialTeachingTheme,
 				},
 			},
 		},

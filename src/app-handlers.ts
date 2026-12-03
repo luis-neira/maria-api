@@ -1,10 +1,12 @@
 import { STATUS_CODES } from "node:http";
+
 import type {
 	FastifyError,
 	FastifyInstance,
 	FastifyReply,
 	FastifyRequest,
 } from "fastify";
+
 import { AppError, type ErrorCode } from "./errors.ts";
 
 const statusByCode: Record<ErrorCode, number> = {

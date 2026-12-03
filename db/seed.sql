@@ -53,7 +53,7 @@ ON CONFLICT (number) DO UPDATE SET text = excluded.text;
 -- Wording written for this project in the style of the USCCB examination above, drawn from
 -- Catechism of the Catholic Church, 2042–2043 (same URL as the Church precepts). Not a quotation.
 -- Precept 1's first question overlaps the Third Commandment's first question on purpose.
-INSERT INTO church_precept_questions (church_precept_id, question_position, text)
+INSERT INTO church_precept_questions (church_precept_number, question_position, text)
 SELECT c.id, q.question_position, q.text
 FROM (VALUES
   (1, 1, 'Have I missed Mass on a Sunday or Holy Day of Obligation without a serious reason?'),
@@ -69,7 +69,7 @@ FROM (VALUES
   (5, 3, 'Do I use fasting and abstinence to grow in mastery over my instincts and in freedom of heart?')
 ) AS q (church_precept_number, question_position, text)
 JOIN church_precepts c ON c.number = q.church_precept_number
-ON CONFLICT (church_precept_id, question_position) DO UPDATE SET text = excluded.text;
+ON CONFLICT (church_precept_number, question_position) DO UPDATE SET text = excluded.text;
 
 -- Source: Form for the Examination of Conscience, The Order of Penance.
 -- Excerpts from the English translation of The Order of Penance © 2019, International Commission on English in the Liturgy Corporation. All rights reserved.
