@@ -2,8 +2,11 @@ import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
 import type { ExaminationService } from "./examination-service.ts";
+import responsibilitiesRoutes, {
+	type ResponsibilitiesOptions,
+} from "./responsibilities/responsibilities-routes.ts";
 
-export interface ExaminationOptions {
+export interface ExaminationOptions extends ResponsibilitiesOptions {
 	examination: ExaminationService;
 }
 
@@ -34,6 +37,10 @@ const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 		},
 		async (request) => opts.examination.getByAudienceKey(request.params.key),
 	);
+	app.register(responsibilitiesRoutes, {
+		prefix: "/responsibilities",
+		responsibilities: opts.responsibilities,
+	});
 };
 
 export default routes;
