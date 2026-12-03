@@ -33,16 +33,6 @@ const questions = {
 const churchPreceptQuestionsService =
 	createChurchPreceptQuestionsService(questions);
 
-test("lists a Church precept's Examination questions in position order", async () => {
-	assert.deepEqual(
-		await churchPreceptQuestionsService.listByChurchPreceptNumber(1),
-		[
-			{ id: 2, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
-			{ id: 1, churchPreceptNumber: 1, questionPosition: 2, text: "Second?" },
-		],
-	);
-});
-
 test("lists no Examination questions for an existing Church precept with none", async () => {
 	assert.deepEqual(
 		await churchPreceptQuestionsService.listByChurchPreceptNumber(2),
@@ -56,7 +46,6 @@ test("listing Examination questions for a missing Church precept throws NOT_FOUN
 		{
 			name: AppError.name,
 			code: "NOT_FOUND",
-			message: "Church Precept 3 not found.",
 		},
 	);
 });

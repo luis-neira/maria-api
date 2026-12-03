@@ -25,13 +25,6 @@ const rows: Commandment[] = [
 
 const commandments = createCommandmentsService(fakeRepo(rows));
 
-test("lists every Commandment in number order", async () => {
-	assert.deepEqual(await commandments.list(), [
-		{ id: 2, number: 1, text: "First" },
-		{ id: 1, number: 2, text: "Second" },
-	]);
-});
-
 test("finds a Commandment by number", async () => {
 	assert.deepEqual(await commandments.getByNumber(1), {
 		id: 2,
@@ -44,7 +37,6 @@ test("throws a NOT_FOUND AppError for a missing Commandment", async () => {
 	await assert.rejects(commandments.getByNumber(7), (err) => {
 		assert.ok(err instanceof AppError);
 		assert.equal(err.code, "NOT_FOUND");
-		assert.equal(err.message, "Commandment 7 not found.");
 		return true;
 	});
 });

@@ -78,19 +78,39 @@ test("fresh initialization and repeated seeding create audience examination cont
 	const result = await db.query<{
 		key: string;
 		category: string;
+		position: number | null;
 		questions: number;
 	}>(`
-		SELECT a.key, c.key AS category, count(q.id)::int AS questions
+		SELECT a.key, c.key AS category, r.position, count(q.id)::int AS questions
 		FROM audiences a JOIN audience_categories c ON c.key = a.audience_category_key
-		JOIN audience_examinations e ON e.audience_key = a.key
-		JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id
-		JOIN audience_examination_responsibility_questions q ON q.audience_examination_responsibility_id = r.id
-		GROUP BY a.key, c.key ORDER BY a.key
+		LEFT JOIN audience_examinations e ON e.audience_key = a.key
+		LEFT JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id
+		LEFT JOIN audience_examination_responsibility_questions q ON q.audience_examination_responsibility_id = r.id
+		WHERE a.key IN ('married', 'single')
+		GROUP BY a.key, c.key, r.position ORDER BY a.key, r.position
 	`);
-	assert.ok(result.rows.length > 0);
-	assert.ok(
-		result.rows.every((row) => Number(row.questions) > 0 && row.category),
+	assert.deepEqual(
+		result.rows.map(({ key, category, position }) => ({
+			key,
+			category,
+			position,
+		})),
+		[
+			{ key: "married", category: "lay-state", position: 1 },
+			{ key: "married", category: "lay-state", position: 2 },
+			{ key: "married", category: "lay-state", position: 3 },
+			{ key: "married", category: "lay-state", position: 4 },
+			{ key: "single", category: "lay-state", position: 1 },
+			{ key: "single", category: "lay-state", position: 2 },
+			{ key: "single", category: "lay-state", position: 3 },
+		],
 	);
+	for (const row of result.rows) {
+		assert.ok(
+			row.questions > 0,
+			`${row.key} responsibility ${row.position} has questions`,
+		);
+	}
 	const oldNames = await db.query(`
 		SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace
 		AND (relname LIKE 'audience_groups%' OR relname LIKE 'audience_examination_questions%')
