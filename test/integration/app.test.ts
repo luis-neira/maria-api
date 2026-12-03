@@ -42,8 +42,180 @@ beforeEach(async () => {
 	await pglite.exec(
 		`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
-		social_teaching_theme_questions, social_teaching_themes RESTART IDENTITY`,
+		order_of_penance_gospel_saying_questions, order_of_penance_gospel_sayings,
+		social_teaching_theme_questions, social_teaching_themes,
+		order_of_penance_preliminary_questions RESTART IDENTITY`,
 	);
+});
+
+test("the Order of Penance form links to its collections", async (t) => {
+	await pglite.exec(`INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (1, 'Question?');
+	INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Matthew');`);
+	const app = createApp();
+	t.after(() => app.close());
+	const response = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance",
+	});
+	assert.equal(response.statusCode, 200);
+	assert.deepEqual(response.json(), {
+		links: [
+			{
+				rel: "preliminary-questions",
+				href: "/api/order-of-penance/preliminary-questions",
+				action: "GET",
+			},
+			{
+				rel: "gospel-sayings",
+				href: "/api/order-of-penance/gospel-sayings",
+				action: "GET",
+			},
+		],
+	});
+
+	for (const link of response.json().links) {
+		const collection = await app.inject({ method: "GET", url: link.href });
+		assert.equal(collection.statusCode, 200, link.href);
+		assert.equal(collection.json().length, 1, link.href);
+	}
+});
+
+test("Gospel sayings are ordered and include navigation links", async (t) => {
+	await pglite.exec(
+		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
+	);
+	const app = createApp();
+	t.after(() => app.close());
+	const response = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/gospel-sayings",
+	});
+	assert.equal(response.statusCode, 200);
+	assert.deepEqual(response.json(), [
+		{
+			id: 2,
+			number: 1,
+			text: "First",
+			citation: "Matthew",
+			links: [
+				{
+					rel: "self",
+					href: "/api/order-of-penance/gospel-sayings/1",
+					action: "GET",
+				},
+				{
+					rel: "questions",
+					href: "/api/order-of-penance/gospel-sayings/1/questions",
+					action: "GET",
+				},
+			],
+		},
+		{
+			id: 1,
+			number: 2,
+			text: "Second",
+			citation: "Mark",
+			links: [
+				{
+					rel: "self",
+					href: "/api/order-of-penance/gospel-sayings/2",
+					action: "GET",
+				},
+				{
+					rel: "questions",
+					href: "/api/order-of-penance/gospel-sayings/2/questions",
+					action: "GET",
+				},
+			],
+		},
+	]);
+});
+
+test("a Gospel saying is retrieved by number with its links", async (t) => {
+	await pglite.exec(
+		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark')",
+	);
+	const app = createApp();
+	t.after(() => app.close());
+	const response = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/gospel-sayings/2",
+	});
+	assert.equal(response.statusCode, 200);
+	assert.deepEqual(response.json(), {
+		id: 1,
+		number: 2,
+		text: "Second",
+		citation: "Mark",
+		links: [
+			{
+				rel: "self",
+				href: "/api/order-of-penance/gospel-sayings/2",
+				action: "GET",
+			},
+			{
+				rel: "questions",
+				href: "/api/order-of-penance/gospel-sayings/2/questions",
+				action: "GET",
+			},
+		],
+	});
+});
+
+test("Gospel saying questions belong to the requested saying and are ordered", async (t) => {
+	await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
+	INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, question_position, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
+	const app = createApp();
+	t.after(() => app.close());
+	const response = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/gospel-sayings/2/questions",
+	});
+	assert.equal(response.statusCode, 200);
+	assert.deepEqual(response.json(), [
+		{
+			id: 3,
+			orderOfPenanceGospelSayingId: 1,
+			questionPosition: 1,
+			text: "First?",
+		},
+		{
+			id: 1,
+			orderOfPenanceGospelSayingId: 1,
+			questionPosition: 2,
+			text: "Second?",
+		},
+	]);
+});
+
+test("Gospel saying endpoints distinguish missing sayings from empty questions and reject invalid numbers", async (t) => {
+	await pglite.exec(
+		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'First', 'Matthew')",
+	);
+	const app = createApp();
+	t.after(() => app.close());
+	const base = "/api/order-of-penance/gospel-sayings";
+	const empty = await app.inject({ method: "GET", url: `${base}/1/questions` });
+	assert.equal(empty.statusCode, 200);
+	assert.deepEqual(empty.json(), []);
+
+	for (const suffix of ["", "/questions"]) {
+		for (const number of ["0", "-1", "2.5", "abc"]) {
+			const response = await app.inject({
+				method: "GET",
+				url: `${base}/${number}${suffix}`,
+			});
+			assert.equal(response.statusCode, 400, `${number}${suffix}`);
+		}
+
+		for (const number of ["4", "2147483648"]) {
+			const response = await app.inject({
+				method: "GET",
+				url: `${base}/${number}${suffix}`,
+			});
+			assert.equal(response.statusCode, 404, `${number}${suffix}`);
+		}
+	}
 });
 
 after(async () => {
@@ -846,4 +1018,32 @@ test("a 4xx with no standard phrase still has a title", async (t) => {
 		status: 499,
 		detail: "client closed",
 	});
+});
+
+test("Preliminary questions return an empty array when none exist", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/preliminary-questions",
+	});
+	assert.equal(res.statusCode, 200);
+	assert.deepEqual(res.json(), []);
+});
+
+test("Preliminary questions are returned in position order", async (t) => {
+	await pglite.exec(
+		"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?')",
+	);
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/preliminary-questions",
+	});
+	assert.equal(res.statusCode, 200);
+	assert.deepEqual(res.json(), [
+		{ id: 2, questionPosition: 1, text: "First?" },
+		{ id: 1, questionPosition: 2, text: "Second?" },
+	]);
 });
