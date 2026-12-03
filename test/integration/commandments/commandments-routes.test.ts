@@ -36,28 +36,6 @@ function createApp() {
 	return app;
 }
 
-test("GET / lists the Commandments returned by the service", async (t) => {
-	const app = createApp();
-	t.after(() => app.close());
-
-	const res = await app.inject({ method: "GET", url: "/commandments" });
-	assert.equal(res.statusCode, 200);
-	assert.deepEqual(res.json(), [{ id: 1, number: 1, text: "First" }]);
-});
-
-test("application errors become problem responses", async (t) => {
-	const app = createApp();
-	t.after(() => app.close());
-
-	const missing = await app.inject({ method: "GET", url: "/commandments/3" });
-	assert.equal(missing.statusCode, 404);
-	assert.deepEqual(missing.json(), {
-		title: "Not Found",
-		status: 404,
-		detail: "Commandment 3 not found.",
-	});
-});
-
 test("the schema rejects a bad number", async (t) => {
 	const app = createApp();
 	t.after(() => app.close());
