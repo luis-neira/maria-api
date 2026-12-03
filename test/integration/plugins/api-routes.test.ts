@@ -23,6 +23,45 @@ test("resource routes and their nested routes are registered once", async (t) =>
 			},
 		},
 		prefix: "/api",
+		audienceCategories: {
+			async list() {
+				return [];
+			},
+			async getByKey() {
+				throw new Error("not found");
+			},
+		},
+		categoryAudiences: {
+			async listByCategoryKey() {
+				return [];
+			},
+		},
+		audiences: {
+			async list() {
+				return [];
+			},
+			async getByKey() {
+				throw new Error("not found");
+			},
+		},
+		responsibilities: {
+			async listByAudienceKey() {
+				return [];
+			},
+			async getByAudienceKeyAndId() {
+				throw new Error("unused");
+			},
+		},
+		responsibilityQuestions: {
+			async listByAudienceKeyAndResponsibilityId() {
+				return [];
+			},
+		},
+		examination: {
+			async getByAudienceKey() {
+				throw new Error("unused");
+			},
+		},
 		preliminaryQuestions: {
 			async list() {
 				return [];
@@ -118,6 +157,27 @@ test("path numbers above the 32-bit integer maximum are rejected before the serv
 			},
 		},
 		prefix: "/api",
+		audienceCategories: {
+			async list() {
+				return [];
+			},
+			async getByKey() {
+				throw new Error("not found");
+			},
+		},
+		categoryAudiences: {
+			async listByCategoryKey() {
+				return [];
+			},
+		},
+		audiences: {
+			async list() {
+				return [];
+			},
+			async getByKey() {
+				throw new Error("not found");
+			},
+		},
 		preliminaryQuestions: { list: unused },
 		socialTeachingThemes: {
 			list: unused,
