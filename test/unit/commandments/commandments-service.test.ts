@@ -1,42 +1,46 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 
 import type { CommandmentsRepository } from "#src/commandments/commandments-repository.ts";
-import type { Commandment } from "#src/commandments/commandments-schemas.ts";
 import { createCommandmentsService } from "#src/commandments/commandments-service.ts";
 import { AppError } from "#src/errors.ts";
 
-// A fake repository: an array behind the same interface. No database, no Fastify.
-function fakeRepo(rows: Commandment[]): CommandmentsRepository {
-	return {
-		async findAll() {
-			return [...rows].sort((a, b) => a.number - b.number);
-		},
-		async findByCommandmentNumber(number) {
-			return rows.find((r) => r.number === number);
-		},
-	};
-}
+describe("commandments service", () => {
+	let classUnderTest: ReturnType<typeof createCommandmentsService>;
 
-const rows: Commandment[] = [
-	{ id: 1, number: 2, text: "Second" },
-	{ id: 2, number: 1, text: "First" },
-];
+	beforeEach(() => {
+		const commandments = [
+			{ id: 1, number: 2, text: "Second" },
+			{ id: 2, number: 1, text: "First" },
+		];
 
-const commandments = createCommandmentsService(fakeRepo(rows));
+		const repository: CommandmentsRepository = {
+			async findAll() {
+				return [...commandments].sort((a, b) => a.number - b.number);
+			},
+			async findByCommandmentNumber(number) {
+				return commandments.find(
+					(commandment) => commandment.number === number,
+				);
+			},
+		};
 
-test("finds a Commandment by number", async () => {
-	assert.deepEqual(await commandments.getByNumber(1), {
-		id: 2,
-		number: 1,
-		text: "First",
+		classUnderTest = createCommandmentsService(repository);
 	});
-});
 
-test("throws a NOT_FOUND AppError for a missing Commandment", async () => {
-	await assert.rejects(commandments.getByNumber(7), (err) => {
-		assert.ok(err instanceof AppError);
-		assert.equal(err.code, "NOT_FOUND");
-		return true;
+	describe("getByNumber", () => {
+		it("returns the Commandment with the requested number", async () => {
+			const result = await classUnderTest.getByNumber(1);
+
+			assert.deepEqual(result, { id: 2, number: 1, text: "First" });
+		});
+
+		it("throws a NOT_FOUND AppError when the Commandment is missing", async () => {
+			await assert.rejects(classUnderTest.getByNumber(7), (err) => {
+				assert.ok(err instanceof AppError);
+				assert.equal(err.code, "NOT_FOUND");
+				return true;
+			});
+		});
 	});
 });

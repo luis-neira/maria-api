@@ -1,38 +1,44 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 
+import type { ChurchPreceptsRepository } from "#src/church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "#src/church-precepts/church-precepts-service.ts";
 import { AppError } from "#src/errors.ts";
 
-const churchPrecepts = [
-	{ id: 8, number: 1, text: "First" },
-	{ id: 4, number: 2, text: "Second" },
-];
+describe("church precepts service", () => {
+	let classUnderTest: ReturnType<typeof createChurchPreceptsService>;
 
-const repository = {
-	async findAll() {
-		return churchPrecepts;
-	},
-	async findByChurchPreceptNumber(number: number) {
-		return churchPrecepts.find(
-			(churchPrecept) => churchPrecept.number === number,
-		);
-	},
-};
+	beforeEach(() => {
+		const churchPrecepts = [
+			{ id: 8, number: 1, text: "First" },
+			{ id: 4, number: 2, text: "Second" },
+		];
 
-const churchPreceptsService = createChurchPreceptsService(repository);
+		const repository: ChurchPreceptsRepository = {
+			async findAll() {
+				return churchPrecepts;
+			},
+			async findByChurchPreceptNumber(number) {
+				return churchPrecepts.find((precept) => precept.number === number);
+			},
+		};
 
-test("finds a Church precept by number", async () => {
-	assert.deepEqual(await churchPreceptsService.getByNumber(2), {
-		id: 4,
-		number: 2,
-		text: "Second",
+		classUnderTest = createChurchPreceptsService(repository);
 	});
-});
 
-test("a missing Church precept produces a NOT_FOUND AppError", async () => {
-	await assert.rejects(churchPreceptsService.getByNumber(3), {
-		name: AppError.name,
-		code: "NOT_FOUND",
+	describe("getByNumber", () => {
+		it("returns the Church precept with the requested number", async () => {
+			const result = await classUnderTest.getByNumber(2);
+
+			assert.deepEqual(result, { id: 4, number: 2, text: "Second" });
+		});
+
+		it("throws a NOT_FOUND AppError when the Church precept is missing", async () => {
+			await assert.rejects(classUnderTest.getByNumber(3), (err) => {
+				assert.ok(err instanceof AppError);
+				assert.equal(err.code, "NOT_FOUND");
+				return true;
+			});
+		});
 	});
 });
