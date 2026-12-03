@@ -5,10 +5,6 @@ import type { Conn } from "#db/types.ts";
 export function createGospelSayingQuestionsRepository(db: Conn) {
 	return {
 		async findBySayingNumber(number: number) {
-			if (number > 2147483647) {
-				return undefined;
-			}
-
 			const saying = await db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.select((eb) =>
