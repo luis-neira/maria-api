@@ -6,6 +6,12 @@ import Fastify, {
 } from "fastify";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
+import { createAudienceCategoriesRepository } from "./audience-categories/audience-categories-repository.ts";
+import { createAudienceCategoriesService } from "./audience-categories/audience-categories-service.ts";
+import { createCategoryAudiencesRepository } from "./audience-categories/audiences/category-audiences-repository.ts";
+import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
+import { createAudiencesRepository } from "./audiences/audiences-repository.ts";
+import { createAudiencesService } from "./audiences/audiences-service.ts";
 import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
@@ -73,6 +79,13 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
+			audienceCategories: createAudienceCategoriesService(
+				createAudienceCategoriesRepository(db),
+			),
+			categoryAudiences: createCategoryAudiencesService(
+				createCategoryAudiencesRepository(db),
+			),
+			audiences: createAudiencesService(createAudiencesRepository(db)),
 			gospelSayings: createGospelSayingsService(
 				createGospelSayingsRepository(db),
 			),
