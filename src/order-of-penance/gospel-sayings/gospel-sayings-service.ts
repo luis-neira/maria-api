@@ -30,9 +30,11 @@ export function createGospelSayingsService(
 		},
 		async getByNumber(number: number) {
 			const saying = await repository.getByNumber(number);
+
 			if (!saying) {
 				throw new AppError("NOT_FOUND", `Gospel saying ${number} not found.`);
 			}
+
 			return withLinks(saying);
 		},
 	};

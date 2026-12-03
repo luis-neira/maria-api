@@ -72,6 +72,7 @@ test("the Order of Penance form links to its collections", async (t) => {
 			},
 		],
 	});
+
 	for (const link of response.json().links) {
 		const collection = await app.inject({ method: "GET", url: link.href });
 		assert.equal(collection.statusCode, 200, link.href);
@@ -197,6 +198,7 @@ test("Gospel saying endpoints distinguish missing sayings from empty questions a
 	const empty = await app.inject({ method: "GET", url: `${base}/1/questions` });
 	assert.equal(empty.statusCode, 200);
 	assert.deepEqual(empty.json(), []);
+
 	for (const suffix of ["", "/questions"]) {
 		for (const number of ["0", "-1", "2.5", "abc"]) {
 			const response = await app.inject({
@@ -205,6 +207,7 @@ test("Gospel saying endpoints distinguish missing sayings from empty questions a
 			});
 			assert.equal(response.statusCode, 400, `${number}${suffix}`);
 		}
+
 		for (const number of ["4", "2147483648"]) {
 			const response = await app.inject({
 				method: "GET",
