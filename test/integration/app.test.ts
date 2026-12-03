@@ -48,6 +48,37 @@ beforeEach(async () => {
 	);
 });
 
+test("the Order of Penance form links to its collections", async (t) => {
+	await pglite.exec(`INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (1, 'Question?');
+	INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Matthew');`);
+	const app = createApp();
+	t.after(() => app.close());
+	const response = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance",
+	});
+	assert.equal(response.statusCode, 200);
+	assert.deepEqual(response.json(), {
+		links: [
+			{
+				rel: "preliminary-questions",
+				href: "/api/order-of-penance/preliminary-questions",
+				action: "GET",
+			},
+			{
+				rel: "gospel-sayings",
+				href: "/api/order-of-penance/gospel-sayings",
+				action: "GET",
+			},
+		],
+	});
+	for (const link of response.json().links) {
+		const collection = await app.inject({ method: "GET", url: link.href });
+		assert.equal(collection.statusCode, 200, link.href);
+		assert.equal(collection.json().length, 1, link.href);
+	}
+});
+
 test("Gospel sayings are ordered and include navigation links", async (t) => {
 	await pglite.exec(
 		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
