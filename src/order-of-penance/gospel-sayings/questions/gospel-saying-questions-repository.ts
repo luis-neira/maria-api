@@ -8,6 +8,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 			if (number > 2147483647) {
 				return undefined;
 			}
+
 			const saying = await db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.select((eb) =>

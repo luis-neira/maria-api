@@ -13,6 +13,7 @@ export function createGospelSayingsRepository(db: Conn) {
 			if (number > 2147483647) {
 				return undefined;
 			}
+
 			return db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.selectAll()
