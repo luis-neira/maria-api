@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import { audiencesQuery } from "#src/audiences/audiences-repository.ts";
 export function createCategoryAudiencesRepository(db: Conn) {
 	return {
 		async listByCategoryKey(key: string) {
@@ -7,22 +8,12 @@ export function createCategoryAudiencesRepository(db: Conn) {
 				.select("key")
 				.where("key", "=", key)
 				.executeTakeFirst();
+
 			if (!category) {
 				return undefined;
 			}
-			return db
-				.selectFrom("audiences")
-				.leftJoin(
-					"audienceExaminations",
-					"audienceExaminations.audienceKey",
-					"audiences.key",
-				)
-				.select([
-					"audiences.key",
-					"audiences.audienceCategoryKey",
-					"audiences.title",
-					"audienceExaminations.id as examinationId",
-				])
+
+			return audiencesQuery(db)
 				.where("audiences.audienceCategoryKey", "=", key)
 				.orderBy("audiences.title")
 				.execute();

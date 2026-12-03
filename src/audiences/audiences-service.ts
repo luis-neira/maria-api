@@ -18,6 +18,7 @@ export function audienceWithLinks({
 			action: "GET",
 		},
 	];
+
 	if (examinationId !== null) {
 		links.push({
 			rel: "examination",
@@ -25,6 +26,7 @@ export function audienceWithLinks({
 			action: "GET",
 		});
 	}
+
 	return { ...audience, links };
 }
 export function createAudiencesService(repository: AudiencesRepository) {
@@ -34,9 +36,11 @@ export function createAudiencesService(repository: AudiencesRepository) {
 		},
 		async getByKey(key: string) {
 			const audience = await repository.getByKey(key);
+
 			if (!audience) {
 				throw new AppError("NOT_FOUND", `Audience ${key} not found.`);
 			}
+
 			return audienceWithLinks(audience);
 		},
 	};

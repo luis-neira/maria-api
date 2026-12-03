@@ -15,11 +15,13 @@ before(async () => {
 	await server.start();
 	const url = `postgres://postgres@${server.getServerConn()}/postgres?sslmode=disable`;
 	const connection = connect({ connectionString: url, bigIntMode: "number" });
+
 	try {
 		await applyMigrations({ connection, migrationsDirectory: "db/migrations" });
 	} finally {
 		await connection.dispose();
 	}
+
 	await db.exec("DELETE FROM audiences; DELETE FROM audience_categories");
 	await db.exec("INSERT INTO audience_categories VALUES ('test', 'Test')");
 	await db.exec(
@@ -63,6 +65,7 @@ test("an audience examination exposes its fields and navigation links", async ()
 test("audiences expose examination links only when an examination exists", async () => {
 	const list = await app.inject("/api/audiences");
 	assert.equal(list.statusCode, 200);
+
 	for (const item of list.json()) {
 		const detail = await app.inject(`/api/audiences/${item.key}`);
 		assert.equal(detail.statusCode, 200);
@@ -70,6 +73,7 @@ test("audiences expose examination links only when an examination exists", async
 		const link = item.links.find(
 			(entry: { rel: string }) => entry.rel === "examination",
 		);
+
 		if (item.key === "with-exam") {
 			assert.deepEqual(link, {
 				rel: "examination",

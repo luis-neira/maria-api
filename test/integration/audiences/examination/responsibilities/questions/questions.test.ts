@@ -15,11 +15,13 @@ before(async () => {
 	await server.start();
 	const url = `postgres://postgres@${server.getServerConn()}/postgres?sslmode=disable`;
 	const connection = connect({ connectionString: url, bigIntMode: "number" });
+
 	try {
 		await applyMigrations({ connection, migrationsDirectory: "db/migrations" });
 	} finally {
 		await connection.dispose();
 	}
+
 	await db.exec("DELETE FROM audiences; DELETE FROM audience_categories");
 	await db.exec("INSERT INTO audience_categories VALUES ('test', 'Test')");
 	await db.exec(

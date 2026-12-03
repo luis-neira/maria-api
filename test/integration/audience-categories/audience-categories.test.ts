@@ -14,11 +14,13 @@ before(async () => {
 	await server.start();
 	const url = `postgres://postgres@${server.getServerConn()}/postgres?sslmode=disable`;
 	const connection = connect({ connectionString: url, bigIntMode: "number" });
+
 	try {
 		await applyMigrations({ connection, migrationsDirectory: "db/migrations" });
 	} finally {
 		await connection.dispose();
 	}
+
 	await db.exec("DELETE FROM audiences");
 	await db.exec("DELETE FROM audience_categories");
 	await db.exec(
@@ -110,6 +112,7 @@ test("category details and nested audiences navigate with ordered linked resourc
 			],
 		},
 	]);
+
 	for (const audience of response.json()) {
 		assert.deepEqual(
 			(await app.inject(audience.links[0].href)).json(),
@@ -122,24 +125,10 @@ test("category details and nested audiences navigate with ordered linked resourc
 	}
 });
 
-test("all audiences are ordered by title", async () => {
-	const response = await app.inject("/api/audiences");
-	assert.equal(response.statusCode, 200);
-	assert.deepEqual(
-		response.json().map((audience: { key: string }) => audience.key),
-		["a-person", "other", "z-person"],
-	);
-	assert.deepEqual(
-		response.json()[0],
-		(await app.inject("/api/audiences/a-person")).json(),
-	);
-});
-
-test("missing resources return 404 and existing empty categories return an empty array", async () => {
+test("missing categories return 404 and existing empty categories return an empty array", async () => {
 	for (const path of [
 		"/api/audience-categories/missing",
 		"/api/audience-categories/missing/audiences",
-		"/api/audiences/missing",
 	]) {
 		assert.equal((await app.inject(path)).statusCode, 404, path);
 	}

@@ -15,11 +15,13 @@ before(async () => {
 	await server.start();
 	const url = `postgres://postgres@${server.getServerConn()}/postgres?sslmode=disable`;
 	const connection = connect({ connectionString: url, bigIntMode: "number" });
+
 	try {
 		await applyMigrations({ connection, migrationsDirectory: "db/migrations" });
 	} finally {
 		await connection.dispose();
 	}
+
 	await db.exec("DELETE FROM audiences; DELETE FROM audience_categories");
 	await db.exec("INSERT INTO audience_categories VALUES ('test', 'Test')");
 	await db.exec(
@@ -99,6 +101,7 @@ test("responsibility detail matches its list item and links back to its examinat
 	const list = (
 		await app.inject("/api/audiences/with-exam/examination/responsibilities")
 	).json();
+
 	for (const item of list) {
 		const response = await app.inject(item.links[0].href);
 		assert.equal(response.statusCode, 200);
@@ -120,6 +123,7 @@ test("missing parents and responsibilities return 404, while an empty examinatio
 			);
 		}
 	}
+
 	assert.equal(
 		(
 			await app.inject(

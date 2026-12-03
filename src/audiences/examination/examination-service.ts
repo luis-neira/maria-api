@@ -5,12 +5,14 @@ export function createExaminationService(repository: ExaminationRepository) {
 	return {
 		async getByAudienceKey(key: string) {
 			const examination = await repository.getByAudienceKey(key);
+
 			if (!examination) {
 				throw new AppError(
 					"NOT_FOUND",
 					`Audience examination ${key} not found.`,
 				);
 			}
+
 			const audience = `/api/audiences/${encodeURIComponent(examination.audienceKey)}`;
 			const self = `${audience}/examination`;
 			return {

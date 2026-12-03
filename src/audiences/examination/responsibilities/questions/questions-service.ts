@@ -10,9 +10,11 @@ export function createResponsibilityQuestionsService(
 				key,
 				id,
 			);
+
 			if (!questions) {
 				throw new AppError("NOT_FOUND", `Responsibility ${id} not found.`);
 			}
+
 			const href = `/api/audiences/${encodeURIComponent(key)}/examination/responsibilities/${id}`;
 			return questions.map((question) => ({
 				...question,

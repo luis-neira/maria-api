@@ -7,9 +7,11 @@ export function createCategoryAudiencesService(
 	return {
 		async listByCategoryKey(key: string) {
 			const audiences = await repository.listByCategoryKey(key);
+
 			if (!audiences) {
 				throw new AppError("NOT_FOUND", `Audience category ${key} not found.`);
 			}
+
 			return audiences.map(audienceWithLinks);
 		},
 	};

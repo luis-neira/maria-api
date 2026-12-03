@@ -27,19 +27,23 @@ export function createResponsibilitiesService(
 	return {
 		async getByAudienceKeyAndId(key: string, id: number) {
 			const responsibility = await repository.getByAudienceKeyAndId(key, id);
+
 			if (!responsibility) {
 				throw new AppError("NOT_FOUND", `Responsibility ${id} not found.`);
 			}
+
 			return withLinks(key, responsibility);
 		},
 		async listByAudienceKey(key: string) {
 			const responsibilities = await repository.listByAudienceKey(key);
+
 			if (!responsibilities) {
 				throw new AppError(
 					"NOT_FOUND",
 					`Audience examination ${key} not found.`,
 				);
 			}
+
 			return responsibilities.map((responsibility) =>
 				withLinks(key, responsibility),
 			);
