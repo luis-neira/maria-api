@@ -12,6 +12,8 @@ import { createCategoryAudiencesRepository } from "./audience-categories/audienc
 import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
 import { createAudiencesRepository } from "./audiences/audiences-repository.ts";
 import { createAudiencesService } from "./audiences/audiences-service.ts";
+import { createExaminationRepository } from "./audiences/examination/examination-repository.ts";
+import { createExaminationService } from "./audiences/examination/examination-service.ts";
 import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
@@ -86,6 +88,7 @@ export function buildApp({
 				createCategoryAudiencesRepository(db),
 			),
 			audiences: createAudiencesService(createAudiencesRepository(db)),
+			examination: createExaminationService(createExaminationRepository(db)),
 			gospelSayings: createGospelSayingsService(
 				createGospelSayingsRepository(db),
 			),

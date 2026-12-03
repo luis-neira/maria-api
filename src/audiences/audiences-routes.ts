@@ -3,7 +3,10 @@ import { Type } from "typebox";
 
 import { Audience } from "./audiences-schemas.ts";
 import type { AudiencesService } from "./audiences-service.ts";
-export interface AudiencesOptions {
+import examinationRoutes, {
+	type ExaminationOptions,
+} from "./examination/examination-routes.ts";
+export interface AudiencesOptions extends ExaminationOptions {
 	audiences: AudiencesService;
 }
 const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
@@ -25,5 +28,9 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		},
 		async (request) => opts.audiences.getByKey(request.params.key),
 	);
+	app.register(examinationRoutes, {
+		prefix: "/:key/examination",
+		examination: opts.examination,
+	});
 };
 export default routes;
