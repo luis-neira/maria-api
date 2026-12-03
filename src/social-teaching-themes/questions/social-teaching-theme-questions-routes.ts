@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
-import type { CatholicSocialTeachingThemeQuestionsService } from "./catholic-social-teaching-theme-questions-service.ts";
+import type { SocialTeachingThemeQuestionsService } from "./social-teaching-theme-questions-service.ts";
 
-export interface CatholicSocialTeachingThemeQuestionsOptions {
-	catholicSocialTeachingThemeQuestions: CatholicSocialTeachingThemeQuestionsService;
+export interface SocialTeachingThemeQuestionsOptions {
+	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
 }
 
 const questionSchema = Type.Object({
@@ -16,7 +16,7 @@ const questionSchema = Type.Object({
 const idParams = Type.Object({ id: Type.Integer({ minimum: 1 }) });
 
 const routes: FastifyPluginAsyncTypebox<
-	CatholicSocialTeachingThemeQuestionsOptions
+	SocialTeachingThemeQuestionsOptions
 > = async (app, opts) => {
 	app.get(
 		"/",
@@ -29,9 +29,7 @@ const routes: FastifyPluginAsyncTypebox<
 			},
 		},
 		async (request) =>
-			opts.catholicSocialTeachingThemeQuestions.listbyThemeId(
-				request.params.id,
-			),
+			opts.socialTeachingThemeQuestions.listbyThemeId(request.params.id),
 	);
 };
 

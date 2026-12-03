@@ -8,7 +8,7 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	t.after(() => app.close());
 	app.register(apiRoutes, {
 		prefix: "/api",
-		catholicSocialTeachingThemes: {
+		socialTeachingThemes: {
 			async list() {
 				return [];
 			},
@@ -16,7 +16,7 @@ test("resource routes and their nested routes are registered once", async (t) =>
 				throw new Error("unused");
 			},
 		},
-		catholicSocialTeachingThemeQuestions: {
+		socialTeachingThemeQuestions: {
 			async listbyThemeId() {
 				return [];
 			},
@@ -50,8 +50,8 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	});
 
 	for (const url of [
-		"/api/catholic-social-teaching-themes",
-		"/api/catholic-social-teaching-themes/1/questions",
+		"/api/social-teaching-themes",
+		"/api/social-teaching-themes/1/questions",
 		"/api/commandments",
 		"/api/commandments/1/questions",
 		"/api/church-precepts",

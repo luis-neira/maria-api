@@ -1,12 +1,12 @@
 import type { Conn } from "#db/types.ts";
 
-export interface CatholicSocialTeachingTheme {
+export interface SocialTeachingTheme {
 	id: number;
 	title: string;
 	order: number;
 }
 
-export function createCatholicSocialTeachingThemesRepository(db: Conn) {
+export function createSocialTeachingThemesRepository(db: Conn) {
 	return {
 		list() {
 			return db
@@ -25,6 +25,6 @@ export function createCatholicSocialTeachingThemesRepository(db: Conn) {
 	};
 }
 
-export type CatholicSocialTeachingThemesRepository = ReturnType<
-	typeof createCatholicSocialTeachingThemesRepository
+export type SocialTeachingThemesRepository = ReturnType<
+	typeof createSocialTeachingThemesRepository
 >;

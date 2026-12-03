@@ -95,12 +95,12 @@ test("/health is public", async (t) => {
 	assert.equal(res.statusCode, 200);
 });
 
-test("the Catholic Social Teaching themes list is available when empty", async (t) => {
+test("the Social Teaching themes list is available when empty", async (t) => {
 	const app = createApp();
 	t.after(() => app.close());
 	const res = await app.inject({
 		method: "GET",
-		url: "/api/catholic-social-teaching-themes",
+		url: "/api/social-teaching-themes",
 	});
 	assert.equal(res.statusCode, 200);
 	assert.deepEqual(res.json(), []);
@@ -113,7 +113,7 @@ test("themes and questions are retrieved by ID and listed in order", async (t) =
 	t.after(() => app.close());
 	const list = await app.inject({
 		method: "GET",
-		url: "/api/catholic-social-teaching-themes",
+		url: "/api/social-teaching-themes",
 	});
 	assert.deepEqual(list.json(), [
 		{ id: 2, title: "First", order: 1 },
@@ -121,13 +121,13 @@ test("themes and questions are retrieved by ID and listed in order", async (t) =
 	]);
 	const detail = await app.inject({
 		method: "GET",
-		url: "/api/catholic-social-teaching-themes/1",
+		url: "/api/social-teaching-themes/1",
 	});
 	assert.equal(detail.statusCode, 200);
 	assert.deepEqual(detail.json(), { id: 1, title: "Second", order: 2 });
 	const questions = await app.inject({
 		method: "GET",
-		url: "/api/catholic-social-teaching-themes/1/questions",
+		url: "/api/social-teaching-themes/1/questions",
 	});
 	assert.deepEqual(questions.json(), [
 		{ id: 2, themeId: 1, questionPosition: 1, text: "First?" },
@@ -135,28 +135,38 @@ test("themes and questions are retrieved by ID and listed in order", async (t) =
 	]);
 	const empty = await app.inject({
 		method: "GET",
-		url: "/api/catholic-social-teaching-themes/2/questions",
+		url: "/api/social-teaching-themes/2/questions",
 	});
 	assert.deepEqual(empty.json(), []);
 	for (const suffix of ["", "/questions"]) {
+		const missing = await app.inject({
+			method: "GET",
+			url: `/api/social-teaching-themes/999${suffix}`,
+		});
+		assert.equal(missing.statusCode, 404);
+		assert.equal(missing.json().detail, "Social Teaching theme 999 not found.");
 		assert.equal(
 			(
 				await app.inject({
 					method: "GET",
-					url: `/api/catholic-social-teaching-themes/999${suffix}`,
-				})
-			).statusCode,
-			404,
-		);
-		assert.equal(
-			(
-				await app.inject({
-					method: "GET",
-					url: `/api/catholic-social-teaching-themes/abc${suffix}`,
+					url: `/api/social-teaching-themes/abc${suffix}`,
 				})
 			).statusCode,
 			400,
 		);
+	}
+});
+
+test("the old Catholic Social Teaching routes are unavailable", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+
+	for (const suffix of ["", "/1", "/1/questions"]) {
+		const response = await app.inject({
+			method: "GET",
+			url: `/api/catholic-social-teaching-themes${suffix}`,
+		});
+		assert.equal(response.statusCode, 404);
 	}
 });
 

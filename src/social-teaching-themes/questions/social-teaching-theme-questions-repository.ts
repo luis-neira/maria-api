@@ -1,14 +1,14 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 import type { Conn } from "#db/types.ts";
 
-export interface CatholicSocialTeachingThemeQuestion {
+export interface SocialTeachingThemeQuestion {
 	id: number;
 	questionPosition: number;
 	text: string;
 	themeId: number;
 }
 
-export function createCatholicSocialTeachingThemeQuestionsRepository(db: Conn) {
+export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
 	return {
 		async findByThemeId(id: number) {
 			const theme = await db
@@ -35,6 +35,6 @@ export function createCatholicSocialTeachingThemeQuestionsRepository(db: Conn) {
 	};
 }
 
-export type CatholicSocialTeachingThemeQuestionsRepository = ReturnType<
-	typeof createCatholicSocialTeachingThemeQuestionsRepository
+export type SocialTeachingThemeQuestionsRepository = ReturnType<
+	typeof createSocialTeachingThemeQuestionsRepository
 >;

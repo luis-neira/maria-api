@@ -1,11 +1,11 @@
 # Examination of Conscience
 
-A Catholic examination of conscience is a reflection on one's conduct in preparation for the Sacrament of Penance. This context includes an examination grouped by the Ten Commandments and Church precepts, the Order of Penance form, and questions grouped by Catholic Social Teaching themes.
+A Catholic examination of conscience is a reflection on one's conduct in preparation for the Sacrament of Penance. This context includes an examination grouped by the Ten Commandments and Church precepts, the Order of Penance form, and questions grouped by Social Teaching themes.
 
 ## Language
 
 **Examination question**:
-A question for a penitent reflecting on their conscience. It may contain more than one sentence and belongs to a Commandment, a Church precept, the Order of Penance form, a Catholic Social Teaching theme, or an examination intended for a particular audience.
+A question for a penitent reflecting on their conscience. It may contain more than one sentence and belongs to a Commandment, a Church precept, the Order of Penance form, a Social Teaching theme, or an examination intended for a particular audience.
 _Avoid_: Prompt, checklist item
 
 **Audience**:
@@ -21,8 +21,8 @@ An examination of conscience intended for one Audience, with ordered Responsibil
 **Responsibility**:
 A heading within an Audience examination that groups Examination questions about a person's duties, such as responsibilities to God or to society. Each Audience examination has its own Responsibilities and Examination questions, even when their wording matches another examination.
 
-**Catholic Social Teaching theme**:
-One of seven themes of Catholic Social Teaching that group Examination questions.
+**Social Teaching theme**:
+One of seven themes of the Church's social teaching that group Examination questions.
 
 **Order of Penance form**:
 A form of examination of conscience that opens with Preliminary questions and groups the remaining Examination questions under three Gospel sayings.
