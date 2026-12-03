@@ -40,6 +40,7 @@ const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 	app.register(responsibilitiesRoutes, {
 		prefix: "/responsibilities",
 		responsibilities: opts.responsibilities,
+		responsibilityQuestions: opts.responsibilityQuestions,
 	});
 };
 

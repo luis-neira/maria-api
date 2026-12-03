@@ -52,6 +52,11 @@ test("resource routes and their nested routes are registered once", async (t) =>
 				throw new Error("unused");
 			},
 		},
+		responsibilityQuestions: {
+			async listByAudienceKeyAndResponsibilityId() {
+				return [];
+			},
+		},
 		examination: {
 			async getByAudienceKey() {
 				throw new Error("unused");

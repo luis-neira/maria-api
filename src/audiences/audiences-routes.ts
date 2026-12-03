@@ -32,6 +32,7 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		prefix: "/:key/examination",
 		examination: opts.examination,
 		responsibilities: opts.responsibilities,
+		responsibilityQuestions: opts.responsibilityQuestions,
 	});
 };
 export default routes;

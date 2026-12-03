@@ -2,9 +2,13 @@ import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
 import { PositiveInt32 } from "../../../schemas.ts";
+import questionsRoutes, {
+	type ResponsibilityQuestionsOptions,
+} from "./questions/questions-routes.ts";
 import type { ResponsibilitiesService } from "./responsibilities-service.ts";
 
-export interface ResponsibilitiesOptions {
+export interface ResponsibilitiesOptions
+	extends ResponsibilityQuestionsOptions {
 	responsibilities: ResponsibilitiesService;
 }
 const Responsibility = Type.Object({
@@ -24,6 +28,10 @@ const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 	app,
 	opts,
 ) => {
+	app.register(questionsRoutes, {
+		prefix: "/:responsibilityId/questions",
+		responsibilityQuestions: opts.responsibilityQuestions,
+	});
 	app.get(
 		"/",
 		{
