@@ -42,7 +42,8 @@ beforeEach(async () => {
 	await pglite.exec(
 		`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
-		social_teaching_theme_questions, social_teaching_themes RESTART IDENTITY`,
+		social_teaching_theme_questions, social_teaching_themes,
+		order_of_penance_preliminary_questions RESTART IDENTITY`,
 	);
 });
 
@@ -846,4 +847,32 @@ test("a 4xx with no standard phrase still has a title", async (t) => {
 		status: 499,
 		detail: "client closed",
 	});
+});
+
+test("Preliminary questions return an empty array when none exist", async (t) => {
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/preliminary-questions",
+	});
+	assert.equal(res.statusCode, 200);
+	assert.deepEqual(res.json(), []);
+});
+
+test("Preliminary questions are returned in position order", async (t) => {
+	await pglite.exec(
+		"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?')",
+	);
+	const app = createApp();
+	t.after(() => app.close());
+	const res = await app.inject({
+		method: "GET",
+		url: "/api/order-of-penance/preliminary-questions",
+	});
+	assert.equal(res.statusCode, 200);
+	assert.deepEqual(res.json(), [
+		{ id: 2, questionPosition: 1, text: "First?" },
+		{ id: 1, questionPosition: 2, text: "Second?" },
+	]);
 });
