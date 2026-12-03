@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { PreliminaryQuestion } from "./preliminary-questions-schemas.ts";
 import type { PreliminaryQuestionsService } from "./preliminary-questions-service.ts";
 
 export interface PreliminaryQuestionsOptions {
@@ -16,13 +17,7 @@ const routes: FastifyPluginAsyncTypebox<PreliminaryQuestionsOptions> = async (
 		{
 			schema: {
 				response: {
-					200: Type.Array(
-						Type.Object({
-							id: Type.Integer({ minimum: 1 }),
-							questionPosition: Type.Integer({ minimum: 1 }),
-							text: Type.String(),
-						}),
-					),
+					200: Type.Array(PreliminaryQuestion),
 				},
 			},
 		},
