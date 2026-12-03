@@ -4,7 +4,7 @@ import type { Conn } from "#db/types.ts";
 
 export function createGospelSayingQuestionsRepository(db: Conn) {
 	return {
-		async findBySayingNumber(number: number) {
+		async findByGospelSayingId(id: number) {
 			const saying = await db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.select((eb) =>
@@ -25,7 +25,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 							.orderBy("questionPosition"),
 					).as("questions"),
 				)
-				.where("number", "=", number)
+				.where("id", "=", id)
 				.executeTakeFirst();
 			return saying?.questions;
 		},

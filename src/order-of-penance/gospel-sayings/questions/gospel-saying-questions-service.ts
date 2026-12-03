@@ -5,11 +5,11 @@ export function createGospelSayingQuestionsService(
 	repository: GospelSayingQuestionsRepository,
 ) {
 	return {
-		async listBySayingNumber(number: number) {
-			const questions = await repository.findBySayingNumber(number);
+		async listByGospelSayingId(id: number) {
+			const questions = await repository.findByGospelSayingId(id);
 
 			if (!questions) {
-				throw new AppError("NOT_FOUND", `Gospel saying ${number} not found.`);
+				throw new AppError("NOT_FOUND", `Gospel saying ${id} not found.`);
 			}
 
 			return questions;

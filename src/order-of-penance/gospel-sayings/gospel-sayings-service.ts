@@ -14,7 +14,7 @@ function withLinks(saying: {
 			{ rel: "self" as const, href, action: "GET" as const },
 			{
 				rel: "questions" as const,
-				href: `${href}/questions`,
+				href: `/api/order-of-penance/gospel-sayings/${saying.id}/questions`,
 				action: "GET" as const,
 			},
 		],

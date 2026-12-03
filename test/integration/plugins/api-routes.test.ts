@@ -18,7 +18,7 @@ test("resource routes and their nested routes are registered once", async (t) =>
 			},
 		},
 		gospelSayingQuestions: {
-			async listBySayingNumber() {
+			async listByGospelSayingId() {
 				return [];
 			},
 		},
@@ -109,8 +109,8 @@ test("path numbers above the 32-bit integer maximum are rejected before the serv
 			},
 		},
 		gospelSayingQuestions: {
-			async listBySayingNumber(number: number) {
-				if (number !== 2147483647) {
+			async listByGospelSayingId(id: number) {
+				if (id !== 2147483647) {
 					return unused();
 				}
 

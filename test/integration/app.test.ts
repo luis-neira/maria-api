@@ -105,7 +105,7 @@ test("Gospel sayings are ordered and include navigation links", async (t) => {
 				},
 				{
 					rel: "questions",
-					href: "/api/order-of-penance/gospel-sayings/1/questions",
+					href: "/api/order-of-penance/gospel-sayings/2/questions",
 					action: "GET",
 				},
 			],
@@ -123,7 +123,7 @@ test("Gospel sayings are ordered and include navigation links", async (t) => {
 				},
 				{
 					rel: "questions",
-					href: "/api/order-of-penance/gospel-sayings/2/questions",
+					href: "/api/order-of-penance/gospel-sayings/1/questions",
 					action: "GET",
 				},
 			],
@@ -155,7 +155,7 @@ test("a Gospel saying is retrieved by number with its links", async (t) => {
 			},
 			{
 				rel: "questions",
-				href: "/api/order-of-penance/gospel-sayings/2/questions",
+				href: "/api/order-of-penance/gospel-sayings/1/questions",
 				action: "GET",
 			},
 		],
@@ -169,7 +169,7 @@ test("Gospel saying questions belong to the requested saying and are ordered", a
 	t.after(() => app.close());
 	const response = await app.inject({
 		method: "GET",
-		url: "/api/order-of-penance/gospel-sayings/2/questions",
+		url: "/api/order-of-penance/gospel-sayings/1/questions",
 	});
 	assert.equal(response.statusCode, 200);
 	assert.deepEqual(response.json(), [

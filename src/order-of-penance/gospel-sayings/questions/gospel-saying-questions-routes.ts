@@ -24,7 +24,7 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingQuestionsOptions> = async (
 			},
 		},
 		async (request) =>
-			opts.gospelSayingQuestions.listBySayingNumber(
+			opts.gospelSayingQuestions.listByGospelSayingId(
 				request.params.orderOfPenanceGospelSayingId,
 			),
 	);
