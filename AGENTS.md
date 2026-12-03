@@ -9,6 +9,7 @@ Follow `docs/coding-style.md` when adding or changing code.
 ## Testing style
 
 Follow `docs/testing-style.md` when adding, moving, or changing tests or test helpers.
+Consult `docs/writing-good-tests.md` when writing or changing tests, adding mocks, or adding test helpers.
 
 ## Database naming
 
