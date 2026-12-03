@@ -9,6 +9,19 @@ test("resource routes and their nested routes are registered once", async (t) =>
 	const app = Fastify();
 	t.after(() => app.close());
 	app.register(apiRoutes, {
+		gospelSayings: {
+			async list() {
+				return [];
+			},
+			async getByNumber() {
+				throw new Error("unused");
+			},
+		},
+		gospelSayingQuestions: {
+			async listBySayingNumber() {
+				return [];
+			},
+		},
 		prefix: "/api",
 		socialTeachingThemes: {
 			async list() {
