@@ -9,7 +9,9 @@ import { buildApp } from "#src/app.ts";
 
 describe("audiences/audiences", () => {
 	const db = new PGlite();
-	const server = new PGLiteSocketServer({ db, port: 0 });
+	// The default limit of one connection races the app's pool against the
+	// closing migration connection and rejects concurrent pool connections.
+	const server = new PGLiteSocketServer({ db, port: 0, maxConnections: 20 });
 	let app: ReturnType<typeof buildApp>;
 	before(async () => {
 		await server.start();
