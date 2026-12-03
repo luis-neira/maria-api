@@ -18,6 +18,8 @@ import { createGospelSayingsRepository } from "./order-of-penance/gospel-sayings
 import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
 import { createGospelSayingQuestionsRepository } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-repository.ts";
 import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
+import { createPreliminaryQuestionsRepository } from "./order-of-penance/preliminary-questions/preliminary-questions-repository.ts";
+import { createPreliminaryQuestionsService } from "./order-of-penance/preliminary-questions/preliminary-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
 import { createSocialTeachingThemeQuestionsRepository } from "./social-teaching-themes/questions/social-teaching-theme-questions-repository.ts";
@@ -76,6 +78,9 @@ export function buildApp({
 			),
 			gospelSayingQuestions: createGospelSayingQuestionsService(
 				createGospelSayingQuestionsRepository(db),
+			),
+			preliminaryQuestions: createPreliminaryQuestionsService(
+				createPreliminaryQuestionsRepository(db),
 			),
 			socialTeachingThemes: createSocialTeachingThemesService(
 				createSocialTeachingThemesRepository(db),
