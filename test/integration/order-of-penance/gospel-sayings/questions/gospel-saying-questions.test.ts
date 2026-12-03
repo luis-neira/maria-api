@@ -19,81 +19,15 @@ before(async () => {
 	} finally {
 		await connection.dispose();
 	}
+
+	await db.query(
+		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation')",
+	);
 });
 
 after(async () => {
 	await server.stop();
 	await db.close();
-});
-
-test("a Preliminary question cannot have empty text", async () => {
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (1, '')",
-		),
-		{ code: "23514" },
-	);
-});
-
-test("Preliminary question positions must be unique", async () => {
-	await db.query(
-		"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'First?')",
-	);
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?')",
-		),
-		{ code: "23505" },
-	);
-});
-
-test("a Preliminary question position must be at least 1", async () => {
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (0, 'Question?')",
-		),
-		{ code: "23514" },
-	);
-});
-
-test("a Gospel saying cannot have empty text", async () => {
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, '', 'Mt 22:37')",
-		),
-		{ code: "23514" },
-	);
-});
-
-test("Gospel saying citations cannot be empty", async () => {
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', '')",
-		),
-		{ code: "23514" },
-	);
-});
-
-test("Gospel saying numbers are unique and between 1 and 3", async () => {
-	await db.query(
-		"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation')",
-	);
-	await assert.rejects(
-		db.query(
-			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Other', 'Citation')",
-		),
-		{ code: "23505" },
-	);
-
-	for (const number of [0, 4]) {
-		await assert.rejects(
-			db.query(
-				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES ($1, 'Saying', 'Citation')",
-				[number],
-			),
-			{ code: "23514" },
-		);
-	}
 });
 
 test("Gospel saying questions require text, a positive position and an existing saying", async () => {

@@ -6,6 +6,10 @@ Return `undefined` when a repository lookup finds no matching resource. When the
 
 Follow `docs/coding-style.md` when adding or changing code.
 
+## Testing style
+
+Follow `docs/testing-style.md` when adding, moving, or changing tests or test helpers.
+
 ## Database naming
 
 Follow `docs/database-naming.md` when naming or renaming database tables, foreign keys, constraints, indexes, or sequences.
