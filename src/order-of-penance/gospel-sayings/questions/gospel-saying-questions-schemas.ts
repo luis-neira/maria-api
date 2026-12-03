@@ -1,8 +1,10 @@
 import Type, { type Static } from "typebox";
 
+import { PositiveInt32 } from "../../../schemas.ts";
+
 export const GospelSayingQuestion = Type.Object({
 	id: Type.Integer(),
-	orderOfPenanceGospelSayingId: Type.Integer({ minimum: 1 }),
+	orderOfPenanceGospelSayingId: PositiveInt32,
 	questionPosition: Type.Integer(),
 	text: Type.String(),
 });

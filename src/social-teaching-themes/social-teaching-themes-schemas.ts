@@ -1,7 +1,9 @@
 import { Type } from "typebox";
 
+import { PositiveInt32 } from "../schemas.ts";
+
 export const SocialTeachingTheme = Type.Object({
-	id: Type.Integer({ minimum: 1 }),
+	id: PositiveInt32,
 	title: Type.String(),
 	order: Type.Integer(),
 });

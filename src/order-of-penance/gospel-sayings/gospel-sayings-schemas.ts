@@ -1,5 +1,7 @@
 import Type, { type Static } from "typebox";
 
+import { PositiveInt32 } from "../../schemas.ts";
+
 const GospelSayingLink = Type.Object({
 	rel: Type.Union([Type.Literal("self"), Type.Literal("questions")]),
 	href: Type.String(),
@@ -8,7 +10,7 @@ const GospelSayingLink = Type.Object({
 
 export const GospelSaying = Type.Object({
 	id: Type.Integer({ minimum: 1 }),
-	number: Type.Integer({ minimum: 1 }),
+	number: PositiveInt32,
 	text: Type.String(),
 	citation: Type.String(),
 	links: Type.Array(GospelSayingLink),

@@ -200,7 +200,7 @@ test("Gospel saying endpoints distinguish missing sayings from empty questions a
 	assert.deepEqual(empty.json(), []);
 
 	for (const suffix of ["", "/questions"]) {
-		for (const number of ["0", "-1", "2.5", "abc"]) {
+		for (const number of ["0", "-1", "2.5", "abc", "2147483648"]) {
 			const response = await app.inject({
 				method: "GET",
 				url: `${base}/${number}${suffix}`,
@@ -208,7 +208,7 @@ test("Gospel saying endpoints distinguish missing sayings from empty questions a
 			assert.equal(response.statusCode, 400, `${number}${suffix}`);
 		}
 
-		for (const number of ["4", "2147483648"]) {
+		for (const number of ["4"]) {
 			const response = await app.inject({
 				method: "GET",
 				url: `${base}/${number}${suffix}`,

@@ -10,10 +10,6 @@ export function createGospelSayingsRepository(db: Conn) {
 				.execute();
 		},
 		async getByNumber(number: number) {
-			if (number > 2147483647) {
-				return undefined;
-			}
-
 			return db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.selectAll()
