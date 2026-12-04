@@ -434,10 +434,12 @@ describe("app", () => {
 				url: "/api/commandments",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
-				{ number: 1, text: "First" },
-				{ number: 2, text: "Second" },
-			]);
+			assert.deepEqual(res.json(), {
+				data: [
+					{ number: 1, text: "First" },
+					{ number: 2, text: "Second" },
+				],
+			});
 		});
 
 		it("GET /api/commandments/:number finds by number", async (t) => {
@@ -451,8 +453,10 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), {
-				number: 5,
-				text: "You shall not kill.",
+				data: {
+					number: 5,
+					text: "You shall not kill.",
+				},
 			});
 		});
 
@@ -510,20 +514,22 @@ describe("app", () => {
 				url: "/api/commandments/4/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
-				{
-					id: 2,
-					commandmentNumber: 4,
-					displayOrder: 1,
-					text: "First question?",
-				},
-				{
-					id: 1,
-					commandmentNumber: 4,
-					displayOrder: 2,
-					text: "Second question?",
-				},
-			]);
+			assert.deepEqual(res.json(), {
+				data: [
+					{
+						id: 2,
+						commandmentNumber: 4,
+						displayOrder: 1,
+						text: "First question?",
+					},
+					{
+						id: 1,
+						commandmentNumber: 4,
+						displayOrder: 2,
+						text: "Second question?",
+					},
+				],
+			});
 		});
 
 		it("a Commandment with no Examination questions returns an empty array", async (t) => {
@@ -536,7 +542,7 @@ describe("app", () => {
 				url: "/api/commandments/4/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		it("questions for a missing commandment are a 404", async (t) => {

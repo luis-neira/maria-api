@@ -17,11 +17,21 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 		{
 			schema: {
 				params: Type.Pick(Commandment, ["number"]),
-				response: { 200: Type.Array(CommandmentQuestion) },
+				response: {
+					200: Type.Object({
+						data: Type.Array(CommandmentQuestion),
+						meta: Type.Optional(
+							Type.Object({}, { additionalProperties: true }),
+						),
+					}),
+				},
 			},
 		},
-		async (request) =>
-			opts.commandmentQuestions.listByCommandmentNumber(request.params.number),
+		async (request) => ({
+			data: await opts.commandmentQuestions.listByCommandmentNumber(
+				request.params.number,
+			),
+		}),
 	);
 };
 
