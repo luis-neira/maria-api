@@ -180,7 +180,7 @@ INSERT INTO audience_examinations (audience_key, title) VALUES
   ('single', 'An Examination of Conscience for Single Persons')
 ON CONFLICT (audience_key) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_responsibilities (audience_examination_id, display_order, title)
+INSERT INTO audience_examination_duties (audience_examination_id, display_order, title)
 SELECT e.id, r.display_order, r.title
 FROM (VALUES
   ('married', 1, 'Responsibilities to God:'),
@@ -194,7 +194,7 @@ FROM (VALUES
 JOIN audience_examinations e ON e.audience_key = r.audience_key
 ON CONFLICT (audience_examination_id, display_order) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_responsibility_questions (audience_examination_responsibility_id, display_order, text)
+INSERT INTO audience_examination_questions (audience_examination_duty_id, display_order, text)
 SELECT r.id, q.display_order, q.text
 FROM (VALUES
   ('married', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I day dreamed or been present with a blank mind?'),
@@ -270,8 +270,8 @@ FROM (VALUES
   ('single', 3, 4, 'Have I paid my taxes?'),
   ('single', 3, 5, 'Have I fostered or nurtured hatred toward my ‘political’ opponents, either local, national or international?'),
   ('single', 3, 6, 'Have I been prejudiced toward others because of race, color, religion or social status?')
-) AS q (audience_key, responsibility_position, display_order, text)
+) AS q (audience_key, duty_position, display_order, text)
 JOIN audience_examinations e ON e.audience_key = q.audience_key
-JOIN audience_examination_responsibilities r
-  ON r.audience_examination_id = e.id AND r.display_order = q.responsibility_position
-ON CONFLICT (audience_examination_responsibility_id, display_order) DO UPDATE SET text = excluded.text;
+JOIN audience_examination_duties r
+  ON r.audience_examination_id = e.id AND r.display_order = q.duty_position
+ON CONFLICT (audience_examination_duty_id, display_order) DO UPDATE SET text = excluded.text;

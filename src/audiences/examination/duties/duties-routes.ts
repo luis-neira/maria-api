@@ -2,17 +2,16 @@ import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
 import { PositiveInt32 } from "../../../schemas.ts";
+import type { DutiesService } from "./duties-service.ts";
 import questionsRoutes, {
-	type ResponsibilityQuestionsOptions,
+	type DutyQuestionsOptions,
 } from "./questions/questions-routes.ts";
-import type { ResponsibilitiesService } from "./responsibilities-service.ts";
 
-export interface ResponsibilitiesOptions
-	extends ResponsibilityQuestionsOptions {
-	responsibilities: ResponsibilitiesService;
+export interface DutiesOptions extends DutyQuestionsOptions {
+	duties: DutiesService;
 }
 
-const Responsibility = Type.Object({
+const Duty = Type.Object({
 	id: Type.Integer(),
 	audienceExaminationId: Type.Integer(),
 	displayOrder: Type.Integer(),
@@ -26,13 +25,10 @@ const Responsibility = Type.Object({
 	),
 });
 
-const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
-	app,
-	opts,
-) => {
+const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 	app.register(questionsRoutes, {
-		prefix: "/:responsibilityId/questions",
-		responsibilityQuestions: opts.responsibilityQuestions,
+		prefix: "/:dutyId/questions",
+		dutyQuestions: opts.dutyQuestions,
 	});
 
 	app.get(
@@ -40,28 +36,27 @@ const routes: FastifyPluginAsyncTypebox<ResponsibilitiesOptions> = async (
 		{
 			schema: {
 				params: Type.Object({ key: Type.String() }),
-				response: { 200: Type.Array(Responsibility) },
+				response: { 200: Type.Array(Duty) },
 			},
 		},
-		async (request) =>
-			opts.responsibilities.listByAudienceKey(request.params.key),
+		async (request) => opts.duties.listByAudienceKey(request.params.key),
 	);
 
 	app.get(
-		"/:responsibilityId",
+		"/:dutyId",
 		{
 			schema: {
 				params: Type.Object({
 					key: Type.String(),
-					responsibilityId: PositiveInt32,
+					dutyId: PositiveInt32,
 				}),
-				response: { 200: Responsibility },
+				response: { 200: Duty },
 			},
 		},
 		async (request) =>
-			opts.responsibilities.getByAudienceKeyAndId(
+			opts.duties.getByAudienceKeyAndId(
 				request.params.key,
-				request.params.responsibilityId,
+				request.params.dutyId,
 			),
 	);
 };

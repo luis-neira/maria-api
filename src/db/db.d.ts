@@ -15,15 +15,15 @@ export interface AudienceCategories {
 	title: string;
 }
 
-export interface AudienceExaminationResponsibilities {
+export interface AudienceExaminationDuties {
 	audienceExaminationId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	title: string;
 }
 
-export interface AudienceExaminationResponsibilityQuestions {
-	audienceExaminationResponsibilityId: number;
+export interface AudienceExaminationQuestions {
+	audienceExaminationDutyId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
@@ -102,8 +102,8 @@ export interface SocialTeachingThemes {
 
 export interface DB {
 	audienceCategories: AudienceCategories;
-	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
-	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
+	audienceExaminationDuties: AudienceExaminationDuties;
+	audienceExaminationQuestions: AudienceExaminationQuestions;
 	audienceExaminations: AudienceExaminations;
 	audiences: Audiences;
 	churchPreceptQuestions: ChurchPreceptQuestions;

@@ -16,10 +16,10 @@ A category of related Audiences, such as Clerical state, which contains Bishop, 
 _Avoid_: Audience group
 
 **Audience examination**:
-An examination of conscience intended for one Audience, with ordered Responsibilities that each contain ordered Examination questions. An Audience may have at most one Audience examination.
+An examination of conscience intended for one Audience, with ordered Duties that each contain ordered Examination questions. An Audience may have at most one Audience examination.
 
-**Responsibility**:
-A heading within an Audience examination that groups Examination questions about a person's duties, such as responsibilities to God or to society. Each Audience examination has its own Responsibilities and Examination questions, even when their wording matches another examination.
+**Duty**:
+A heading within an Audience examination that groups Examination questions about a person's duties, such as duties to God or to society. Each Audience examination has its own Duties and Examination questions, even when their wording matches another examination.
 
 **Social Teaching theme**:
 One of seven themes of the Church's social teaching that group Examination questions.
