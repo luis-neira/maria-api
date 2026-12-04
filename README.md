@@ -47,3 +47,9 @@ Successful Church precept and Social Teaching theme responses use a JSON object 
 Migration `00021` renames `social_teaching_theme_questions` to `social_teaching_questions`. The old and new API versions require different table names, so stop API instances and other consumers before applying migrations, then deploy the matching API and seed together. The migration preserves rows and relationships. Take a database backup before deployment.
 
 Migrations are forward-only. Rolling back the API requires a separate, reviewed forward migration that restores the previous table, constraint, index and sequence names, or restoring a coordinated database backup. Do not edit or remove applied migrations. Account for data written since the backup before restoring it.
+
+## Commandment responses
+
+Successful Commandment list, individual Commandment, and Examination question collection responses put their result in `data`. A list or question collection uses an array, including an empty array when there are no results. An individual Commandment uses an object. The contract allows an optional `meta` object. Errors continue to use problem details, and HEAD responses have no body.
+
+This changes the previous response shape. Deploy the matching web client and API together, or route each client version to a compatible API version, so readers do not receive a shape their client cannot parse. Other API consumers must also migrate to `data` before switching traffic.
