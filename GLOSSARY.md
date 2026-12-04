@@ -39,5 +39,5 @@ One of the Ten Commandments in the Catholic numbering, in which the Ninth and Te
 _Avoid_: Rule, precept
 
 **Church precept**:
-One of five obligations the Church places on Catholics, such as confessing one's sins at least once a year. A Church precept groups Examination questions about that obligation.
+One of five obligations the Church places on Catholics, such as confessing one's sins at least once a year. Sources differ in how they number and order the Church precepts, so a Church precept has no fixed number. A Church precept groups Examination questions about that obligation.
 _Avoid_: Precept (on its own), commandment of the Church, rule
