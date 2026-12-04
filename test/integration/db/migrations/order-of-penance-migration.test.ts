@@ -82,7 +82,7 @@ describe("db/migrations/order-of-penance-migration", () => {
 			const result =
 				await db.query(`SELECT s.number, count(q.id)::integer AS questions
 			FROM order_of_penance_gospel_sayings s
-			JOIN order_of_penance_gospel_saying_questions q ON q.order_of_penance_gospel_saying_id = s.id
+			JOIN order_of_penance_questions q ON q.order_of_penance_gospel_saying_id = s.id
 			GROUP BY s.number ORDER BY s.number`);
 
 			assert.deepEqual(result.rows, [
@@ -92,9 +92,9 @@ describe("db/migrations/order-of-penance-migration", () => {
 			]);
 		});
 
-		it("the three Preliminary questions are seeded exactly once", async () => {
+		it("the three Prep questions are seeded exactly once", async () => {
 			const result = await db.query(
-				"SELECT display_order FROM order_of_penance_preliminary_questions ORDER BY display_order",
+				"SELECT display_order FROM order_of_penance_prep_questions ORDER BY display_order",
 			);
 
 			assert.deepEqual(result.rows, [

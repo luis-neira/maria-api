@@ -15,15 +15,15 @@ export interface AudienceCategories {
 	title: string;
 }
 
-export interface AudienceExaminationResponsibilities {
+export interface AudienceExaminationDuties {
 	audienceExaminationId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	title: string;
 }
 
-export interface AudienceExaminationResponsibilityQuestions {
-	audienceExaminationResponsibilityId: number;
+export interface AudienceExaminationQuestions {
+	audienceExaminationDutyId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
@@ -67,7 +67,7 @@ export interface Commandments {
 	text: string;
 }
 
-export interface OrderOfPenanceGospelSayingQuestions {
+export interface OrderOfPenanceQuestions {
 	id: Generated<number>;
 	orderOfPenanceGospelSayingId: number;
 	displayOrder: number;
@@ -81,13 +81,13 @@ export interface OrderOfPenanceGospelSayings {
 	text: string;
 }
 
-export interface OrderOfPenancePreliminaryQuestions {
+export interface OrderOfPenancePrepQuestions {
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
 }
 
-export interface SocialTeachingThemeQuestions {
+export interface SocialTeachingQuestions {
 	id: Generated<number>;
 	displayOrder: number;
 	socialTeachingThemeId: number;
@@ -102,17 +102,17 @@ export interface SocialTeachingThemes {
 
 export interface DB {
 	audienceCategories: AudienceCategories;
-	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
-	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
+	audienceExaminationDuties: AudienceExaminationDuties;
+	audienceExaminationQuestions: AudienceExaminationQuestions;
 	audienceExaminations: AudienceExaminations;
 	audiences: Audiences;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
+	orderOfPenanceQuestions: OrderOfPenanceQuestions;
 	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
-	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
+	orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions;
+	socialTeachingQuestions: SocialTeachingQuestions;
 	socialTeachingThemes: SocialTeachingThemes;
 }

@@ -85,8 +85,8 @@ describe("audiences/examination/examination", () => {
 				},
 				{ rel: "audience", href: "/api/audiences/with-exam", action: "GET" },
 				{
-					rel: "responsibilities",
-					href: "/api/audiences/with-exam/examination/responsibilities",
+					rel: "duties",
+					href: "/api/audiences/with-exam/examination/duties",
 					action: "GET",
 				},
 			],

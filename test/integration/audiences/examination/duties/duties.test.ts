@@ -7,7 +7,7 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
 import { buildApp } from "#src/app.ts";
 
-describe("audiences/examination/responsibilities/responsibilities", () => {
+describe("audiences/examination/duties/duties", () => {
 	const db = new PGlite();
 	// The default limit of one connection races the app's pool against the
 	// closing migration connection and rejects concurrent pool connections.
@@ -37,7 +37,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 			"INSERT INTO audience_examinations (id, audience_key, title) OVERRIDING SYSTEM VALUE VALUES (123, 'with-exam', 'Test examination'), (124, 'empty', 'Empty examination')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 2, 'Second'), (12, 123, 1, 'First')",
+			"INSERT INTO audience_examination_duties (id, audience_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 2, 'Second'), (12, 123, 1, 'First')",
 		);
 		app = buildApp({ databaseUrl: url });
 	});
@@ -48,7 +48,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 		await db.close();
 	});
 
-	const firstResponsibility = {
+	const firstDuty = {
 		id: 12,
 		audienceExaminationId: 123,
 		displayOrder: 1,
@@ -56,7 +56,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 		links: [
 			{
 				rel: "self",
-				href: "/api/audiences/with-exam/examination/responsibilities/12",
+				href: "/api/audiences/with-exam/examination/duties/12",
 				action: "GET",
 			},
 			{
@@ -66,13 +66,13 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 			},
 			{
 				rel: "questions",
-				href: "/api/audiences/with-exam/examination/responsibilities/12/questions",
+				href: "/api/audiences/with-exam/examination/duties/12/questions",
 				action: "GET",
 			},
 		],
 	};
 
-	const secondResponsibility = {
+	const secondDuty = {
 		id: 11,
 		audienceExaminationId: 123,
 		displayOrder: 2,
@@ -80,7 +80,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 		links: [
 			{
 				rel: "self",
-				href: "/api/audiences/with-exam/examination/responsibilities/11",
+				href: "/api/audiences/with-exam/examination/duties/11",
 				action: "GET",
 			},
 			{
@@ -90,28 +90,25 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 			},
 			{
 				rel: "questions",
-				href: "/api/audiences/with-exam/examination/responsibilities/11/questions",
+				href: "/api/audiences/with-exam/examination/duties/11/questions",
 				action: "GET",
 			},
 		],
 	};
 
-	it("responsibilities are listed in position order with navigation links", async () => {
+	it("duties are listed in position order with navigation links", async () => {
 		const response = await app.inject(
-			"/api/audiences/with-exam/examination/responsibilities",
+			"/api/audiences/with-exam/examination/duties",
 		);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			firstResponsibility,
-			secondResponsibility,
-		]);
+		assert.deepEqual(response.json(), [firstDuty, secondDuty]);
 	});
 
-	for (const expected of [firstResponsibility, secondResponsibility]) {
-		it(`responsibility ${expected.id} is retrieved by id with its navigation links`, async () => {
+	for (const expected of [firstDuty, secondDuty]) {
+		it(`duty ${expected.id} is retrieved by id with its navigation links`, async () => {
 			const response = await app.inject(
-				`/api/audiences/with-exam/examination/responsibilities/${expected.id}`,
+				`/api/audiences/with-exam/examination/duties/${expected.id}`,
 			);
 
 			assert.equal(response.statusCode, 200);
@@ -121,28 +118,28 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 
 	for (const { name, path } of [
 		{
-			name: "the responsibilities of a missing audience",
-			path: "/api/audiences/missing/examination/responsibilities",
+			name: "the duties of a missing audience",
+			path: "/api/audiences/missing/examination/duties",
 		},
 		{
-			name: "a responsibility of a missing audience",
-			path: "/api/audiences/missing/examination/responsibilities/12",
+			name: "a duty of a missing audience",
+			path: "/api/audiences/missing/examination/duties/12",
 		},
 		{
-			name: "the responsibilities of an audience without an examination",
-			path: "/api/audiences/without-exam/examination/responsibilities",
+			name: "the duties of an audience without an examination",
+			path: "/api/audiences/without-exam/examination/duties",
 		},
 		{
-			name: "a responsibility of an audience without an examination",
-			path: "/api/audiences/without-exam/examination/responsibilities/12",
+			name: "a duty of an audience without an examination",
+			path: "/api/audiences/without-exam/examination/duties/12",
 		},
 		{
-			name: "a missing responsibility",
-			path: "/api/audiences/with-exam/examination/responsibilities/999",
+			name: "a missing duty",
+			path: "/api/audiences/with-exam/examination/duties/999",
 		},
 		{
-			name: "a responsibility belonging to another audience's examination",
-			path: "/api/audiences/empty/examination/responsibilities/12",
+			name: "a duty belonging to another audience's examination",
+			path: "/api/audiences/empty/examination/duties/12",
 		},
 	]) {
 		it(`${name} returns 404`, async () => {
@@ -152,9 +149,9 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 		});
 	}
 
-	it("an examination without responsibilities returns an empty list", async () => {
+	it("an examination without duties returns an empty list", async () => {
 		const response = await app.inject(
-			"/api/audiences/empty/examination/responsibilities",
+			"/api/audiences/empty/examination/duties",
 		);
 
 		assert.equal(response.statusCode, 200);

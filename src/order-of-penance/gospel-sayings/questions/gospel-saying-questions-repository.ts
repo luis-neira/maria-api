@@ -10,7 +10,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
-							.selectFrom("orderOfPenanceGospelSayingQuestions")
+							.selectFrom("orderOfPenanceQuestions")
 							.select([
 								"id",
 								"orderOfPenanceGospelSayingId",
