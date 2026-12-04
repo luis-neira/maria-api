@@ -41,4 +41,6 @@ Use lowercase snake case and full words for constraint names:
 
 Choose a purpose or rule that describes the actual definition. Constraint names must be unique within their table. Primary and unique constraints have backing indexes, so their names must also be unique among all relations in the schema. Index and sequence names must be unique within their schema. Keep identifiers within PostgreSQL's default 63-byte limit without truncation; choose clear purpose words when needed. PostgreSQL versions before 18 do not expose not-null constraints as named entries in `pg_constraint`.
 
+Name a sequence for its table and column using `<table>_<column>_seq`, such as `order_of_penance_questions_id_seq`. Use full words and keep the name within the identifier limit.
+
 Constraint names can appear in database errors and external operational tooling. Check those consumers and the target database catalog before deploying a rename.

@@ -1,0 +1,3 @@
+ALTER SEQUENCE oop_gospel_sayings_id_seq RENAME TO order_of_penance_gospel_sayings_id_seq;
+ALTER SEQUENCE oop_prep_questions_id_seq RENAME TO order_of_penance_prep_questions_id_seq;
+ALTER SEQUENCE oop_questions_id_seq RENAME TO order_of_penance_questions_id_seq;
