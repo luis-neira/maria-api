@@ -6,14 +6,14 @@ export function createChurchPreceptsRepository(db: Conn) {
 			return db
 				.selectFrom("churchPrecepts")
 				.selectAll()
-				.orderBy("number")
+				.orderBy("displayOrder")
 				.execute();
 		},
-		async findByChurchPreceptNumber(number: number) {
+		async findById(id: number) {
 			return db
 				.selectFrom("churchPrecepts")
 				.selectAll()
-				.where("number", "=", number)
+				.where("id", "=", id)
 				.executeTakeFirst();
 		},
 	};

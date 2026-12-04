@@ -1,8 +1,10 @@
 import { Type } from "typebox";
 
+import { PositiveInt32 } from "../schemas.ts";
+
 export const ChurchPrecept = Type.Object({
-	id: Type.Integer(),
-	number: Type.Integer({ minimum: 1, maximum: 5 }),
+	id: PositiveInt32,
+	displayOrder: Type.Integer(),
 	text: Type.String(),
 });
 

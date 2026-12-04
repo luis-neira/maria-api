@@ -4,7 +4,7 @@ import { ChurchPrecept } from "../church-precepts-schemas.ts";
 
 export const ChurchPreceptQuestion = Type.Object({
 	id: Type.Integer(),
-	churchPreceptNumber: Type.Index(ChurchPrecept, ["number"]),
+	churchPreceptId: Type.Index(ChurchPrecept, ["id"]),
 	displayOrder: Type.Integer(),
 	text: Type.String(),
 });

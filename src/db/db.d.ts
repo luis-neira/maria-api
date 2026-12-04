@@ -42,7 +42,7 @@ export interface Audiences {
 }
 
 export interface ChurchPreceptQuestions {
-	churchPreceptNumber: number;
+	churchPreceptId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
@@ -50,7 +50,7 @@ export interface ChurchPreceptQuestions {
 
 export interface ChurchPrecepts {
 	id: Generated<number>;
-	number: number;
+	displayOrder: number;
 	text: string;
 }
 

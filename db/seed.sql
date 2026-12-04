@@ -41,18 +41,18 @@ ON CONFLICT (commandment_number, display_order) DO UPDATE SET text = excluded.te
 -- Source: Catechism of the Catholic Church, 2042–2043
 -- (https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_three/article_3/ii_the_precepts_of_the_church.html).
 -- §2043's duty to provide for the material needs of the Church is left out on purpose: the CCC does not number it as a precept.
-INSERT INTO church_precepts (number, text) VALUES
+INSERT INTO church_precepts (display_order, text) VALUES
   (1,  'You shall attend Mass on Sundays and holy days of obligation.'),
   (2,  'You shall confess your sins at least once a year.'),
   (3,  'You shall humbly receive your Creator in Holy Communion at least during the Easter season.'),
   (4,  'You shall keep holy the holy days of obligation.'),
   (5,  'You shall observe the prescribed days of fasting and abstinence.')
-ON CONFLICT (number) DO UPDATE SET text = excluded.text;
+ON CONFLICT (display_order) DO UPDATE SET text = excluded.text;
 
 -- Wording written for this project in the style of the USCCB examination above, drawn from
 -- Catechism of the Catholic Church, 2042–2043 (same URL as the Church precepts). Not a quotation.
 -- Precept 1's first question overlaps the Third Commandment's first question on purpose.
-INSERT INTO church_precept_questions (church_precept_number, display_order, text)
+INSERT INTO church_precept_questions (church_precept_id, display_order, text)
 SELECT c.id, q.display_order, q.text
 FROM (VALUES
   (1, 1, 'Have I missed Mass on a Sunday or Holy Day of Obligation without a serious reason?'),
@@ -66,9 +66,9 @@ FROM (VALUES
   (5, 1, 'Have I failed, without a good reason, to keep the prescribed days of fasting and abstinence?'),
   (5, 2, 'Do I use fasting and abstinence to prepare for the Church''s feasts?'),
   (5, 3, 'Do I use fasting and abstinence to grow in mastery over my instincts and in freedom of heart?')
-) AS q (church_precept_number, display_order, text)
-JOIN church_precepts c ON c.number = q.church_precept_number
-ON CONFLICT (church_precept_number, display_order) DO UPDATE SET text = excluded.text;
+) AS q (church_precept_display_order, display_order, text)
+JOIN church_precepts c ON c.display_order = q.church_precept_display_order
+ON CONFLICT (church_precept_id, display_order) DO UPDATE SET text = excluded.text;
 
 -- Source: Form for the Examination of Conscience, The Order of Penance.
 -- Excerpts from the English translation of The Order of Penance © 2019, International Commission on English in the Liturgy Corporation. All rights reserved.

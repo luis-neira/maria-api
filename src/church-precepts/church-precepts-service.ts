@@ -8,10 +8,10 @@ export function createChurchPreceptsService(
 		list() {
 			return repository.findAll();
 		},
-		async getByNumber(number: number) {
-			const churchPrecept = await repository.findByChurchPreceptNumber(number);
+		async getById(id: number) {
+			const churchPrecept = await repository.findById(id);
 			if (!churchPrecept) {
-				throw new AppError("NOT_FOUND", `Church Precept ${number} not found.`);
+				throw new AppError("NOT_FOUND", `Church Precept ${id} not found.`);
 			}
 			return churchPrecept;
 		},

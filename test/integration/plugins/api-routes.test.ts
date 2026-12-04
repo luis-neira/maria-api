@@ -67,8 +67,8 @@ describe("plugins/api-routes", () => {
 			},
 			commandments: { list: unused, getByNumber: unused },
 			commandmentQuestions: { listByCommandmentNumber: unused },
-			churchPrecepts: { list: unused, getByNumber: unused },
-			churchPreceptQuestions: { listByChurchPreceptNumber: unused },
+			churchPrecepts: { list: unused, getById: unused },
+			churchPreceptQuestions: { listByChurchPreceptId: unused },
 		} as never);
 		return app;
 	}

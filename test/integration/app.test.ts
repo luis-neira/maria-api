@@ -85,22 +85,22 @@ describe("app", () => {
 		);
 	}
 
-	async function insertChurchPrecept(number: number, text: string) {
+	async function insertChurchPrecept(displayOrder: number, text: string) {
 		await pglite.query(
-			"INSERT INTO church_precepts (number, text) VALUES ($1, $2)",
-			[number, text],
+			"INSERT INTO church_precepts (display_order, text) VALUES ($1, $2)",
+			[displayOrder, text],
 		);
 	}
 
 	async function insertChurchPreceptQuestion(
-		churchPreceptNumber: number,
+		churchPreceptId: number,
 		position: number,
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO church_precept_questions (church_precept_number, display_order, text)
+			`INSERT INTO church_precept_questions (church_precept_id, display_order, text)
 		VALUES ($1, $2, $3)`,
-			[churchPreceptNumber, position, text],
+			[churchPreceptId, position, text],
 		);
 	}
 
@@ -593,7 +593,7 @@ describe("app", () => {
 	});
 
 	describe("Church precepts", () => {
-		it("GET /api/church-precepts lists Church precepts with IDs in number order", async (t) => {
+		it("GET /api/church-precepts lists Church precepts in display order", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
 			const app = createApp();
@@ -605,70 +605,68 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ id: 2, number: 1, text: "First" },
-				{ id: 1, number: 2, text: "Second" },
+				{ id: 2, displayOrder: 1, text: "First" },
+				{ id: 1, displayOrder: 2, text: "Second" },
 			]);
 		});
 
-		it("GET /api/church-precepts/:number returns the ID of the Church precept found by number", async (t) => {
+		it("GET /api/church-precepts/:id finds by id, not by display order", async (t) => {
 			await insertChurchPrecept(5, "Fifth");
+			await insertChurchPrecept(1, "First");
 			const app = createApp();
 			t.after(() => app.close());
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/5",
+				url: "/api/church-precepts/2",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { id: 1, number: 5, text: "Fifth" });
+			assert.deepEqual(res.json(), { id: 2, displayOrder: 1, text: "First" });
 		});
 
-		it("a missing Church precept returns a 404 problem response", async (t) => {
-			const app = createApp();
-			t.after(() => app.close());
+		for (const suffix of ["", "/questions"]) {
+			it(`GET /api/church-precepts/3${suffix} returns a 404 problem response naming the missing Church precept`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
 
-			const res = await app.inject({
-				method: "GET",
-				url: "/api/church-precepts/3",
+				const res = await app.inject({
+					method: "GET",
+					url: `/api/church-precepts/3${suffix}`,
+				});
+				assert.equal(res.statusCode, 404);
+				assert.equal(
+					res.headers["content-type"],
+					"application/problem+json; charset=utf-8",
+				);
+				assert.deepEqual(res.json(), {
+					title: "Not Found",
+					status: 404,
+					detail: "Church Precept 3 not found.",
+				});
 			});
-			assert.equal(res.statusCode, 404);
-			assert.equal(
-				res.headers["content-type"],
-				"application/problem+json; charset=utf-8",
-			);
-			assert.deepEqual(res.json(), {
-				title: "Not Found",
-				status: 404,
-				detail: "Church Precept 3 not found.",
-			});
-		});
+		}
 
 		for (const { url, detail } of [
-			{ url: "/api/church-precepts/0", detail: "params/number must be >= 1" },
-			{ url: "/api/church-precepts/6", detail: "params/number must be <= 5" },
+			{ url: "/api/church-precepts/0", detail: "params/id must be >= 1" },
 			{
 				url: "/api/church-precepts/2.5",
-				detail: "params/number must be integer",
+				detail: "params/id must be integer",
 			},
 			{
 				url: "/api/church-precepts/abc",
-				detail: "params/number must be integer",
+				detail: "params/id must be integer",
 			},
 			{
 				url: "/api/church-precepts/0/questions",
-				detail: "params/churchPreceptNumber must be >= 1",
-			},
-			{
-				url: "/api/church-precepts/6/questions",
-				detail: "params/churchPreceptNumber must be <= 5",
+				detail: "params/churchPreceptId must be >= 1",
 			},
 			{
 				url: "/api/church-precepts/2.5/questions",
-				detail: "params/churchPreceptNumber must be integer",
+				detail: "params/churchPreceptId must be integer",
 			},
 			{
 				url: "/api/church-precepts/abc/questions",
-				detail: "params/churchPreceptNumber must be integer",
+				detail: "params/churchPreceptId must be integer",
 			},
 		]) {
 			it(`GET ${url} returns a 400 problem response naming the failed rule`, async (t) => {
@@ -690,34 +688,34 @@ describe("app", () => {
 			});
 		}
 
-		it("questions for the requested Church precept are ordered by position", async (t) => {
+		it("questions for the requested Church precept are in display order", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
-			await insertChurchPreceptQuestion(2, 2, "Second question?");
+			await insertChurchPreceptQuestion(1, 2, "Second question?");
 			await insertChurchPreceptQuestion(
-				1,
+				2,
 				1,
 				"Another Church precept's question?",
 			);
-			await insertChurchPreceptQuestion(2, 1, "First question?");
+			await insertChurchPreceptQuestion(1, 1, "First question?");
 			const app = createApp();
 			t.after(() => app.close());
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/2/questions",
+				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
 				{
 					id: 3,
-					churchPreceptNumber: 2,
+					churchPreceptId: 1,
 					displayOrder: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
-					churchPreceptNumber: 2,
+					churchPreceptId: 1,
 					displayOrder: 2,
 					text: "Second question?",
 				},
@@ -731,31 +729,10 @@ describe("app", () => {
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/3/questions",
+				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), []);
-		});
-
-		it("questions for a missing Church precept return the Church precept's 404 problem", async (t) => {
-			const app = createApp();
-			t.after(() => app.close());
-
-			const response = await app.inject({
-				method: "GET",
-				url: "/api/church-precepts/3/questions",
-			});
-
-			assert.equal(response.statusCode, 404);
-			assert.equal(
-				response.headers["content-type"],
-				"application/problem+json; charset=utf-8",
-			);
-			assert.deepEqual(response.json(), {
-				title: "Not Found",
-				status: 404,
-				detail: "Church Precept 3 not found.",
-			});
 		});
 	});
 

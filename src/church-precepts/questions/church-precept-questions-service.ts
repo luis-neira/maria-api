@@ -5,10 +5,10 @@ export function createChurchPreceptQuestionsService(
 	repository: ChurchPreceptQuestionsRepository,
 ) {
 	return {
-		async listByChurchPreceptNumber(number: number) {
-			const questions = await repository.findByChurchPreceptNumber(number);
+		async listByChurchPreceptId(id: number) {
+			const questions = await repository.findByChurchPreceptId(id);
 			if (questions === undefined) {
-				throw new AppError("NOT_FOUND", `Church Precept ${number} not found.`);
+				throw new AppError("NOT_FOUND", `Church Precept ${id} not found.`);
 			}
 			return questions;
 		},
