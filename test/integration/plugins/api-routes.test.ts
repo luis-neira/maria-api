@@ -45,7 +45,7 @@ describe("plugins/api-routes", () => {
 			audienceCategories: { list: unused, getByKey: unused },
 			categoryAudiences: { listByCategoryKey: unused },
 			audiences: { list: unused, getByKey: unused },
-			preliminaryQuestions: { list: unused },
+			prepQuestions: { list: unused },
 			socialTeachingThemes: {
 				list: unused,
 				async getById(id: number) {

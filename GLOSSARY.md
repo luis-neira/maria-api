@@ -25,13 +25,13 @@ A heading within an Audience examination that groups Examination questions about
 One of seven themes of the Church's social teaching that group Examination questions.
 
 **Order of Penance form**:
-A form of examination of conscience that opens with Preliminary questions and groups the remaining Examination questions under three Gospel sayings.
+A form of examination of conscience that opens with Prep questions and groups the remaining Examination questions under three Gospel sayings.
 
 **Gospel saying**:
 One of the multiple sayings of the Lord that head groups of Examination questions in the Order of Penance form.
 _Avoid_: Section, category, group
 
-**Preliminary question**:
+**Prep question**:
 An opening Examination question in the Order of Penance form about the penitent's approach to the Sacrament of Penance.
 
 **Commandment**:

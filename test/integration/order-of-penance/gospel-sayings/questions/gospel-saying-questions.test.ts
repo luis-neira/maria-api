@@ -41,7 +41,7 @@ describe("order-of-penance/gospel-sayings/questions/gospel-saying-questions", ()
 
 	function insertQuestion(sayingId: number, position: number, text: string) {
 		return db.query(
-			"INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES ($1, $2, $3)",
+			"INSERT INTO order_of_penance_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES ($1, $2, $3)",
 			[sayingId, position, text],
 		);
 	}
@@ -77,7 +77,7 @@ describe("order-of-penance/gospel-sayings/questions/gospel-saying-questions", ()
 		await insertQuestion(secondSayingId, 1, "Question?");
 
 		const result = await db.query(
-			"SELECT order_of_penance_gospel_saying_id AS saying_id, display_order FROM order_of_penance_gospel_saying_questions ORDER BY saying_id",
+			"SELECT order_of_penance_gospel_saying_id AS saying_id, display_order FROM order_of_penance_questions ORDER BY saying_id",
 		);
 
 		assert.deepEqual(result.rows, [
@@ -93,7 +93,7 @@ describe("order-of-penance/gospel-sayings/questions/gospel-saying-questions", ()
 		await db.query("DELETE FROM order_of_penance_gospel_sayings WHERE id = 1");
 
 		const result = await db.query(
-			"SELECT order_of_penance_gospel_saying_id AS saying_id, text FROM order_of_penance_gospel_saying_questions",
+			"SELECT order_of_penance_gospel_saying_id AS saying_id, text FROM order_of_penance_questions",
 		);
 		assert.deepEqual(result.rows, [
 			{ saying_id: 2, text: "Second saying question?" },
