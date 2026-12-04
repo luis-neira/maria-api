@@ -11,7 +11,7 @@ export interface AudiencesOptions extends ExaminationOptions {
 	audiences: AudiencesService;
 }
 
-const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
+const audiencesRoutes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 	app,
 	opts,
 ) => {
@@ -50,4 +50,4 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 	});
 };
 
-export default routes;
+export default audiencesRoutes;

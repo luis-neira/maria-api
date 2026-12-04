@@ -19,7 +19,10 @@ const Duty = Type.Object({
 	title: Type.String(),
 });
 
-const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
+const dutiesRoutes: FastifyPluginAsyncTypebox<DutiesOptions> = async (
+	app,
+	opts,
+) => {
 	app.register(questionsRoutes, {
 		prefix: "/:dutyId/questions",
 		dutyQuestions: opts.dutyQuestions,
@@ -62,4 +65,4 @@ const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 	);
 };
 
-export default routes;
+export default dutiesRoutes;

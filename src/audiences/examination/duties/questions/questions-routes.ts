@@ -9,10 +9,9 @@ export interface DutyQuestionsOptions {
 	dutyQuestions: DutyQuestionsService;
 }
 
-const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
-	app,
-	opts,
-) => {
+const dutyQuestionsRoutes: FastifyPluginAsyncTypebox<
+	DutyQuestionsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -44,4 +43,4 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 	);
 };
 
-export default routes;
+export default dutyQuestionsRoutes;

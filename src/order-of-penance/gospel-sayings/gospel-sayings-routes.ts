@@ -12,10 +12,9 @@ export interface GospelSayingsOptions extends GospelSayingQuestionsOptions {
 	gospelSayings: GospelSayingsService;
 }
 
-const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
-	app,
-	opts,
-) => {
+const gospelSayingsRoutes: FastifyPluginAsyncTypebox<
+	GospelSayingsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -46,4 +45,4 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
 		gospelSayingQuestions: opts.gospelSayingQuestions,
 	});
 };
-export default routes;
+export default gospelSayingsRoutes;

@@ -9,10 +9,9 @@ export interface PrepQuestionsOptions {
 	prepQuestions: PrepQuestionsService;
 }
 
-const routes: FastifyPluginAsyncTypebox<PrepQuestionsOptions> = async (
-	app,
-	opts,
-) => {
+const prepQuestionsRoutes: FastifyPluginAsyncTypebox<
+	PrepQuestionsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -26,4 +25,4 @@ const routes: FastifyPluginAsyncTypebox<PrepQuestionsOptions> = async (
 	);
 };
 
-export default routes;
+export default prepQuestionsRoutes;

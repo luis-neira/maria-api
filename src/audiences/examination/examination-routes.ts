@@ -9,7 +9,7 @@ export interface ExaminationOptions extends DutiesOptions {
 	examination: ExaminationService;
 }
 
-const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
+const examinationRoutes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 	app,
 	opts,
 ) => {
@@ -41,4 +41,4 @@ const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 	});
 };
 
-export default routes;
+export default examinationRoutes;

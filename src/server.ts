@@ -27,6 +27,13 @@ closeWithGrace(async ({ signal, err }) => {
 
 try {
 	await app.listen({ port: Number(process.env.PORT ?? 3000) });
+
+	if (process.env.SHOW_TREE === "true") {
+		await app.ready(() => {
+			console.error(app.printPlugins());
+			// console.log(app.printRoutes());
+		});
+	}
 } catch (err) {
 	app.log.error({ err }, "server startup failed");
 	try {

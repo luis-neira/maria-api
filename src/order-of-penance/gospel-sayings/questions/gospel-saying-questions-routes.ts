@@ -8,10 +8,9 @@ import type { GospelSayingQuestionsService } from "./gospel-saying-questions-ser
 export interface GospelSayingQuestionsOptions {
 	gospelSayingQuestions: GospelSayingQuestionsService;
 }
-const routes: FastifyPluginAsyncTypebox<GospelSayingQuestionsOptions> = async (
-	app,
-	opts,
-) => {
+const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
+	GospelSayingQuestionsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -31,4 +30,4 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingQuestionsOptions> = async (
 		}),
 	);
 };
-export default routes;
+export default gospelSayingQuestionsRoutes;

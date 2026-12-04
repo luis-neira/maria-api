@@ -12,10 +12,9 @@ export interface SocialTeachingThemesOptions {
 	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
 }
 
-const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
-	app,
-	opts,
-) => {
+const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
+	SocialTeachingThemesOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -49,4 +48,4 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 	});
 };
 
-export default routes;
+export default socialTeachingThemesRoutes;

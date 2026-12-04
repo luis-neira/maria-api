@@ -12,7 +12,10 @@ export interface OrderOfPenanceOptions
 	extends PrepQuestionsOptions,
 		GospelSayingsOptions {}
 
-const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
+const orderOfPenanceRoutes: FastifyPluginAsync<OrderOfPenanceOptions> = async (
+	app,
+	opts,
+) => {
 	app.get(
 		"/",
 		{
@@ -51,4 +54,4 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 	});
 };
 
-export default routes;
+export default orderOfPenanceRoutes;

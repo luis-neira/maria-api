@@ -12,10 +12,9 @@ export interface AudienceCategoriesOptions extends CategoryAudiencesOptions {
 	audienceCategories: AudienceCategoriesService;
 }
 
-const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
-	app,
-	opts,
-) => {
+const audienceCategoriesRoutes: FastifyPluginAsyncTypebox<
+	AudienceCategoriesOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
@@ -49,4 +48,4 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 	});
 };
 
-export default routes;
+export default audienceCategoriesRoutes;
