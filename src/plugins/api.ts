@@ -7,9 +7,6 @@ import type { AudienceCategoriesOptions } from "../audience-categories/audience-
 import type { AudiencesOptions } from "../audiences/audiences-routes.ts";
 import type { ChurchPreceptsOptions } from "../church-precepts/church-precepts-routes.ts";
 import type { CommandmentsOptions } from "../commandments/commandments-routes.ts";
-import gospelSayingsRoutes, {
-	type GospelSayingsOptions,
-} from "../order-of-penance/gospel-sayings/gospel-sayings-routes.ts";
 import type { OrderOfPenanceOptions } from "../order-of-penance/order-of-penance-routes.ts";
 import type { SocialTeachingThemesOptions } from "../social-teaching-themes/social-teaching-themes-routes.ts";
 
@@ -19,8 +16,7 @@ export interface ApiOptions
 		OrderOfPenanceOptions,
 		SocialTeachingThemesOptions,
 		CommandmentsOptions,
-		ChurchPreceptsOptions,
-		GospelSayingsOptions {}
+		ChurchPreceptsOptions {}
 
 const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	const {
@@ -31,6 +27,8 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		duties,
 		dutyQuestions,
 		prepQuestions,
+		gospelSayings,
+		gospelSayingQuestions,
 		socialTeachingThemes,
 		socialTeachingThemeQuestions,
 		commandments,
@@ -38,11 +36,6 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		churchPrecepts,
 		churchPreceptQuestions,
 	} = opts;
-	api.register(gospelSayingsRoutes, {
-		prefix: "/order-of-penance/gospel-sayings",
-		gospelSayings: opts.gospelSayings,
-		gospelSayingQuestions: opts.gospelSayingQuestions,
-	});
 
 	api.register(autoload, {
 		dir: fileURLToPath(new URL("..", import.meta.url)),
@@ -56,6 +49,8 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 			duties,
 			dutyQuestions,
 			prepQuestions,
+			gospelSayings,
+			gospelSayingQuestions,
 			socialTeachingThemes,
 			socialTeachingThemeQuestions,
 			commandments,

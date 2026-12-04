@@ -1,11 +1,16 @@
 import type { FastifyPluginAsync } from "fastify";
 
 import { createSuccessSchema } from "#src/success-response.ts";
+import gospelSayingsRoutes, {
+	type GospelSayingsOptions,
+} from "./gospel-sayings/gospel-sayings-routes.ts";
 import prepQuestionsRoutes, {
 	type PrepQuestionsOptions,
 } from "./prep-questions/prep-questions-routes.ts";
 
-export interface OrderOfPenanceOptions extends PrepQuestionsOptions {}
+export interface OrderOfPenanceOptions
+	extends PrepQuestionsOptions,
+		GospelSayingsOptions {}
 
 const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 	app.get(
@@ -37,6 +42,12 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 	app.register(prepQuestionsRoutes, {
 		prefix: "/prep-questions",
 		prepQuestions: opts.prepQuestions,
+	});
+
+	app.register(gospelSayingsRoutes, {
+		prefix: "/gospel-sayings",
+		gospelSayings: opts.gospelSayings,
+		gospelSayingQuestions: opts.gospelSayingQuestions,
 	});
 };
 
