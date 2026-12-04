@@ -19,14 +19,18 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingQuestionsOptions> = async (
 					"orderOfPenanceGospelSayingId",
 				]),
 				response: {
-					200: Type.Array(GospelSayingQuestion),
+					200: Type.Object({
+						data: Type.Array(GospelSayingQuestion),
+						meta: Type.Optional(Type.Object({})),
+					}),
 				},
 			},
 		},
-		async (request) =>
-			opts.gospelSayingQuestions.listByGospelSayingId(
+		async (request) => ({
+			data: await opts.gospelSayingQuestions.listByGospelSayingId(
 				request.params.orderOfPenanceGospelSayingId,
 			),
+		}),
 	);
 };
 export default routes;

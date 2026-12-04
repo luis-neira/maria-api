@@ -17,18 +17,34 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
 ) => {
 	app.get(
 		"/",
-		{ schema: { response: { 200: Type.Array(GospelSaying) } } },
-		async () => opts.gospelSayings.list(),
+		{
+			schema: {
+				response: {
+					200: Type.Object({
+						data: Type.Array(GospelSaying),
+						meta: Type.Optional(Type.Object({})),
+					}),
+				},
+			},
+		},
+		async () => ({ data: await opts.gospelSayings.list() }),
 	);
 	app.get(
 		"/:id",
 		{
 			schema: {
 				params: Type.Pick(GospelSaying, ["id"]),
-				response: { 200: GospelSaying },
+				response: {
+					200: Type.Object({
+						data: GospelSaying,
+						meta: Type.Optional(Type.Object({})),
+					}),
+				},
 			},
 		},
-		async (request) => opts.gospelSayings.getById(request.params.id),
+		async (request) => ({
+			data: await opts.gospelSayings.getById(request.params.id),
+		}),
 	);
 	app.register(gospelSayingQuestionsRoutes, {
 		prefix: "/:orderOfPenanceGospelSayingId/questions",

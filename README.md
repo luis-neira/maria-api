@@ -42,6 +42,10 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 Successful Church precept and Social Teaching theme responses use a JSON object with a `data` field. A single resource is an object in `data`; a collection, including each resource's questions, is an array in `data`. An empty collection is `{ "data": [] }`. The response contract reserves an optional `meta` object for future response-level information. Missing resources and invalid requests continue to return problem-details errors. HEAD responses have no body.
 
+## Order of Penance responses
+
+The Order of Penance form and its Prep question, Gospel saying, and Examination question endpoints return successful JSON responses in `data`. The form's links are in `data.links`; collections use arrays, including `[]` when empty. The response contract reserves an optional `meta` object for response-level information. Missing Gospel sayings and invalid requests continue to return problem-details errors, and HEAD responses have no body. Clients using the previous direct responses must read the `data` property.
+
 ## Social Teaching questions table rename
 
 Migration `00021` renames `social_teaching_theme_questions` to `social_teaching_questions`. The old and new API versions require different table names, so stop API instances and other consumers before applying migrations, then deploy the matching API and seed together. The migration preserves rows and relationships. Take a database backup before deployment.
