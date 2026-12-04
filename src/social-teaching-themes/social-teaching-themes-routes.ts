@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import socialTeachingThemeQuestionsRoutes from "./questions/social-teaching-theme-questions-routes.ts";
 import type { SocialTeachingThemeQuestionsService } from "./questions/social-teaching-theme-questions-service.ts";
 import { SocialTeachingTheme } from "./social-teaching-themes-schemas.ts";
@@ -20,10 +21,7 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 		{
 			schema: {
 				response: {
-					200: Type.Object({
-						data: Type.Array(SocialTeachingTheme),
-						meta: Type.Optional(Type.Object({})),
-					}),
+					200: successResponse(Type.Array(SocialTeachingTheme)),
 				},
 			},
 		},
@@ -36,10 +34,7 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 			schema: {
 				params: Type.Pick(SocialTeachingTheme, ["id"]),
 				response: {
-					200: Type.Object({
-						data: SocialTeachingTheme,
-						meta: Type.Optional(Type.Object({})),
-					}),
+					200: successResponse(SocialTeachingTheme),
 				},
 			},
 		},

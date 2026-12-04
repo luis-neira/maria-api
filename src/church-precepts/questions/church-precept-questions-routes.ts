@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import { ChurchPreceptQuestion } from "./church-precept-questions-schemas.ts";
 import type { ChurchPreceptQuestionsService } from "./church-precept-questions-service.ts";
 
@@ -17,10 +18,7 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 			schema: {
 				params: Type.Pick(ChurchPreceptQuestion, ["churchPreceptId"]),
 				response: {
-					200: Type.Object({
-						data: Type.Array(ChurchPreceptQuestion),
-						meta: Type.Optional(Type.Object({})),
-					}),
+					200: successResponse(Type.Array(ChurchPreceptQuestion)),
 				},
 			},
 		},

@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import prepQuestionsRoutes, {
 	type PrepQuestionsOptions,
 } from "./prep-questions/prep-questions-routes.ts";
@@ -22,10 +23,9 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 		{
 			schema: {
 				response: {
-					200: Type.Object({
-						data: Type.Object({ links: Type.Array(OrderOfPenanceLink) }),
-						meta: Type.Optional(Type.Object({})),
-					}),
+					200: successResponse(
+						Type.Object({ links: Type.Array(OrderOfPenanceLink) }),
+					),
 				},
 			},
 		},

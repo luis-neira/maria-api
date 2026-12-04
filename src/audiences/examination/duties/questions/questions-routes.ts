@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import { PositiveInt32 } from "../../../../schemas.ts";
 import type { DutyQuestionsService } from "./questions-service.ts";
 
@@ -21,8 +22,8 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 					dutyId: PositiveInt32,
 				}),
 				response: {
-					200: Type.Object({
-						data: Type.Array(
+					200: successResponse(
+						Type.Array(
 							Type.Object({
 								id: Type.Integer(),
 								audienceExaminationDutyId: Type.Integer(),
@@ -30,8 +31,7 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 								text: Type.String(),
 							}),
 						),
-						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
-					}),
+					),
 				},
 			},
 		},

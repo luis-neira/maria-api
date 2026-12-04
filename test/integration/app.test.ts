@@ -793,6 +793,7 @@ describe("app", () => {
 
 			const res = await app.inject({ method: "GET", url: "/health" });
 			assert.equal(res.statusCode, 200);
+			assert.deepEqual(res.json(), { data: { status: "ok" } });
 		});
 	});
 
@@ -1276,7 +1277,9 @@ describe("app", () => {
 
 			const [result] = await Promise.all([response, closing]);
 			assert.equal(result.status, 200);
-			assert.deepEqual(await result.json(), [{ number: 1, text: "First" }]);
+			assert.deepEqual(await result.json(), {
+				data: [{ number: 1, text: "First" }],
+			});
 			assert.deepEqual(shutdownEvents, [
 				"response finished",
 				"pool closing",

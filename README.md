@@ -40,7 +40,7 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 ## Church precept and Social Teaching responses
 
-Successful Church precept and Social Teaching theme responses use a JSON object with a `data` field. A single resource is an object in `data`; a collection, including each resource's questions, is an array in `data`. An empty collection is `{ "data": [] }`. The response contract reserves an optional `meta` object for future response-level information. Missing resources and invalid requests continue to return problem-details errors. HEAD responses have no body.
+Successful JSON responses use a `data` field. A single resource is an object in `data`; a collection is an array in `data`. An empty collection is `{ "data": [] }`. The health endpoint returns `{ "data": { "status": "ok" } }`; health check consumers must read the status from `data`. The response contract reserves an optional `meta` object for future response-level information. Missing resources and invalid requests continue to return problem-details errors. HEAD responses have no body.
 
 ## Order of Penance responses
 
