@@ -11,6 +11,8 @@ Name each entity in the singular using the domain terms in `GLOSSARY.md`. Name i
 | Commandment                                | `commandments`                    |
 | Commandment Examination question           | `commandment_questions`           |
 | Order of Penance Gospel saying             | `order_of_penance_gospel_sayings` |
+| Order of Penance Prep question             | `order_of_penance_prep_questions` |
+| Order of Penance Examination question      | `order_of_penance_questions`      |
 | Social Teaching theme                      | `social_teaching_themes`          |
 | Social Teaching theme Examination question | `social_teaching_questions`       |
 | Audience examination Duty                  | `audience_examination_duties`     |

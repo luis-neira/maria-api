@@ -67,9 +67,9 @@ describe("app", () => {
 		await pglite.exec(
 			`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
-		order_of_penance_gospel_saying_questions, order_of_penance_gospel_sayings,
+		order_of_penance_questions, order_of_penance_gospel_sayings,
 		social_teaching_questions, social_teaching_themes,
-		order_of_penance_preliminary_questions RESTART IDENTITY`,
+		order_of_penance_prep_questions RESTART IDENTITY`,
 		);
 	});
 
@@ -130,8 +130,8 @@ describe("app", () => {
 			assert.deepEqual(response.json(), {
 				links: [
 					{
-						rel: "preliminary-questions",
-						href: "/api/order-of-penance/preliminary-questions",
+						rel: "prep-questions",
+						href: "/api/order-of-penance/prep-questions",
 						action: "GET",
 					},
 					{
@@ -227,7 +227,7 @@ describe("app", () => {
 
 		it("Gospel saying questions belong to the requested saying and are ordered", async (t) => {
 			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
-		INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
+		INSERT INTO order_of_penance_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
 			const app = createApp();
 			t.after(() => app.close());
 			const response = await app.inject({
@@ -295,26 +295,26 @@ describe("app", () => {
 			});
 		}
 
-		it("Preliminary questions return an empty array when none exist", async (t) => {
+		it("Prep questions return an empty array when none exist", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/preliminary-questions",
+				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), []);
 		});
 
-		it("Preliminary questions are returned in position order", async (t) => {
+		it("Prep questions are returned in position order", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (2, 'Second?'), (1, 'First?')",
+				"INSERT INTO order_of_penance_prep_questions (display_order, text) VALUES (2, 'Second?'), (1, 'First?')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/preliminary-questions",
+				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [

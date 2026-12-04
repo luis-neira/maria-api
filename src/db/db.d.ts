@@ -67,7 +67,7 @@ export interface Commandments {
 	text: string;
 }
 
-export interface OrderOfPenanceGospelSayingQuestions {
+export interface OrderOfPenanceQuestions {
 	id: Generated<number>;
 	orderOfPenanceGospelSayingId: number;
 	displayOrder: number;
@@ -81,7 +81,7 @@ export interface OrderOfPenanceGospelSayings {
 	text: string;
 }
 
-export interface OrderOfPenancePreliminaryQuestions {
+export interface OrderOfPenancePrepQuestions {
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
@@ -110,9 +110,9 @@ export interface DB {
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
+	orderOfPenanceQuestions: OrderOfPenanceQuestions;
 	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
-	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
+	orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions;
 	socialTeachingQuestions: SocialTeachingQuestions;
 	socialTeachingThemes: SocialTeachingThemes;
 }
