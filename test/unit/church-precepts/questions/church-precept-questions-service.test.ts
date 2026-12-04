@@ -5,68 +5,68 @@ import { createChurchPreceptQuestionsService } from "#src/church-precepts/questi
 
 type Question = {
 	id: number;
-	churchPreceptId: number;
-	displayOrder: number;
+	churchPreceptNumber: number;
+	questionPosition: number;
 	text: string;
 };
 
 // Mirrors the repository contract: undefined for a missing Church precept,
 // [] for an existing Church precept without questions.
-function serviceWithQuestionsByChurchPreceptId(
-	questionsById: Record<number, Question[]>,
+function serviceWithQuestionsByChurchPreceptNumber(
+	questionsByNumber: Record<number, Question[]>,
 ) {
 	return createChurchPreceptQuestionsService({
-		async findByChurchPreceptId(id) {
-			return questionsById[id];
+		async findByChurchPreceptNumber(number) {
+			return questionsByNumber[number];
 		},
 	});
 }
 
 describe("church precept questions service", () => {
-	describe("listByChurchPreceptId", () => {
+	describe("listByChurchPreceptNumber", () => {
 		it("returns the Examination questions of the requested Church precept", async () => {
-			const classUnderTest = serviceWithQuestionsByChurchPreceptId({
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
 				1: [
 					{
 						id: 7,
-						churchPreceptId: 1,
-						displayOrder: 1,
+						churchPreceptNumber: 1,
+						questionPosition: 1,
 						text: "First?",
 					},
 				],
 				2: [
 					{
 						id: 8,
-						churchPreceptId: 2,
-						displayOrder: 1,
+						churchPreceptNumber: 2,
+						questionPosition: 1,
 						text: "Other?",
 					},
 				],
 			});
 
-			const result = await classUnderTest.listByChurchPreceptId(1);
+			const result = await classUnderTest.listByChurchPreceptNumber(1);
 
 			assert.deepEqual(result, [
-				{ id: 7, churchPreceptId: 1, displayOrder: 1, text: "First?" },
+				{ id: 7, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
 			]);
 		});
 
 		it("returns an empty list for an existing Church precept without questions", async () => {
-			const classUnderTest = serviceWithQuestionsByChurchPreceptId({
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
 				2: [],
 			});
 
-			const result = await classUnderTest.listByChurchPreceptId(2);
+			const result = await classUnderTest.listByChurchPreceptNumber(2);
 
 			assert.deepEqual(result, []);
 		});
 
 		it("rejects with a NOT_FOUND AppError when the Church precept does not exist", async () => {
-			const classUnderTest = serviceWithQuestionsByChurchPreceptId({
+			const classUnderTest = serviceWithQuestionsByChurchPreceptNumber({
 				2: [],
 			});
 
-			const result = classUnderTest.listByChurchPreceptId(3);
+			const result = classUnderTest.listByChurchPreceptNumber(3);
 
 			await assert.rejects(result, { name: "AppError", code: "NOT_FOUND" });
 		});

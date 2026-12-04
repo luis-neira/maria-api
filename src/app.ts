@@ -12,12 +12,12 @@ import { createCategoryAudiencesRepository } from "./audience-categories/audienc
 import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
 import { createAudiencesRepository } from "./audiences/audiences-repository.ts";
 import { createAudiencesService } from "./audiences/audiences-service.ts";
-import { createDutiesRepository } from "./audiences/examination/duties/duties-repository.ts";
-import { createDutiesService } from "./audiences/examination/duties/duties-service.ts";
-import { createDutyQuestionsRepository } from "./audiences/examination/duties/questions/questions-repository.ts";
-import { createDutyQuestionsService } from "./audiences/examination/duties/questions/questions-service.ts";
 import { createExaminationRepository } from "./audiences/examination/examination-repository.ts";
 import { createExaminationService } from "./audiences/examination/examination-service.ts";
+import { createResponsibilityQuestionsRepository } from "./audiences/examination/responsibilities/questions/questions-repository.ts";
+import { createResponsibilityQuestionsService } from "./audiences/examination/responsibilities/questions/questions-service.ts";
+import { createResponsibilitiesRepository } from "./audiences/examination/responsibilities/responsibilities-repository.ts";
+import { createResponsibilitiesService } from "./audiences/examination/responsibilities/responsibilities-service.ts";
 import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
@@ -30,8 +30,8 @@ import { createGospelSayingsRepository } from "./order-of-penance/gospel-sayings
 import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
 import { createGospelSayingQuestionsRepository } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-repository.ts";
 import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createPrepQuestionsRepository } from "./order-of-penance/prep-questions/prep-questions-repository.ts";
-import { createPrepQuestionsService } from "./order-of-penance/prep-questions/prep-questions-service.ts";
+import { createPreliminaryQuestionsRepository } from "./order-of-penance/preliminary-questions/preliminary-questions-repository.ts";
+import { createPreliminaryQuestionsService } from "./order-of-penance/preliminary-questions/preliminary-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
 import { createSocialTeachingThemeQuestionsRepository } from "./social-teaching-themes/questions/social-teaching-theme-questions-repository.ts";
@@ -93,9 +93,11 @@ export function buildApp({
 			),
 			audiences: createAudiencesService(createAudiencesRepository(db)),
 			examination: createExaminationService(createExaminationRepository(db)),
-			duties: createDutiesService(createDutiesRepository(db)),
-			dutyQuestions: createDutyQuestionsService(
-				createDutyQuestionsRepository(db),
+			responsibilities: createResponsibilitiesService(
+				createResponsibilitiesRepository(db),
+			),
+			responsibilityQuestions: createResponsibilityQuestionsService(
+				createResponsibilityQuestionsRepository(db),
 			),
 			gospelSayings: createGospelSayingsService(
 				createGospelSayingsRepository(db),
@@ -103,8 +105,8 @@ export function buildApp({
 			gospelSayingQuestions: createGospelSayingQuestionsService(
 				createGospelSayingQuestionsRepository(db),
 			),
-			prepQuestions: createPrepQuestionsService(
-				createPrepQuestionsRepository(db),
+			preliminaryQuestions: createPreliminaryQuestionsService(
+				createPreliminaryQuestionsRepository(db),
 			),
 			socialTeachingThemes: createSocialTeachingThemesService(
 				createSocialTeachingThemesRepository(db),

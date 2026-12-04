@@ -23,8 +23,8 @@ export function createExaminationService(repository: ExaminationRepository) {
 					{ rel: "self", href: self, action: "GET" as const },
 					{ rel: "audience", href: audience, action: "GET" as const },
 					{
-						rel: "duties",
-						href: `${self}/duties`,
+						rel: "responsibilities",
+						href: `${self}/responsibilities`,
 						action: "GET" as const,
 					},
 				],

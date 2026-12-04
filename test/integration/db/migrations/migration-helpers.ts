@@ -13,12 +13,3 @@ export async function migrateAndSeedTwice(db: PGlite): Promise<void> {
 	await db.exec(seed);
 	await db.exec(seed);
 }
-
-/** Applies every migration whose file name sorts before `before`. */
-export async function migrateUpTo(db: PGlite, before: string): Promise<void> {
-	for (const file of (await readdir("db/migrations"))
-		.filter((name) => name.endsWith(".sql") && name < before)
-		.sort()) {
-		await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-	}
-}

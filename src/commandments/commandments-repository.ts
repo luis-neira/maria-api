@@ -5,14 +5,14 @@ export function createCommandmentsRepository(db: Conn) {
 		async findAll() {
 			return db
 				.selectFrom("commandments")
-				.select(["number", "text"])
+				.select(["id", "number", "text"])
 				.orderBy("number")
 				.execute();
 		},
 		async findByCommandmentNumber(number: number) {
 			return db
 				.selectFrom("commandments")
-				.select(["number", "text"])
+				.select(["id", "number", "text"])
 				.where("number", "=", number)
 				.executeTakeFirst();
 		},

@@ -10,10 +10,15 @@ export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
-							.selectFrom("socialTeachingQuestions")
-							.select(["id", "socialTeachingThemeId", "displayOrder", "text"])
+							.selectFrom("socialTeachingThemeQuestions")
+							.select([
+								"id",
+								"socialTeachingThemeId",
+								"questionPosition",
+								"text",
+							])
 							.whereRef("socialTeachingThemeId", "=", "socialTeachingThemes.id")
-							.orderBy("displayOrder"),
+							.orderBy("questionPosition"),
 					).as("questions"),
 				)
 				.where("id", "=", id)

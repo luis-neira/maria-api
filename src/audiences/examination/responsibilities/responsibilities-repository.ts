@@ -2,19 +2,19 @@ import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
 
-export function createDutiesRepository(db: Conn) {
+export function createResponsibilitiesRepository(db: Conn) {
 	return {
 		getByAudienceKeyAndId(key: string, id: number) {
 			return db
-				.selectFrom("audienceExaminationDuties")
+				.selectFrom("audienceExaminationResponsibilities")
 				.innerJoin(
 					"audienceExaminations",
 					"audienceExaminations.id",
-					"audienceExaminationDuties.audienceExaminationId",
+					"audienceExaminationResponsibilities.audienceExaminationId",
 				)
-				.selectAll("audienceExaminationDuties")
+				.selectAll("audienceExaminationResponsibilities")
 				.where("audienceExaminations.audienceKey", "=", key)
-				.where("audienceExaminationDuties.id", "=", id)
+				.where("audienceExaminationResponsibilities.id", "=", id)
 				.executeTakeFirst();
 		},
 		async listByAudienceKey(key: string) {
@@ -23,18 +23,20 @@ export function createDutiesRepository(db: Conn) {
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
-							.selectFrom("audienceExaminationDuties")
+							.selectFrom("audienceExaminationResponsibilities")
 							.selectAll()
 							.whereRef("audienceExaminationId", "=", "audienceExaminations.id")
-							.orderBy("displayOrder"),
-					).as("duties"),
+							.orderBy("position"),
+					).as("responsibilities"),
 				)
 				.where("audienceKey", "=", key)
 				.executeTakeFirst();
 
-			return examination?.duties;
+			return examination?.responsibilities;
 		},
 	};
 }
 
-export type DutiesRepository = ReturnType<typeof createDutiesRepository>;
+export type ResponsibilitiesRepository = ReturnType<
+	typeof createResponsibilitiesRepository
+>;

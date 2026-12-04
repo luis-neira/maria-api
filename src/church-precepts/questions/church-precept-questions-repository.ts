@@ -4,19 +4,19 @@ import type { Conn } from "#db/types.ts";
 
 export function createChurchPreceptQuestionsRepository(db: Conn) {
 	return {
-		async findByChurchPreceptId(id: number) {
+		async findByChurchPreceptNumber(number: number) {
 			const precept = await db
 				.selectFrom("churchPrecepts")
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
 							.selectFrom("churchPreceptQuestions")
-							.select(["id", "churchPreceptId", "displayOrder", "text"])
-							.whereRef("churchPreceptId", "=", "churchPrecepts.id")
-							.orderBy("displayOrder"),
+							.select(["id", "churchPreceptNumber", "questionPosition", "text"])
+							.whereRef("churchPreceptNumber", "=", "churchPrecepts.number")
+							.orderBy("questionPosition"),
 					).as("questions"),
 				)
-				.where("id", "=", id)
+				.where("number", "=", number)
 				.executeTakeFirst();
 
 			return precept?.questions;

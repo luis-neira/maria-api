@@ -80,27 +80,27 @@ describe("db/migrations/order-of-penance-migration", () => {
 		// Counts from the Gospel saying questions in db/seed.sql.
 		it("each Gospel saying has its seeded questions exactly once", async () => {
 			const result =
-				await db.query(`SELECT s.display_order, count(q.id)::integer AS questions
+				await db.query(`SELECT s.number, count(q.id)::integer AS questions
 			FROM order_of_penance_gospel_sayings s
-			JOIN order_of_penance_questions q ON q.order_of_penance_gospel_saying_id = s.id
-			GROUP BY s.display_order ORDER BY s.display_order`);
+			JOIN order_of_penance_gospel_saying_questions q ON q.order_of_penance_gospel_saying_id = s.id
+			GROUP BY s.number ORDER BY s.number`);
 
 			assert.deepEqual(result.rows, [
-				{ display_order: 1, questions: 6 },
-				{ display_order: 2, questions: 12 },
-				{ display_order: 3, questions: 6 },
+				{ number: 1, questions: 6 },
+				{ number: 2, questions: 12 },
+				{ number: 3, questions: 6 },
 			]);
 		});
 
-		it("the three Prep questions are seeded exactly once", async () => {
+		it("the three Preliminary questions are seeded exactly once", async () => {
 			const result = await db.query(
-				"SELECT display_order FROM order_of_penance_prep_questions ORDER BY display_order",
+				"SELECT question_position FROM order_of_penance_preliminary_questions ORDER BY question_position",
 			);
 
 			assert.deepEqual(result.rows, [
-				{ display_order: 1 },
-				{ display_order: 2 },
-				{ display_order: 3 },
+				{ question_position: 1 },
+				{ question_position: 2 },
+				{ question_position: 3 },
 			]);
 		});
 	});

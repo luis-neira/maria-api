@@ -15,17 +15,17 @@ export interface AudienceCategories {
 	title: string;
 }
 
-export interface AudienceExaminationDuties {
+export interface AudienceExaminationResponsibilities {
 	audienceExaminationId: number;
 	id: Generated<number>;
-	displayOrder: number;
+	position: number;
 	title: string;
 }
 
-export interface AudienceExaminationQuestions {
-	audienceExaminationDutyId: number;
+export interface AudienceExaminationResponsibilityQuestions {
+	audienceExaminationResponsibilityId: number;
 	id: Generated<number>;
-	displayOrder: number;
+	questionPosition: number;
 	text: string;
 }
 
@@ -42,76 +42,77 @@ export interface Audiences {
 }
 
 export interface ChurchPreceptQuestions {
-	churchPreceptId: number;
+	churchPreceptNumber: number;
 	id: Generated<number>;
-	displayOrder: number;
+	questionPosition: number;
 	text: string;
 }
 
 export interface ChurchPrecepts {
 	id: Generated<number>;
-	displayOrder: number;
-	text: string;
-}
-
-export interface CommandmentQuestions {
-	commandmentNumber: number;
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
-}
-
-export interface Commandments {
 	number: number;
 	text: string;
 }
 
-export interface OrderOfPenanceQuestions {
+export interface CommandmentQuestions {
+	commandmentId: number;
+	id: Generated<number>;
+	questionPosition: number;
+	text: string;
+}
+
+export interface Commandments {
+	id: Generated<number>;
+	number: number;
+	text: string;
+}
+
+export interface OrderOfPenanceGospelSayingQuestions {
 	id: Generated<number>;
 	orderOfPenanceGospelSayingId: number;
-	displayOrder: number;
+	questionPosition: number;
 	text: string;
 }
 
 export interface OrderOfPenanceGospelSayings {
 	citation: string;
-	displayOrder: number;
 	id: Generated<number>;
+	number: number;
 	text: string;
 }
 
-export interface OrderOfPenancePrepQuestions {
+export interface OrderOfPenancePreliminaryQuestions {
 	id: Generated<number>;
-	displayOrder: number;
+	questionPosition: number;
 	text: string;
 }
 
-export interface SocialTeachingQuestions {
+export interface SocialTeachingThemeQuestions {
 	id: Generated<number>;
-	displayOrder: number;
+	questionPosition: number;
 	socialTeachingThemeId: number;
 	text: string;
 }
 
 export interface SocialTeachingThemes {
 	id: Generated<number>;
-	displayOrder: number;
+	order: number;
 	title: string;
 }
 
 export interface DB {
 	audienceCategories: AudienceCategories;
-	audienceExaminationDuties: AudienceExaminationDuties;
-	audienceExaminationQuestions: AudienceExaminationQuestions;
+	audienceExaminationResponsibilities: AudienceExaminationResponsibilities;
+	audienceExaminationResponsibilityQuestions: AudienceExaminationResponsibilityQuestions;
 	audienceExaminations: AudienceExaminations;
 	audiences: Audiences;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;
 	commandments: Commandments;
-	orderOfPenanceQuestions: OrderOfPenanceQuestions;
+	orderOfPenanceGospelSayingQuestions: OrderOfPenanceGospelSayingQuestions;
 	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
-	orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions;
-	socialTeachingQuestions: SocialTeachingQuestions;
+	orderOfPenancePreliminaryQuestions: OrderOfPenancePreliminaryQuestions;
+	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
 	socialTeachingThemes: SocialTeachingThemes;
 }

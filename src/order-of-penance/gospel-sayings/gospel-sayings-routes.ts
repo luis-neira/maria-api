@@ -21,14 +21,14 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
 		async () => opts.gospelSayings.list(),
 	);
 	app.get(
-		"/:id",
+		"/:number",
 		{
 			schema: {
-				params: Type.Pick(GospelSaying, ["id"]),
+				params: Type.Pick(GospelSaying, ["number"]),
 				response: { 200: GospelSaying },
 			},
 		},
-		async (request) => opts.gospelSayings.getById(request.params.id),
+		async (request) => opts.gospelSayings.getByNumber(request.params.number),
 	);
 	app.register(gospelSayingQuestionsRoutes, {
 		prefix: "/:orderOfPenanceGospelSayingId/questions",
