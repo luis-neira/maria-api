@@ -110,8 +110,8 @@ describe("app", () => {
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO commandment_questions (commandment_id, display_order, text)
-     SELECT id, $2, $3 FROM commandments WHERE number = $1`,
+			`INSERT INTO commandment_questions (commandment_number, display_order, text)
+     VALUES ($1, $2, $3)`,
 			[commandmentNumber, position, text],
 		);
 	}
@@ -471,12 +471,12 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ id: 2, number: 1, text: "First" },
-				{ id: 1, number: 2, text: "Second" },
+				{ number: 1, text: "First" },
+				{ number: 2, text: "Second" },
 			]);
 		});
 
-		it("GET /api/commandments/:number finds by number, not id", async (t) => {
+		it("GET /api/commandments/:number finds by number", async (t) => {
 			await insertCommandment(5, "You shall not kill.");
 			const app = createApp();
 			t.after(() => app.close());
@@ -487,7 +487,6 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), {
-				id: 1,
 				number: 5,
 				text: "You shall not kill.",
 			});
@@ -550,13 +549,13 @@ describe("app", () => {
 			assert.deepEqual(res.json(), [
 				{
 					id: 2,
-					commandmentId: 1,
+					commandmentNumber: 4,
 					displayOrder: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
-					commandmentId: 1,
+					commandmentNumber: 4,
 					displayOrder: 2,
 					text: "Second question?",
 				},
@@ -1250,9 +1249,7 @@ describe("app", () => {
 
 			const [result] = await Promise.all([response, closing]);
 			assert.equal(result.status, 200);
-			assert.deepEqual(await result.json(), [
-				{ id: 1, number: 1, text: "First" },
-			]);
+			assert.deepEqual(await result.json(), [{ number: 1, text: "First" }]);
 			assert.deepEqual(shutdownEvents, [
 				"response finished",
 				"pool closing",

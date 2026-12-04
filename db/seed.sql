@@ -18,8 +18,8 @@ ON CONFLICT (number) DO UPDATE SET text = excluded.text;
 -- Source: USCCB, "A Brief Examination of Conscience Based on the Ten Commandments", © 2013
 -- (Examination-of-Conscience-Ten-Commandments.pdf, kept outside this repo).
 -- The Third Commandment's first question leaves out the source's list of Holy Days on purpose.
-INSERT INTO commandment_questions (commandment_id, display_order, text)
-SELECT c.id, q.display_order, q.text
+INSERT INTO commandment_questions (commandment_number, display_order, text)
+SELECT q.commandment_number, q.display_order, q.text
 FROM (VALUES
   (1,  1, 'Have I treated people, events, or things as more important than God?'),
   (2,  1, 'Have my words, actively or passively, put down God, the Church, or people?'),
@@ -36,8 +36,7 @@ FROM (VALUES
   (9,  1, 'Have I honored my spouse with my full affection and exclusive love?'),
   (10, 1, 'Am I content with my own means and needs, or do I compare myself to others unnecessarily?')
 ) AS q (commandment_number, display_order, text)
-JOIN commandments c ON c.number = q.commandment_number
-ON CONFLICT (commandment_id, display_order) DO UPDATE SET text = excluded.text;
+ON CONFLICT (commandment_number, display_order) DO UPDATE SET text = excluded.text;
 
 -- Source: Catechism of the Catholic Church, 2042–2043
 -- (https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_three/article_3/ii_the_precepts_of_the_church.html).
