@@ -143,9 +143,9 @@ describe("app", () => {
 			});
 		});
 
-		it("Gospel sayings are ordered and include navigation links", async (t) => {
+		it("Gospel sayings are sorted by display order and link to themselves by id", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
+				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
@@ -157,13 +157,13 @@ describe("app", () => {
 			assert.deepEqual(response.json(), [
 				{
 					id: 2,
-					number: 1,
+					displayOrder: 1,
 					text: "First",
 					citation: "Matthew",
 					links: [
 						{
 							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/1",
+							href: "/api/order-of-penance/gospel-sayings/2",
 							action: "GET",
 						},
 						{
@@ -175,13 +175,13 @@ describe("app", () => {
 				},
 				{
 					id: 1,
-					number: 2,
+					displayOrder: 2,
 					text: "Second",
 					citation: "Mark",
 					links: [
 						{
 							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/2",
+							href: "/api/order-of-penance/gospel-sayings/1",
 							action: "GET",
 						},
 						{
@@ -194,26 +194,26 @@ describe("app", () => {
 			]);
 		});
 
-		it("a Gospel saying is retrieved by number with its links", async (t) => {
+		it("a Gospel saying is retrieved by id with its links", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark')",
+				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
 			const response = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/gospel-sayings/2",
+				url: "/api/order-of-penance/gospel-sayings/1",
 			});
 			assert.equal(response.statusCode, 200);
 			assert.deepEqual(response.json(), {
 				id: 1,
-				number: 2,
+				displayOrder: 2,
 				text: "Second",
 				citation: "Mark",
 				links: [
 					{
 						rel: "self",
-						href: "/api/order-of-penance/gospel-sayings/2",
+						href: "/api/order-of-penance/gospel-sayings/1",
 						action: "GET",
 					},
 					{
@@ -226,7 +226,7 @@ describe("app", () => {
 		});
 
 		it("Gospel saying questions belong to the requested saying and are ordered", async (t) => {
-			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
+			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
 		INSERT INTO order_of_penance_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
 			const app = createApp();
 			t.after(() => app.close());
@@ -253,7 +253,7 @@ describe("app", () => {
 
 		it("an existing Gospel saying without questions returns an empty array", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'First', 'Matthew')",
+				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'First', 'Matthew')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
@@ -268,21 +268,21 @@ describe("app", () => {
 		});
 
 		for (const suffix of ["", "/questions"]) {
-			for (const number of ["0", "-1", "2.5", "abc", "2147483648"]) {
-				it(`GET /api/order-of-penance/gospel-sayings/${number}${suffix} rejects the invalid number with 400`, async (t) => {
+			for (const id of ["0", "-1", "2.5", "abc", "2147483648"]) {
+				it(`GET /api/order-of-penance/gospel-sayings/${id}${suffix} rejects the invalid id with 400`, async (t) => {
 					const app = createApp();
 					t.after(() => app.close());
 
 					const response = await app.inject({
 						method: "GET",
-						url: `/api/order-of-penance/gospel-sayings/${number}${suffix}`,
+						url: `/api/order-of-penance/gospel-sayings/${id}${suffix}`,
 					});
 
 					assert.equal(response.statusCode, 400);
 				});
 			}
 
-			it(`GET /api/order-of-penance/gospel-sayings/4${suffix} returns 404 for a valid number with no saying`, async (t) => {
+			it(`GET /api/order-of-penance/gospel-sayings/4${suffix} returns 404 for a valid id with no saying`, async (t) => {
 				const app = createApp();
 				t.after(() => app.close());
 

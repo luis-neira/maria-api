@@ -6,14 +6,14 @@ export function createGospelSayingsRepository(db: Conn) {
 			return db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.selectAll()
-				.orderBy("number")
+				.orderBy("displayOrder")
 				.execute();
 		},
-		async getByNumber(number: number) {
+		async getById(id: number) {
 			return db
 				.selectFrom("orderOfPenanceGospelSayings")
 				.selectAll()
-				.where("number", "=", number)
+				.where("id", "=", id)
 				.executeTakeFirst();
 		},
 	};

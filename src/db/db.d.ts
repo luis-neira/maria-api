@@ -75,8 +75,8 @@ export interface OrderOfPenanceQuestions {
 
 export interface OrderOfPenanceGospelSayings {
 	citation: string;
+	displayOrder: number;
 	id: Generated<number>;
-	number: number;
 	text: string;
 }
 

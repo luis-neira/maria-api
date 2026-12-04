@@ -79,11 +79,11 @@ INSERT INTO order_of_penance_prep_questions (display_order, text) VALUES
   (3, 'Have I performed the penance imposed on me? Have I made reparation for injuries committed? Have I put into practice the purpose of amendment of life, according to the Gospel?')
 ON CONFLICT (display_order) DO UPDATE SET text = excluded.text;
 
-INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES
+INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES
   (1, 'You shall love the Lord your God with all your heart', 'Mt 22:37'),
   (2, 'This is my commandment, that you love one another as I have loved you', 'Jn 15:12'),
   (3, 'Whoever has my commandments and observes them is the one who loves me', 'Jn 14:21')
-ON CONFLICT (number) DO UPDATE SET text = excluded.text, citation = excluded.citation;
+ON CONFLICT (display_order) DO UPDATE SET text = excluded.text, citation = excluded.citation;
 
 INSERT INTO order_of_penance_questions (order_of_penance_gospel_saying_id, display_order, text)
 SELECT s.id, q.display_order, q.text
@@ -113,7 +113,7 @@ FROM (VALUES
   (3, 5, 'Have I acted contrary to my conscience through fear or hypocrisy?'),
   (3, 6, 'Have I always tried to act truly in the freedom of the children of God, according to the law of the Spirit, or am I the slave of any passion?')
 ) AS q (saying_number, display_order, text)
-JOIN order_of_penance_gospel_sayings s ON s.number = q.saying_number
+JOIN order_of_penance_gospel_sayings s ON s.display_order = q.saying_number
 ON CONFLICT (order_of_penance_gospel_saying_id, display_order) DO UPDATE SET text = excluded.text;
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.

@@ -30,7 +30,7 @@ describe("order-of-penance/gospel-sayings/questions/gospel-saying-questions", ()
 
 	beforeEach(async () => {
 		await db.exec(
-			"TRUNCATE order_of_penance_gospel_sayings CASCADE; INSERT INTO order_of_penance_gospel_sayings (id, number, text, citation) OVERRIDING SYSTEM VALUE VALUES (1, 1, 'First saying', 'Citation'), (2, 2, 'Second saying', 'Citation')",
+			"TRUNCATE order_of_penance_gospel_sayings CASCADE; INSERT INTO order_of_penance_gospel_sayings (id, display_order, text, citation) OVERRIDING SYSTEM VALUE VALUES (1, 1, 'First saying', 'Citation'), (2, 2, 'Second saying', 'Citation')",
 		);
 	});
 

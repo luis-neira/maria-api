@@ -19,14 +19,14 @@ describe("plugins/api-routes", () => {
 			prefix: "/api",
 			gospelSayings: {
 				list: unused,
-				async getByNumber(number: number) {
-					if (number !== maxInt4) {
+				async getById(id: number) {
+					if (id !== maxInt4) {
 						return unused();
 					}
 
 					return {
-						id: 1,
-						number: maxInt4,
+						id: maxInt4,
+						displayOrder: 1,
 						text: "text",
 						citation: "citation",
 						links: [],
@@ -74,8 +74,8 @@ describe("plugins/api-routes", () => {
 	}
 
 	for (const route of [
-		"/api/order-of-penance/gospel-sayings/:number",
-		"/api/order-of-penance/gospel-sayings/:number/questions",
+		"/api/order-of-penance/gospel-sayings/:id",
+		"/api/order-of-penance/gospel-sayings/:id/questions",
 		"/api/social-teaching-themes/:number",
 		"/api/social-teaching-themes/:number/questions",
 	]) {
@@ -85,7 +85,7 @@ describe("plugins/api-routes", () => {
 
 			const response = await app.inject({
 				method: "GET",
-				url: route.replace(":number", "2147483648"),
+				url: route.replace(/:(number|id)/, "2147483648"),
 			});
 
 			assert.equal(response.statusCode, 400);
@@ -97,7 +97,7 @@ describe("plugins/api-routes", () => {
 
 			const response = await app.inject({
 				method: "GET",
-				url: route.replace(":number", "2147483647"),
+				url: route.replace(/:(number|id)/, "2147483647"),
 			});
 
 			assert.equal(response.statusCode, 200);
