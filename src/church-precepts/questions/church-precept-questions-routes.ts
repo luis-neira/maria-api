@@ -15,13 +15,13 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
-				params: Type.Pick(ChurchPreceptQuestion, ["churchPreceptNumber"]),
+				params: Type.Pick(ChurchPreceptQuestion, ["churchPreceptId"]),
 				response: { 200: Type.Array(ChurchPreceptQuestion) },
 			},
 		},
 		async (request) =>
-			opts.churchPreceptQuestions.listByChurchPreceptNumber(
-				request.params.churchPreceptNumber,
+			opts.churchPreceptQuestions.listByChurchPreceptId(
+				request.params.churchPreceptId,
 			),
 	);
 };

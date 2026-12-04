@@ -16,7 +16,7 @@ async function readThemesSeed() {
 	const seed = await readFile("db/seed.sql", "utf8");
 	return seed.slice(
 		seed.indexOf("INSERT INTO social_teaching_themes"),
-		seed.indexOf("INSERT INTO social_teaching_theme_questions"),
+		seed.indexOf("INSERT INTO social_teaching_questions"),
 	);
 }
 
@@ -66,6 +66,9 @@ describe("db/migrations/catholic-social-teaching-migration", () => {
 				"00014-order-catholic-social-teaching-themes.sql",
 				"00016-rename-social-teaching.sql",
 			]);
+			await db.exec(
+				'ALTER TABLE social_teaching_themes RENAME COLUMN "order" TO display_order',
+			);
 			await db.exec(await readThemesSeed());
 		});
 
@@ -73,21 +76,21 @@ describe("db/migrations/catholic-social-teaching-migration", () => {
 
 		it("reseeding keeps a theme order that was edited after the first seed", async () => {
 			await db.exec(
-				"UPDATE social_teaching_themes SET \"order\" = 9 WHERE title = 'Solidarity'",
+				"UPDATE social_teaching_themes SET display_order = 9 WHERE title = 'Solidarity'",
 			);
 
 			await db.exec(await readThemesSeed());
 
 			const solidarity = await db.query(
-				"SELECT \"order\" FROM social_teaching_themes WHERE title = 'Solidarity'",
+				"SELECT display_order FROM social_teaching_themes WHERE title = 'Solidarity'",
 			);
-			assert.deepEqual(solidarity.rows, [{ order: 9 }]);
+			assert.deepEqual(solidarity.rows, [{ display_order: 9 }]);
 		});
 
 		it("a theme order must be at least 1", async () => {
 			await assert.rejects(
 				db.exec(
-					`INSERT INTO social_teaching_themes (title, "order") VALUES ('Invalid', 0)`,
+					`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Invalid', 0)`,
 				),
 				{ code: "23514" },
 			);
@@ -96,7 +99,7 @@ describe("db/migrations/catholic-social-teaching-migration", () => {
 		it("two themes cannot share an order", async () => {
 			await assert.rejects(
 				db.exec(
-					`INSERT INTO social_teaching_themes (title, "order") VALUES ('Duplicate', 1)`,
+					`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Duplicate', 1)`,
 				),
 				{ code: "23505" },
 			);
@@ -194,31 +197,37 @@ describe("db/migrations/catholic-social-teaching-migration", () => {
 
 		it("the seven canonical themes are seeded once, in canonical order", async () => {
 			const result = await db.query(
-				'SELECT title, "order" FROM social_teaching_themes ORDER BY "order"',
+				"SELECT title, display_order FROM social_teaching_themes ORDER BY display_order",
 			);
 
 			assert.deepEqual(result.rows, [
-				{ title: "Life and Dignity of the Human Person", order: 1 },
-				{ title: "Call to Family, Community, and Participation", order: 2 },
-				{ title: "Rights and Responsibilities", order: 3 },
-				{ title: "Option for the Poor and Vulnerable", order: 4 },
-				{ title: "The Dignity of Work and the Rights of Workers", order: 5 },
-				{ title: "Solidarity", order: 6 },
-				{ title: "Care for God’s Creation", order: 7 },
+				{ title: "Life and Dignity of the Human Person", display_order: 1 },
+				{
+					title: "Call to Family, Community, and Participation",
+					display_order: 2,
+				},
+				{ title: "Rights and Responsibilities", display_order: 3 },
+				{ title: "Option for the Poor and Vulnerable", display_order: 4 },
+				{
+					title: "The Dignity of Work and the Rights of Workers",
+					display_order: 5,
+				},
+				{ title: "Solidarity", display_order: 6 },
+				{ title: "Care for God’s Creation", display_order: 7 },
 			]);
 		});
 
 		it("Solidarity's four questions are seeded once, in position order", async () => {
 			const result =
-				await db.query(`SELECT q.question_position FROM social_teaching_theme_questions q
+				await db.query(`SELECT q.display_order FROM social_teaching_questions q
 			JOIN social_teaching_themes t ON t.id = q.social_teaching_theme_id
-			WHERE t.title = 'Solidarity' ORDER BY q.question_position`);
+			WHERE t.title = 'Solidarity' ORDER BY q.display_order`);
 
 			assert.deepEqual(result.rows, [
-				{ question_position: 1 },
-				{ question_position: 2 },
-				{ question_position: 3 },
-				{ question_position: 4 },
+				{ display_order: 1 },
+				{ display_order: 2 },
+				{ display_order: 3 },
+				{ display_order: 4 },
 			]);
 		});
 	});

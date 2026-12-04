@@ -34,8 +34,8 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 	app.register(examinationRoutes, {
 		prefix: "/:key/examination",
 		examination: opts.examination,
-		responsibilities: opts.responsibilities,
-		responsibilityQuestions: opts.responsibilityQuestions,
+		duties: opts.duties,
+		dutyQuestions: opts.dutyQuestions,
 	});
 };
 

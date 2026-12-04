@@ -1,0 +1,8 @@
+ALTER TABLE commandment_questions RENAME COLUMN question_position TO display_order;
+ALTER TABLE church_precept_questions RENAME COLUMN question_position TO display_order;
+ALTER TABLE order_of_penance_preliminary_questions RENAME COLUMN question_position TO display_order;
+ALTER TABLE order_of_penance_gospel_saying_questions RENAME COLUMN question_position TO display_order;
+ALTER TABLE social_teaching_themes RENAME COLUMN "order" TO display_order;
+ALTER TABLE social_teaching_theme_questions RENAME COLUMN question_position TO display_order;
+ALTER TABLE audience_examination_responsibilities RENAME COLUMN position TO display_order;
+ALTER TABLE audience_examination_responsibility_questions RENAME COLUMN question_position TO display_order;
