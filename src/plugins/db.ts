@@ -20,7 +20,7 @@ const db = fp<DbOptions>(
 		try {
 			await pool.query("select 1"); // fail at boot, not on the first request
 
-			// CamelCasePlugin: display_order in SQL is displayOrder in TypeScript
+			// CamelCasePlugin: question_position in SQL is questionPosition in TypeScript
 			app.decorate(
 				"db",
 				new Kysely<DB>({

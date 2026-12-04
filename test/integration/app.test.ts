@@ -67,9 +67,9 @@ describe("app", () => {
 		await pglite.exec(
 			`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
-		order_of_penance_questions, order_of_penance_gospel_sayings,
-		social_teaching_questions, social_teaching_themes,
-		order_of_penance_prep_questions RESTART IDENTITY`,
+		order_of_penance_gospel_saying_questions, order_of_penance_gospel_sayings,
+		social_teaching_theme_questions, social_teaching_themes,
+		order_of_penance_preliminary_questions RESTART IDENTITY`,
 		);
 	});
 
@@ -85,22 +85,22 @@ describe("app", () => {
 		);
 	}
 
-	async function insertChurchPrecept(displayOrder: number, text: string) {
+	async function insertChurchPrecept(number: number, text: string) {
 		await pglite.query(
-			"INSERT INTO church_precepts (display_order, text) VALUES ($1, $2)",
-			[displayOrder, text],
+			"INSERT INTO church_precepts (number, text) VALUES ($1, $2)",
+			[number, text],
 		);
 	}
 
 	async function insertChurchPreceptQuestion(
-		churchPreceptId: number,
+		churchPreceptNumber: number,
 		position: number,
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO church_precept_questions (church_precept_id, display_order, text)
+			`INSERT INTO church_precept_questions (church_precept_number, question_position, text)
 		VALUES ($1, $2, $3)`,
-			[churchPreceptId, position, text],
+			[churchPreceptNumber, position, text],
 		);
 	}
 
@@ -110,8 +110,8 @@ describe("app", () => {
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO commandment_questions (commandment_number, display_order, text)
-     VALUES ($1, $2, $3)`,
+			`INSERT INTO commandment_questions (commandment_id, question_position, text)
+     SELECT id, $2, $3 FROM commandments WHERE number = $1`,
 			[commandmentNumber, position, text],
 		);
 	}
@@ -130,8 +130,8 @@ describe("app", () => {
 			assert.deepEqual(response.json(), {
 				links: [
 					{
-						rel: "prep-questions",
-						href: "/api/order-of-penance/prep-questions",
+						rel: "preliminary-questions",
+						href: "/api/order-of-penance/preliminary-questions",
 						action: "GET",
 					},
 					{
@@ -143,9 +143,9 @@ describe("app", () => {
 			});
 		});
 
-		it("Gospel sayings are sorted by display order and link to themselves by id", async (t) => {
+		it("Gospel sayings are ordered and include navigation links", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
@@ -157,13 +157,13 @@ describe("app", () => {
 			assert.deepEqual(response.json(), [
 				{
 					id: 2,
-					displayOrder: 1,
+					number: 1,
 					text: "First",
 					citation: "Matthew",
 					links: [
 						{
 							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/2",
+							href: "/api/order-of-penance/gospel-sayings/1",
 							action: "GET",
 						},
 						{
@@ -175,13 +175,13 @@ describe("app", () => {
 				},
 				{
 					id: 1,
-					displayOrder: 2,
+					number: 2,
 					text: "Second",
 					citation: "Mark",
 					links: [
 						{
 							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/1",
+							href: "/api/order-of-penance/gospel-sayings/2",
 							action: "GET",
 						},
 						{
@@ -194,26 +194,26 @@ describe("app", () => {
 			]);
 		});
 
-		it("a Gospel saying is retrieved by id with its links", async (t) => {
+		it("a Gospel saying is retrieved by number with its links", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
 			const response = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/gospel-sayings/1",
+				url: "/api/order-of-penance/gospel-sayings/2",
 			});
 			assert.equal(response.statusCode, 200);
 			assert.deepEqual(response.json(), {
 				id: 1,
-				displayOrder: 2,
+				number: 2,
 				text: "Second",
 				citation: "Mark",
 				links: [
 					{
 						rel: "self",
-						href: "/api/order-of-penance/gospel-sayings/1",
+						href: "/api/order-of-penance/gospel-sayings/2",
 						action: "GET",
 					},
 					{
@@ -226,8 +226,8 @@ describe("app", () => {
 		});
 
 		it("Gospel saying questions belong to the requested saying and are ordered", async (t) => {
-			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
-		INSERT INTO order_of_penance_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
+			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
+		INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, question_position, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
 			const app = createApp();
 			t.after(() => app.close());
 			const response = await app.inject({
@@ -239,13 +239,13 @@ describe("app", () => {
 				{
 					id: 3,
 					orderOfPenanceGospelSayingId: 1,
-					displayOrder: 1,
+					questionPosition: 1,
 					text: "First?",
 				},
 				{
 					id: 1,
 					orderOfPenanceGospelSayingId: 1,
-					displayOrder: 2,
+					questionPosition: 2,
 					text: "Second?",
 				},
 			]);
@@ -253,7 +253,7 @@ describe("app", () => {
 
 		it("an existing Gospel saying without questions returns an empty array", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'First', 'Matthew')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'First', 'Matthew')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
@@ -268,21 +268,21 @@ describe("app", () => {
 		});
 
 		for (const suffix of ["", "/questions"]) {
-			for (const id of ["0", "-1", "2.5", "abc", "2147483648"]) {
-				it(`GET /api/order-of-penance/gospel-sayings/${id}${suffix} rejects the invalid id with 400`, async (t) => {
+			for (const number of ["0", "-1", "2.5", "abc", "2147483648"]) {
+				it(`GET /api/order-of-penance/gospel-sayings/${number}${suffix} rejects the invalid number with 400`, async (t) => {
 					const app = createApp();
 					t.after(() => app.close());
 
 					const response = await app.inject({
 						method: "GET",
-						url: `/api/order-of-penance/gospel-sayings/${id}${suffix}`,
+						url: `/api/order-of-penance/gospel-sayings/${number}${suffix}`,
 					});
 
 					assert.equal(response.statusCode, 400);
 				});
 			}
 
-			it(`GET /api/order-of-penance/gospel-sayings/4${suffix} returns 404 for a valid id with no saying`, async (t) => {
+			it(`GET /api/order-of-penance/gospel-sayings/4${suffix} returns 404 for a valid number with no saying`, async (t) => {
 				const app = createApp();
 				t.after(() => app.close());
 
@@ -295,31 +295,31 @@ describe("app", () => {
 			});
 		}
 
-		it("Prep questions return an empty array when none exist", async (t) => {
+		it("Preliminary questions return an empty array when none exist", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/prep-questions",
+				url: "/api/order-of-penance/preliminary-questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), []);
 		});
 
-		it("Prep questions are returned in position order", async (t) => {
+		it("Preliminary questions are returned in position order", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_prep_questions (display_order, text) VALUES (2, 'Second?'), (1, 'First?')",
+				"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/order-of-penance/prep-questions",
+				url: "/api/order-of-penance/preliminary-questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ id: 2, displayOrder: 1, text: "First?" },
-				{ id: 1, displayOrder: 2, text: "Second?" },
+				{ id: 2, questionPosition: 1, text: "First?" },
+				{ id: 1, questionPosition: 2, text: "Second?" },
 			]);
 		});
 	});
@@ -339,8 +339,8 @@ describe("app", () => {
 		describe("with questions", () => {
 			// Inserted out of order: theme 1 is ordered second, and its questions are reversed.
 			beforeEach(async () => {
-				await pglite.exec(`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Second', 2), ('First', 1);
-			INSERT INTO social_teaching_questions (social_teaching_theme_id, display_order, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
+				await pglite.exec(`INSERT INTO social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
+			INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 			});
 
 			it("themes are listed by order, not by id", async (t) => {
@@ -353,8 +353,8 @@ describe("app", () => {
 				});
 
 				assert.deepEqual(response.json(), [
-					{ id: 2, title: "First", displayOrder: 1 },
-					{ id: 1, title: "Second", displayOrder: 2 },
+					{ id: 2, title: "First", order: 1 },
+					{ id: 1, title: "Second", order: 2 },
 				]);
 			});
 
@@ -368,11 +368,7 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 200);
-				assert.deepEqual(response.json(), {
-					id: 1,
-					title: "Second",
-					displayOrder: 2,
-				});
+				assert.deepEqual(response.json(), { id: 1, title: "Second", order: 2 });
 			});
 
 			it("a theme's questions are listed in position order", async (t) => {
@@ -388,13 +384,13 @@ describe("app", () => {
 					{
 						id: 2,
 						socialTeachingThemeId: 1,
-						displayOrder: 1,
+						questionPosition: 1,
 						text: "First?",
 					},
 					{
 						id: 1,
 						socialTeachingThemeId: 1,
-						displayOrder: 2,
+						questionPosition: 2,
 						text: "Second?",
 					},
 				]);
@@ -471,12 +467,12 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ number: 1, text: "First" },
-				{ number: 2, text: "Second" },
+				{ id: 2, number: 1, text: "First" },
+				{ id: 1, number: 2, text: "Second" },
 			]);
 		});
 
-		it("GET /api/commandments/:number finds by number", async (t) => {
+		it("GET /api/commandments/:number finds by number, not id", async (t) => {
 			await insertCommandment(5, "You shall not kill.");
 			const app = createApp();
 			t.after(() => app.close());
@@ -487,6 +483,7 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), {
+				id: 1,
 				number: 5,
 				text: "You shall not kill.",
 			});
@@ -549,14 +546,14 @@ describe("app", () => {
 			assert.deepEqual(res.json(), [
 				{
 					id: 2,
-					commandmentNumber: 4,
-					displayOrder: 1,
+					commandmentId: 1,
+					questionPosition: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
-					commandmentNumber: 4,
-					displayOrder: 2,
+					commandmentId: 1,
+					questionPosition: 2,
 					text: "Second question?",
 				},
 			]);
@@ -593,7 +590,7 @@ describe("app", () => {
 	});
 
 	describe("Church precepts", () => {
-		it("GET /api/church-precepts lists Church precepts in display order", async (t) => {
+		it("GET /api/church-precepts lists Church precepts with IDs in number order", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
 			const app = createApp();
@@ -605,68 +602,70 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ id: 2, displayOrder: 1, text: "First" },
-				{ id: 1, displayOrder: 2, text: "Second" },
+				{ id: 2, number: 1, text: "First" },
+				{ id: 1, number: 2, text: "Second" },
 			]);
 		});
 
-		it("GET /api/church-precepts/:id finds by id, not by display order", async (t) => {
+		it("GET /api/church-precepts/:number returns the ID of the Church precept found by number", async (t) => {
 			await insertChurchPrecept(5, "Fifth");
-			await insertChurchPrecept(1, "First");
 			const app = createApp();
 			t.after(() => app.close());
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/2",
+				url: "/api/church-precepts/5",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { id: 2, displayOrder: 1, text: "First" });
+			assert.deepEqual(res.json(), { id: 1, number: 5, text: "Fifth" });
 		});
 
-		for (const suffix of ["", "/questions"]) {
-			it(`GET /api/church-precepts/3${suffix} returns a 404 problem response naming the missing Church precept`, async (t) => {
-				const app = createApp();
-				t.after(() => app.close());
+		it("a missing Church precept returns a 404 problem response", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
 
-				const res = await app.inject({
-					method: "GET",
-					url: `/api/church-precepts/3${suffix}`,
-				});
-				assert.equal(res.statusCode, 404);
-				assert.equal(
-					res.headers["content-type"],
-					"application/problem+json; charset=utf-8",
-				);
-				assert.deepEqual(res.json(), {
-					title: "Not Found",
-					status: 404,
-					detail: "Church Precept 3 not found.",
-				});
+			const res = await app.inject({
+				method: "GET",
+				url: "/api/church-precepts/3",
 			});
-		}
+			assert.equal(res.statusCode, 404);
+			assert.equal(
+				res.headers["content-type"],
+				"application/problem+json; charset=utf-8",
+			);
+			assert.deepEqual(res.json(), {
+				title: "Not Found",
+				status: 404,
+				detail: "Church Precept 3 not found.",
+			});
+		});
 
 		for (const { url, detail } of [
-			{ url: "/api/church-precepts/0", detail: "params/id must be >= 1" },
+			{ url: "/api/church-precepts/0", detail: "params/number must be >= 1" },
+			{ url: "/api/church-precepts/6", detail: "params/number must be <= 5" },
 			{
 				url: "/api/church-precepts/2.5",
-				detail: "params/id must be integer",
+				detail: "params/number must be integer",
 			},
 			{
 				url: "/api/church-precepts/abc",
-				detail: "params/id must be integer",
+				detail: "params/number must be integer",
 			},
 			{
 				url: "/api/church-precepts/0/questions",
-				detail: "params/churchPreceptId must be >= 1",
+				detail: "params/churchPreceptNumber must be >= 1",
+			},
+			{
+				url: "/api/church-precepts/6/questions",
+				detail: "params/churchPreceptNumber must be <= 5",
 			},
 			{
 				url: "/api/church-precepts/2.5/questions",
-				detail: "params/churchPreceptId must be integer",
+				detail: "params/churchPreceptNumber must be integer",
 			},
 			{
 				url: "/api/church-precepts/abc/questions",
-				detail: "params/churchPreceptId must be integer",
+				detail: "params/churchPreceptNumber must be integer",
 			},
 		]) {
 			it(`GET ${url} returns a 400 problem response naming the failed rule`, async (t) => {
@@ -688,35 +687,35 @@ describe("app", () => {
 			});
 		}
 
-		it("questions for the requested Church precept are in display order", async (t) => {
+		it("questions for the requested Church precept are ordered by position", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
-			await insertChurchPreceptQuestion(1, 2, "Second question?");
+			await insertChurchPreceptQuestion(2, 2, "Second question?");
 			await insertChurchPreceptQuestion(
-				2,
+				1,
 				1,
 				"Another Church precept's question?",
 			);
-			await insertChurchPreceptQuestion(1, 1, "First question?");
+			await insertChurchPreceptQuestion(2, 1, "First question?");
 			const app = createApp();
 			t.after(() => app.close());
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/1/questions",
+				url: "/api/church-precepts/2/questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
 				{
 					id: 3,
-					churchPreceptId: 1,
-					displayOrder: 1,
+					churchPreceptNumber: 2,
+					questionPosition: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
-					churchPreceptId: 1,
-					displayOrder: 2,
+					churchPreceptNumber: 2,
+					questionPosition: 2,
 					text: "Second question?",
 				},
 			]);
@@ -729,10 +728,31 @@ describe("app", () => {
 
 			const res = await app.inject({
 				method: "GET",
-				url: "/api/church-precepts/1/questions",
+				url: "/api/church-precepts/3/questions",
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), []);
+		});
+
+		it("questions for a missing Church precept return the Church precept's 404 problem", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/church-precepts/3/questions",
+			});
+
+			assert.equal(response.statusCode, 404);
+			assert.equal(
+				response.headers["content-type"],
+				"application/problem+json; charset=utf-8",
+			);
+			assert.deepEqual(response.json(), {
+				title: "Not Found",
+				status: 404,
+				detail: "Church Precept 3 not found.",
+			});
 		});
 	});
 
@@ -1226,7 +1246,9 @@ describe("app", () => {
 
 			const [result] = await Promise.all([response, closing]);
 			assert.equal(result.status, 200);
-			assert.deepEqual(await result.json(), [{ number: 1, text: "First" }]);
+			assert.deepEqual(await result.json(), [
+				{ id: 1, number: 1, text: "First" },
+			]);
 			assert.deepEqual(shutdownEvents, [
 				"response finished",
 				"pool closing",

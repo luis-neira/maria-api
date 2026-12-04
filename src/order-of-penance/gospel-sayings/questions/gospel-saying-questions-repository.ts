@@ -10,11 +10,11 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 				.select((eb) =>
 					jsonArrayFrom(
 						eb
-							.selectFrom("orderOfPenanceQuestions")
+							.selectFrom("orderOfPenanceGospelSayingQuestions")
 							.select([
 								"id",
 								"orderOfPenanceGospelSayingId",
-								"displayOrder",
+								"questionPosition",
 								"text",
 							])
 							.whereRef(
@@ -22,7 +22,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 								"=",
 								"orderOfPenanceGospelSayings.id",
 							)
-							.orderBy("displayOrder"),
+							.orderBy("questionPosition"),
 					).as("questions"),
 				)
 				.where("id", "=", id)

@@ -2,30 +2,29 @@ import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
 import { PositiveInt32 } from "../../../../schemas.ts";
-import type { DutyQuestionsService } from "./questions-service.ts";
+import type { ResponsibilityQuestionsService } from "./questions-service.ts";
 
-export interface DutyQuestionsOptions {
-	dutyQuestions: DutyQuestionsService;
+export interface ResponsibilityQuestionsOptions {
+	responsibilityQuestions: ResponsibilityQuestionsService;
 }
 
-const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
-	app,
-	opts,
-) => {
+const routes: FastifyPluginAsyncTypebox<
+	ResponsibilityQuestionsOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
 			schema: {
 				params: Type.Object({
 					key: Type.String(),
-					dutyId: PositiveInt32,
+					responsibilityId: PositiveInt32,
 				}),
 				response: {
 					200: Type.Array(
 						Type.Object({
 							id: Type.Integer(),
-							audienceExaminationDutyId: Type.Integer(),
-							displayOrder: Type.Integer(),
+							audienceExaminationResponsibilityId: Type.Integer(),
+							questionPosition: Type.Integer(),
 							text: Type.String(),
 							links: Type.Array(
 								Type.Object({
@@ -40,9 +39,9 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 			},
 		},
 		async (request) =>
-			opts.dutyQuestions.listByAudienceKeyAndDutyId(
+			opts.responsibilityQuestions.listByAudienceKeyAndResponsibilityId(
 				request.params.key,
-				request.params.dutyId,
+				request.params.responsibilityId,
 			),
 	);
 };

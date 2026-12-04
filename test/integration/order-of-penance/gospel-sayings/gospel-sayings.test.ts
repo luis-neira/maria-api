@@ -37,7 +37,7 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 	it("a Gospel saying cannot have empty text", async () => {
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, '', 'Mt 22:37')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, '', 'Mt 22:37')",
 			),
 			{ code: "23514" },
 		);
@@ -46,31 +46,34 @@ describe("order-of-penance/gospel-sayings/gospel-sayings", () => {
 	it("a Gospel saying cannot have an empty citation", async () => {
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'Saying', '')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', '')",
 			),
 			{ code: "23514" },
 		);
 	});
 
-	it("a second Gospel saying with the same display order is rejected", async () => {
+	it("a second Gospel saying with the same number is rejected", async () => {
 		await db.query(
-			"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'Saying', 'Citation')",
+			"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation')",
 		);
 
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'Other', 'Citation')",
+				"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Other', 'Citation')",
 			),
 			{ code: "23505" },
 		);
 	});
 
-	it("a Gospel saying display order of 0 is rejected", async () => {
-		await assert.rejects(
-			db.query(
-				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (0, 'Saying', 'Citation')",
-			),
-			{ code: "23514" },
-		);
-	});
+	for (const number of [0, 4]) {
+		it(`Gospel saying number ${number} is outside 1 to 3 and rejected`, async () => {
+			await assert.rejects(
+				db.query(
+					"INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES ($1, 'Saying', 'Citation')",
+					[number],
+				),
+				{ code: "23514" },
+			);
+		});
+	}
 });

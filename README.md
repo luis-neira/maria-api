@@ -37,9 +37,3 @@ See `scripts` in `package.json`.
 The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exposes `Allow` and `WWW-Authenticate`, and caches preflight responses for 600 seconds. Browser credentials such as cookies are not enabled. The API does not require authentication. CORS controls browser access and does not restrict other clients.
 
 The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
-
-## Social Teaching questions table rename
-
-Migration `00021` renames `social_teaching_theme_questions` to `social_teaching_questions`. The old and new API versions require different table names, so stop API instances and other consumers before applying migrations, then deploy the matching API and seed together. The migration preserves rows and relationships. Take a database backup before deployment.
-
-Migrations are forward-only. Rolling back the API requires a separate, reviewed forward migration that restores the previous table, constraint, index and sequence names, or restoring a coordinated database backup. Do not edit or remove applied migrations. Account for data written since the backup before restoring it.

@@ -7,7 +7,7 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
 import { buildApp } from "#src/app.ts";
 
-describe("audiences/examination/duties/questions/questions", () => {
+describe("audiences/examination/responsibilities/questions/questions", () => {
 	const db = new PGlite();
 	// The default limit of one connection races the app's pool against the
 	// closing migration connection and rejects concurrent pool connections.
@@ -37,10 +37,10 @@ describe("audiences/examination/duties/questions/questions", () => {
 			"INSERT INTO audience_examinations (id, audience_key, title) OVERRIDING SYSTEM VALUE VALUES (123, 'with-exam', 'Test'), (124, 'other', 'Other')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_duties (id, audience_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 1, 'First'), (12, 123, 2, 'Empty'), (13, 124, 1, 'Other')",
+			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, position, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 1, 'First'), (12, 123, 2, 'Empty'), (13, 124, 1, 'Other')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_questions (id, audience_examination_duty_id, display_order, text) OVERRIDING SYSTEM VALUE VALUES (21, 11, 2, 'Second?'), (22, 11, 1, 'First?'), (23, 13, 1, 'Other?')",
+			"INSERT INTO audience_examination_responsibility_questions (id, audience_examination_responsibility_id, question_position, text) OVERRIDING SYSTEM VALUE VALUES (21, 11, 2, 'Second?'), (22, 11, 1, 'First?'), (23, 13, 1, 'Other?')",
 		);
 		app = buildApp({ databaseUrl: url });
 	});
@@ -51,33 +51,34 @@ describe("audiences/examination/duties/questions/questions", () => {
 		await db.close();
 	});
 
-	it("a duty's questions are listed in position order with a link back to it", async () => {
-		const duty = "/api/audiences/with-exam/examination/duties/11";
+	it("a responsibility's questions are listed in position order with a link back to it", async () => {
+		const responsibility =
+			"/api/audiences/with-exam/examination/responsibilities/11";
 
-		const response = await app.inject(`${duty}/questions`);
+		const response = await app.inject(`${responsibility}/questions`);
 
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
 			{
 				id: 22,
-				audienceExaminationDutyId: 11,
-				displayOrder: 1,
+				audienceExaminationResponsibilityId: 11,
+				questionPosition: 1,
 				text: "First?",
-				links: [{ rel: "duty", href: duty, action: "GET" }],
+				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},
 			{
 				id: 21,
-				audienceExaminationDutyId: 11,
-				displayOrder: 2,
+				audienceExaminationResponsibilityId: 11,
+				questionPosition: 2,
 				text: "Second?",
-				links: [{ rel: "duty", href: duty, action: "GET" }],
+				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},
 		]);
 	});
 
-	it("an existing duty with no questions returns an empty array", async () => {
+	it("an existing responsibility with no questions returns an empty array", async () => {
 		const response = await app.inject(
-			"/api/audiences/with-exam/examination/duties/12/questions",
+			"/api/audiences/with-exam/examination/responsibilities/12/questions",
 		);
 
 		assert.equal(response.statusCode, 200);
@@ -87,19 +88,19 @@ describe("audiences/examination/duties/questions/questions", () => {
 	for (const { name, path } of [
 		{
 			name: "a missing audience",
-			path: "/api/audiences/missing/examination/duties/11/questions",
+			path: "/api/audiences/missing/examination/responsibilities/11/questions",
 		},
 		{
 			name: "an audience without an examination",
-			path: "/api/audiences/without-exam/examination/duties/11/questions",
+			path: "/api/audiences/without-exam/examination/responsibilities/11/questions",
 		},
 		{
-			name: "a missing duty",
-			path: "/api/audiences/with-exam/examination/duties/999/questions",
+			name: "a missing responsibility",
+			path: "/api/audiences/with-exam/examination/responsibilities/999/questions",
 		},
 		{
-			name: "a duty belonging to another examination",
-			path: "/api/audiences/other/examination/duties/11/questions",
+			name: "a responsibility belonging to another examination",
+			path: "/api/audiences/other/examination/responsibilities/11/questions",
 		},
 	]) {
 		it(`questions under ${name} return 404`, async () => {

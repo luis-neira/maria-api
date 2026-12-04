@@ -1,4 +1,0 @@
-ALTER TABLE order_of_penance_gospel_sayings RENAME COLUMN number TO display_order;
-ALTER TABLE order_of_penance_gospel_sayings DROP CONSTRAINT number_in_range;
-ALTER TABLE order_of_penance_gospel_sayings ADD CONSTRAINT display_order_positive CHECK (display_order >= 1);
-ALTER TABLE order_of_penance_gospel_sayings RENAME CONSTRAINT order_of_penance_gospel_sayings_number_key TO order_of_penance_gospel_sayings_order_key;

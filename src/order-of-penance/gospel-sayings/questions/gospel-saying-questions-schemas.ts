@@ -5,7 +5,7 @@ import { PositiveInt32 } from "../../../schemas.ts";
 export const GospelSayingQuestion = Type.Object({
 	id: Type.Integer(),
 	orderOfPenanceGospelSayingId: PositiveInt32,
-	displayOrder: Type.Integer(),
+	questionPosition: Type.Integer(),
 	text: Type.String(),
 });
 

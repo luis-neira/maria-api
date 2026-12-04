@@ -3,11 +3,11 @@ import type { GospelSayingsRepository } from "./gospel-sayings-repository.ts";
 
 function withLinks(saying: {
 	id: number;
-	displayOrder: number;
+	number: number;
 	text: string;
 	citation: string;
 }) {
-	const href = `/api/order-of-penance/gospel-sayings/${saying.id}`;
+	const href = `/api/order-of-penance/gospel-sayings/${saying.number}`;
 	return {
 		...saying,
 		links: [
@@ -28,11 +28,11 @@ export function createGospelSayingsService(
 		async list() {
 			return (await repository.list()).map(withLinks);
 		},
-		async getById(id: number) {
-			const saying = await repository.getById(id);
+		async getByNumber(number: number) {
+			const saying = await repository.getByNumber(number);
 
 			if (!saying) {
-				throw new AppError("NOT_FOUND", `Gospel saying ${id} not found.`);
+				throw new AppError("NOT_FOUND", `Gospel saying ${number} not found.`);
 			}
 
 			return withLinks(saying);

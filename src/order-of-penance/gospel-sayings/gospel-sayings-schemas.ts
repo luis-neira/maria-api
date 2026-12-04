@@ -9,8 +9,8 @@ const GospelSayingLink = Type.Object({
 });
 
 export const GospelSaying = Type.Object({
-	id: PositiveInt32,
-	displayOrder: PositiveInt32,
+	id: Type.Integer({ minimum: 1 }),
+	number: PositiveInt32,
 	text: Type.String(),
 	citation: Type.String(),
 	links: Type.Array(GospelSayingLink),
