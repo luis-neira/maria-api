@@ -102,28 +102,28 @@ describe("db/migrations/audience-migration", () => {
 
 		it("married and single audiences have their lay-state responsibilities once each", async () => {
 			const result = await db.query(`
-			SELECT a.key, c.key AS category, r.position
+			SELECT a.key, c.key AS category, r.display_order
 			FROM audiences a JOIN audience_categories c ON c.key = a.audience_category_key
 			LEFT JOIN audience_examinations e ON e.audience_key = a.key
 			LEFT JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id
 			WHERE a.key IN ('married', 'single')
-			ORDER BY a.key, r.position
+			ORDER BY a.key, r.display_order
 		`);
 
 			assert.deepEqual(result.rows, [
-				{ key: "married", category: "lay-state", position: 1 },
-				{ key: "married", category: "lay-state", position: 2 },
-				{ key: "married", category: "lay-state", position: 3 },
-				{ key: "married", category: "lay-state", position: 4 },
-				{ key: "single", category: "lay-state", position: 1 },
-				{ key: "single", category: "lay-state", position: 2 },
-				{ key: "single", category: "lay-state", position: 3 },
+				{ key: "married", category: "lay-state", display_order: 1 },
+				{ key: "married", category: "lay-state", display_order: 2 },
+				{ key: "married", category: "lay-state", display_order: 3 },
+				{ key: "married", category: "lay-state", display_order: 4 },
+				{ key: "single", category: "lay-state", display_order: 1 },
+				{ key: "single", category: "lay-state", display_order: 2 },
+				{ key: "single", category: "lay-state", display_order: 3 },
 			]);
 		});
 
 		it("every seeded married and single responsibility has questions", async () => {
 			const responsibilitiesWithoutQuestions = await db.query(`
-			SELECT a.key, r.position
+			SELECT a.key, r.display_order
 			FROM audiences a
 			JOIN audience_examinations e ON e.audience_key = a.key
 			JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id

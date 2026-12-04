@@ -5,8 +5,8 @@ export function createPreliminaryQuestionsRepository(db: Conn) {
 		list() {
 			return db
 				.selectFrom("orderOfPenancePreliminaryQuestions")
-				.select(["id", "questionPosition", "text"])
-				.orderBy("questionPosition")
+				.select(["id", "displayOrder", "text"])
+				.orderBy("displayOrder")
 				.execute();
 		},
 	};

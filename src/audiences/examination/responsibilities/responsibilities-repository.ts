@@ -26,7 +26,7 @@ export function createResponsibilitiesRepository(db: Conn) {
 							.selectFrom("audienceExaminationResponsibilities")
 							.selectAll()
 							.whereRef("audienceExaminationId", "=", "audienceExaminations.id")
-							.orderBy("position"),
+							.orderBy("displayOrder"),
 					).as("responsibilities"),
 				)
 				.where("audienceKey", "=", key)

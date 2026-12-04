@@ -6,7 +6,7 @@ import { createChurchPreceptQuestionsService } from "#src/church-precepts/questi
 type Question = {
 	id: number;
 	churchPreceptNumber: number;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 };
 
@@ -30,7 +30,7 @@ describe("church precept questions service", () => {
 					{
 						id: 7,
 						churchPreceptNumber: 1,
-						questionPosition: 1,
+						displayOrder: 1,
 						text: "First?",
 					},
 				],
@@ -38,7 +38,7 @@ describe("church precept questions service", () => {
 					{
 						id: 8,
 						churchPreceptNumber: 2,
-						questionPosition: 1,
+						displayOrder: 1,
 						text: "Other?",
 					},
 				],
@@ -47,7 +47,7 @@ describe("church precept questions service", () => {
 			const result = await classUnderTest.listByChurchPreceptNumber(1);
 
 			assert.deepEqual(result, [
-				{ id: 7, churchPreceptNumber: 1, questionPosition: 1, text: "First?" },
+				{ id: 7, churchPreceptNumber: 1, displayOrder: 1, text: "First?" },
 			]);
 		});
 

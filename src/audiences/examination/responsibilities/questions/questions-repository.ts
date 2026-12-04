@@ -22,7 +22,7 @@ export function createResponsibilityQuestionsRepository(db: Conn) {
 								"=",
 								"audienceExaminationResponsibilities.id",
 							)
-							.orderBy("questionPosition"),
+							.orderBy("displayOrder"),
 					).as("questions"),
 				)
 				.where("audienceExaminations.audienceKey", "=", key)

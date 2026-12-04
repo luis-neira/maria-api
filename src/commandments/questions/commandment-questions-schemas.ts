@@ -5,7 +5,7 @@ import { Commandment } from "../commandments-schemas.ts";
 export const CommandmentQuestion = Type.Object({
 	id: Type.Integer(),
 	commandmentId: Type.Index(Commandment, ["id"]),
-	questionPosition: Type.Integer(),
+	displayOrder: Type.Integer(),
 	text: Type.String(),
 });
 

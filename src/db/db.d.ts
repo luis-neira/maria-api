@@ -18,14 +18,14 @@ export interface AudienceCategories {
 export interface AudienceExaminationResponsibilities {
 	audienceExaminationId: number;
 	id: Generated<number>;
-	position: number;
+	displayOrder: number;
 	title: string;
 }
 
 export interface AudienceExaminationResponsibilityQuestions {
 	audienceExaminationResponsibilityId: number;
 	id: Generated<number>;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 }
 
@@ -44,7 +44,7 @@ export interface Audiences {
 export interface ChurchPreceptQuestions {
 	churchPreceptNumber: number;
 	id: Generated<number>;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 }
 
@@ -57,7 +57,7 @@ export interface ChurchPrecepts {
 export interface CommandmentQuestions {
 	commandmentId: number;
 	id: Generated<number>;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 }
 
@@ -70,7 +70,7 @@ export interface Commandments {
 export interface OrderOfPenanceGospelSayingQuestions {
 	id: Generated<number>;
 	orderOfPenanceGospelSayingId: number;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 }
 
@@ -83,20 +83,20 @@ export interface OrderOfPenanceGospelSayings {
 
 export interface OrderOfPenancePreliminaryQuestions {
 	id: Generated<number>;
-	questionPosition: number;
+	displayOrder: number;
 	text: string;
 }
 
 export interface SocialTeachingThemeQuestions {
 	id: Generated<number>;
-	questionPosition: number;
+	displayOrder: number;
 	socialTeachingThemeId: number;
 	text: string;
 }
 
 export interface SocialTeachingThemes {
 	id: Generated<number>;
-	order: number;
+	displayOrder: number;
 	title: string;
 }
 

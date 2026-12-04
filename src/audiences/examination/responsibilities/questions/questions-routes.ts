@@ -24,7 +24,7 @@ const routes: FastifyPluginAsyncTypebox<
 						Type.Object({
 							id: Type.Integer(),
 							audienceExaminationResponsibilityId: Type.Integer(),
-							questionPosition: Type.Integer(),
+							displayOrder: Type.Integer(),
 							text: Type.String(),
 							links: Type.Array(
 								Type.Object({

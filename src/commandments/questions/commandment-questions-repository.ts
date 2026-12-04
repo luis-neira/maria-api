@@ -11,9 +11,9 @@ export function createCommandmentQuestionsRepository(db: Conn) {
 					jsonArrayFrom(
 						eb
 							.selectFrom("commandmentQuestions")
-							.select(["id", "commandmentId", "questionPosition", "text"])
+							.select(["id", "commandmentId", "displayOrder", "text"])
 							.whereRef("commandmentId", "=", "commandments.id")
-							.orderBy("questionPosition"),
+							.orderBy("displayOrder"),
 					).as("questions"),
 				)
 				.where("number", "=", number)

@@ -37,7 +37,7 @@ describe("order-of-penance/preliminary-questions/preliminary-questions", () => {
 	it("a Preliminary question cannot have empty text", async () => {
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (1, '')",
+				"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (1, '')",
 			),
 			{ code: "23514" },
 		);
@@ -45,11 +45,11 @@ describe("order-of-penance/preliminary-questions/preliminary-questions", () => {
 
 	it("Preliminary question positions must be unique", async () => {
 		await db.query(
-			"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'First?')",
+			"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (2, 'First?')",
 		);
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?')",
+				"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (2, 'Second?')",
 			),
 			{ code: "23505" },
 		);
@@ -58,7 +58,7 @@ describe("order-of-penance/preliminary-questions/preliminary-questions", () => {
 	it("a Preliminary question position must be at least 1", async () => {
 		await assert.rejects(
 			db.query(
-				"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (0, 'Question?')",
+				"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (0, 'Question?')",
 			),
 			{ code: "23514" },
 		);

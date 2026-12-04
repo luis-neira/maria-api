@@ -98,7 +98,7 @@ describe("app", () => {
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO church_precept_questions (church_precept_number, question_position, text)
+			`INSERT INTO church_precept_questions (church_precept_number, display_order, text)
 		VALUES ($1, $2, $3)`,
 			[churchPreceptNumber, position, text],
 		);
@@ -110,7 +110,7 @@ describe("app", () => {
 		text: string,
 	) {
 		await pglite.query(
-			`INSERT INTO commandment_questions (commandment_id, question_position, text)
+			`INSERT INTO commandment_questions (commandment_id, display_order, text)
      SELECT id, $2, $3 FROM commandments WHERE number = $1`,
 			[commandmentNumber, position, text],
 		);
@@ -227,7 +227,7 @@ describe("app", () => {
 
 		it("Gospel saying questions belong to the requested saying and are ordered", async (t) => {
 			await pglite.exec(`INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew');
-		INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, question_position, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
+		INSERT INTO order_of_penance_gospel_saying_questions (order_of_penance_gospel_saying_id, display_order, text) VALUES (1, 2, 'Second?'), (2, 1, 'Other?'), (1, 1, 'First?');`);
 			const app = createApp();
 			t.after(() => app.close());
 			const response = await app.inject({
@@ -239,13 +239,13 @@ describe("app", () => {
 				{
 					id: 3,
 					orderOfPenanceGospelSayingId: 1,
-					questionPosition: 1,
+					displayOrder: 1,
 					text: "First?",
 				},
 				{
 					id: 1,
 					orderOfPenanceGospelSayingId: 1,
-					questionPosition: 2,
+					displayOrder: 2,
 					text: "Second?",
 				},
 			]);
@@ -308,7 +308,7 @@ describe("app", () => {
 
 		it("Preliminary questions are returned in position order", async (t) => {
 			await pglite.exec(
-				"INSERT INTO order_of_penance_preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?')",
+				"INSERT INTO order_of_penance_preliminary_questions (display_order, text) VALUES (2, 'Second?'), (1, 'First?')",
 			);
 			const app = createApp();
 			t.after(() => app.close());
@@ -318,8 +318,8 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), [
-				{ id: 2, questionPosition: 1, text: "First?" },
-				{ id: 1, questionPosition: 2, text: "Second?" },
+				{ id: 2, displayOrder: 1, text: "First?" },
+				{ id: 1, displayOrder: 2, text: "Second?" },
 			]);
 		});
 	});
@@ -339,8 +339,8 @@ describe("app", () => {
 		describe("with questions", () => {
 			// Inserted out of order: theme 1 is ordered second, and its questions are reversed.
 			beforeEach(async () => {
-				await pglite.exec(`INSERT INTO social_teaching_themes (title, "order") VALUES ('Second', 2), ('First', 1);
-			INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, question_position, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
+				await pglite.exec(`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Second', 2), ('First', 1);
+			INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, display_order, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 			});
 
 			it("themes are listed by order, not by id", async (t) => {
@@ -353,8 +353,8 @@ describe("app", () => {
 				});
 
 				assert.deepEqual(response.json(), [
-					{ id: 2, title: "First", order: 1 },
-					{ id: 1, title: "Second", order: 2 },
+					{ id: 2, title: "First", displayOrder: 1 },
+					{ id: 1, title: "Second", displayOrder: 2 },
 				]);
 			});
 
@@ -368,7 +368,11 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 200);
-				assert.deepEqual(response.json(), { id: 1, title: "Second", order: 2 });
+				assert.deepEqual(response.json(), {
+					id: 1,
+					title: "Second",
+					displayOrder: 2,
+				});
 			});
 
 			it("a theme's questions are listed in position order", async (t) => {
@@ -384,13 +388,13 @@ describe("app", () => {
 					{
 						id: 2,
 						socialTeachingThemeId: 1,
-						questionPosition: 1,
+						displayOrder: 1,
 						text: "First?",
 					},
 					{
 						id: 1,
 						socialTeachingThemeId: 1,
-						questionPosition: 2,
+						displayOrder: 2,
 						text: "Second?",
 					},
 				]);
@@ -547,13 +551,13 @@ describe("app", () => {
 				{
 					id: 2,
 					commandmentId: 1,
-					questionPosition: 1,
+					displayOrder: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
 					commandmentId: 1,
-					questionPosition: 2,
+					displayOrder: 2,
 					text: "Second question?",
 				},
 			]);
@@ -709,13 +713,13 @@ describe("app", () => {
 				{
 					id: 3,
 					churchPreceptNumber: 2,
-					questionPosition: 1,
+					displayOrder: 1,
 					text: "First question?",
 				},
 				{
 					id: 1,
 					churchPreceptNumber: 2,
-					questionPosition: 2,
+					displayOrder: 2,
 					text: "Second question?",
 				},
 			]);

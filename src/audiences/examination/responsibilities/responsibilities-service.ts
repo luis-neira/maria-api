@@ -6,7 +6,7 @@ function withLinks(
 	responsibility: {
 		id: number;
 		audienceExaminationId: number;
-		position: number;
+		displayOrder: number;
 		title: string;
 	},
 ) {

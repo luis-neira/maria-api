@@ -27,7 +27,7 @@ describe("commandments/commandments-routes", () => {
 						{
 							id: 1,
 							commandmentId: number,
-							questionPosition: 1,
+							displayOrder: 1,
 							text: "Have I?",
 						},
 					];
@@ -64,7 +64,7 @@ describe("commandments/commandments-routes", () => {
 
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
-			{ id: 1, commandmentId: 3, questionPosition: 1, text: "Have I?" },
+			{ id: 1, commandmentId: 3, displayOrder: 1, text: "Have I?" },
 		]);
 	});
 });

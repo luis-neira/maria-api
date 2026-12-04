@@ -53,7 +53,7 @@ describe("plugins/api-routes", () => {
 						return unused();
 					}
 
-					return { id: maxInt4, title: "title", order: 1 };
+					return { id: maxInt4, title: "title", displayOrder: 1 };
 				},
 			},
 			socialTeachingThemeQuestions: {

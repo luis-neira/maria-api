@@ -94,13 +94,13 @@ describe("db/migrations/order-of-penance-migration", () => {
 
 		it("the three Preliminary questions are seeded exactly once", async () => {
 			const result = await db.query(
-				"SELECT question_position FROM order_of_penance_preliminary_questions ORDER BY question_position",
+				"SELECT display_order FROM order_of_penance_preliminary_questions ORDER BY display_order",
 			);
 
 			assert.deepEqual(result.rows, [
-				{ question_position: 1 },
-				{ question_position: 2 },
-				{ question_position: 3 },
+				{ display_order: 1 },
+				{ display_order: 2 },
+				{ display_order: 3 },
 			]);
 		});
 	});

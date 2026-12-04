@@ -37,7 +37,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 			"INSERT INTO audience_examinations (id, audience_key, title) OVERRIDING SYSTEM VALUE VALUES (123, 'with-exam', 'Test examination'), (124, 'empty', 'Empty examination')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, position, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 2, 'Second'), (12, 123, 1, 'First')",
+			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 2, 'Second'), (12, 123, 1, 'First')",
 		);
 		app = buildApp({ databaseUrl: url });
 	});
@@ -51,7 +51,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 	const firstResponsibility = {
 		id: 12,
 		audienceExaminationId: 123,
-		position: 1,
+		displayOrder: 1,
 		title: "First",
 		links: [
 			{
@@ -75,7 +75,7 @@ describe("audiences/examination/responsibilities/responsibilities", () => {
 	const secondResponsibility = {
 		id: 11,
 		audienceExaminationId: 123,
-		position: 2,
+		displayOrder: 2,
 		title: "Second",
 		links: [
 			{

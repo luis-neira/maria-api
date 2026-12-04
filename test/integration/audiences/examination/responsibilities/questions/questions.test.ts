@@ -37,10 +37,10 @@ describe("audiences/examination/responsibilities/questions/questions", () => {
 			"INSERT INTO audience_examinations (id, audience_key, title) OVERRIDING SYSTEM VALUE VALUES (123, 'with-exam', 'Test'), (124, 'other', 'Other')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, position, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 1, 'First'), (12, 123, 2, 'Empty'), (13, 124, 1, 'Other')",
+			"INSERT INTO audience_examination_responsibilities (id, audience_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 1, 'First'), (12, 123, 2, 'Empty'), (13, 124, 1, 'Other')",
 		);
 		await db.exec(
-			"INSERT INTO audience_examination_responsibility_questions (id, audience_examination_responsibility_id, question_position, text) OVERRIDING SYSTEM VALUE VALUES (21, 11, 2, 'Second?'), (22, 11, 1, 'First?'), (23, 13, 1, 'Other?')",
+			"INSERT INTO audience_examination_responsibility_questions (id, audience_examination_responsibility_id, display_order, text) OVERRIDING SYSTEM VALUE VALUES (21, 11, 2, 'Second?'), (22, 11, 1, 'First?'), (23, 13, 1, 'Other?')",
 		);
 		app = buildApp({ databaseUrl: url });
 	});
@@ -62,14 +62,14 @@ describe("audiences/examination/responsibilities/questions/questions", () => {
 			{
 				id: 22,
 				audienceExaminationResponsibilityId: 11,
-				questionPosition: 1,
+				displayOrder: 1,
 				text: "First?",
 				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},
 			{
 				id: 21,
 				audienceExaminationResponsibilityId: 11,
-				questionPosition: 2,
+				displayOrder: 2,
 				text: "Second?",
 				links: [{ rel: "responsibility", href: responsibility, action: "GET" }],
 			},

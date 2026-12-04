@@ -15,7 +15,7 @@ export interface ResponsibilitiesOptions
 const Responsibility = Type.Object({
 	id: Type.Integer(),
 	audienceExaminationId: Type.Integer(),
-	position: Type.Integer(),
+	displayOrder: Type.Integer(),
 	title: Type.String(),
 	links: Type.Array(
 		Type.Object({

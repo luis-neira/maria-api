@@ -17,6 +17,10 @@ Name each entity in the singular using the domain terms in `GLOSSARY.md`. Name i
 
 The application is Catholic, so omit `catholic` from Social Teaching table names.
 
+## Editorial ordering
+
+Name a column used for editorial display order `display_order`. Keep domain-defined identifiers such as Commandment numbers separate.
+
 ## Foreign key columns
 
 Name a foreign key column after the full singular name of the referenced table followed by the referenced key, such as `social_teaching_theme_id`, `audience_category_key`, or `audience_examination_responsibility_id`.

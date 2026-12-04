@@ -14,7 +14,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 							.select([
 								"id",
 								"orderOfPenanceGospelSayingId",
-								"questionPosition",
+								"displayOrder",
 								"text",
 							])
 							.whereRef(
@@ -22,7 +22,7 @@ export function createGospelSayingQuestionsRepository(db: Conn) {
 								"=",
 								"orderOfPenanceGospelSayings.id",
 							)
-							.orderBy("questionPosition"),
+							.orderBy("displayOrder"),
 					).as("questions"),
 				)
 				.where("id", "=", id)
