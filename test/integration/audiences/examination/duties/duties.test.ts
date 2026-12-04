@@ -68,7 +68,7 @@ describe("audiences/examination/duties/duties", () => {
 		);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [firstDuty, secondDuty]);
+		assert.deepEqual(response.json(), { data: [firstDuty, secondDuty] });
 	});
 
 	for (const expected of [firstDuty, secondDuty]) {
@@ -78,7 +78,7 @@ describe("audiences/examination/duties/duties", () => {
 			);
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), expected);
+			assert.deepEqual(response.json(), { data: expected });
 		});
 	}
 
@@ -121,6 +121,6 @@ describe("audiences/examination/duties/duties", () => {
 		);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), []);
+		assert.deepEqual(response.json(), { data: [] });
 	});
 });

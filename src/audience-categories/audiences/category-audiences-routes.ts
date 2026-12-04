@@ -17,11 +17,17 @@ const routes: FastifyPluginAsyncTypebox<CategoryAudiencesOptions> = async (
 		{
 			schema: {
 				params: Type.Object({ key: Type.String() }),
-				response: { 200: Type.Array(Audience) },
+				response: {
+					200: Type.Object({
+						data: Type.Array(Audience),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
 			},
 		},
-		async (request) =>
-			opts.categoryAudiences.listByCategoryKey(request.params.key),
+		async (request) => ({
+			data: await opts.categoryAudiences.listByCategoryKey(request.params.key),
+		}),
 	);
 };
 

@@ -20,11 +20,14 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 		{
 			schema: {
 				response: {
-					200: Type.Array(SocialTeachingTheme),
+					200: Type.Object({
+						data: Type.Array(SocialTeachingTheme),
+						meta: Type.Optional(Type.Object({})),
+					}),
 				},
 			},
 		},
-		async () => opts.socialTeachingThemes.list(),
+		async () => ({ data: await opts.socialTeachingThemes.list() }),
 	);
 
 	app.get(
@@ -33,11 +36,16 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 			schema: {
 				params: Type.Pick(SocialTeachingTheme, ["id"]),
 				response: {
-					200: SocialTeachingTheme,
+					200: Type.Object({
+						data: SocialTeachingTheme,
+						meta: Type.Optional(Type.Object({})),
+					}),
 				},
 			},
 		},
-		async (request) => opts.socialTeachingThemes.getById(request.params.id),
+		async (request) => ({
+			data: await opts.socialTeachingThemes.getById(request.params.id),
+		}),
 	);
 
 	app.register(socialTeachingThemeQuestionsRoutes, {

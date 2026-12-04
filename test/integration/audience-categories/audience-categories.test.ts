@@ -51,20 +51,22 @@ describe("audience-categories/audience-categories", () => {
 	it("categories are ordered by title", async () => {
 		const response = await app.inject("/api/audience-categories");
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{
-				key: "a",
-				title: "Alpha",
-			},
-			{
-				key: "empty",
-				title: "Empty",
-			},
-			{
-				key: "z",
-				title: "Zeta",
-			},
-		]);
+		assert.deepEqual(response.json(), {
+			data: [
+				{
+					key: "a",
+					title: "Alpha",
+				},
+				{
+					key: "empty",
+					title: "Empty",
+				},
+				{
+					key: "z",
+					title: "Zeta",
+				},
+			],
+		});
 	});
 
 	it("a category is retrieved by key", async () => {
@@ -72,8 +74,10 @@ describe("audience-categories/audience-categories", () => {
 
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), {
-			key: "a",
-			title: "Alpha",
+			data: {
+				key: "a",
+				title: "Alpha",
+			},
 		});
 	});
 
@@ -81,18 +85,20 @@ describe("audience-categories/audience-categories", () => {
 		const response = await app.inject("/api/audience-categories/a/audiences");
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{
-				key: "a-person",
-				audienceCategoryKey: "a",
-				title: "A Person",
-			},
-			{
-				key: "z-person",
-				audienceCategoryKey: "a",
-				title: "Z Person",
-			},
-		]);
+		assert.deepEqual(response.json(), {
+			data: [
+				{
+					key: "a-person",
+					audienceCategoryKey: "a",
+					title: "A Person",
+				},
+				{
+					key: "z-person",
+					audienceCategoryKey: "a",
+					title: "Z Person",
+				},
+			],
+		});
 	});
 
 	for (const path of [
@@ -106,12 +112,36 @@ describe("audience-categories/audience-categories", () => {
 		});
 	}
 
+	it("missing category collections retain problem details", async () => {
+		const response = await app.inject(
+			"/api/audience-categories/missing/audiences",
+		);
+
+		assert.equal(response.statusCode, 404);
+		assert.match(
+			response.headers["content-type"] as string,
+			/^application\/problem\+json/,
+		);
+		assert.equal(response.json().status, 404);
+		assert.equal(response.json().data, undefined);
+	});
+
+	it("HEAD on a category collection has no response body", async () => {
+		const response = await app.inject({
+			method: "HEAD",
+			url: "/api/audience-categories/a/audiences",
+		});
+
+		assert.equal(response.statusCode, 200);
+		assert.equal(response.body, "");
+	});
+
 	it("an existing category without audiences returns an empty array", async () => {
 		const response = await app.inject(
 			"/api/audience-categories/empty/audiences",
 		);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), []);
+		assert.deepEqual(response.json(), { data: [] });
 	});
 });

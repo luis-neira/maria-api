@@ -297,7 +297,7 @@ describe("app", () => {
 				url: "/api/social-teaching-themes",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		describe("with questions", () => {
@@ -316,7 +316,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes",
 				});
 
-				assert.deepEqual(response.json(), [
+				assert.deepEqual(response.json().data, [
 					{ id: 2, title: "First", displayOrder: 1 },
 					{ id: 1, title: "Second", displayOrder: 2 },
 				]);
@@ -332,7 +332,7 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 200);
-				assert.deepEqual(response.json(), {
+				assert.deepEqual(response.json().data, {
 					id: 1,
 					title: "Second",
 					displayOrder: 2,
@@ -348,7 +348,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes/1/questions",
 				});
 
-				assert.deepEqual(response.json(), [
+				assert.deepEqual(response.json().data, [
 					{
 						id: 2,
 						socialTeachingThemeId: 1,
@@ -373,7 +373,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes/2/questions",
 				});
 
-				assert.deepEqual(response.json(), []);
+				assert.deepEqual(response.json().data, []);
 			});
 
 			for (const suffix of ["", "/questions"]) {
@@ -388,9 +388,14 @@ describe("app", () => {
 
 					assert.equal(response.statusCode, 404);
 					assert.equal(
-						response.json().detail,
-						"Social Teaching theme 999 not found.",
+						response.headers["content-type"],
+						"application/problem+json; charset=utf-8",
 					);
+					assert.deepEqual(response.json(), {
+						title: "Not Found",
+						status: 404,
+						detail: "Social Teaching theme 999 not found.",
+					});
 				});
 
 				it(`GET /api/social-teaching-themes/abc${suffix} rejects the non-numeric id with 400`, async (t) => {
@@ -563,6 +568,17 @@ describe("app", () => {
 	});
 
 	describe("Church precepts", () => {
+		it("the Church precepts list returns an empty data array", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/church-precepts",
+			});
+			assert.equal(response.statusCode, 200);
+			assert.deepEqual(response.json(), { data: [] });
+		});
+
 		it("GET /api/church-precepts lists Church precepts in display order", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
@@ -574,7 +590,7 @@ describe("app", () => {
 				url: "/api/church-precepts",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{ id: 2, displayOrder: 1, text: "First" },
 				{ id: 1, displayOrder: 2, text: "Second" },
 			]);
@@ -591,7 +607,11 @@ describe("app", () => {
 				url: "/api/church-precepts/2",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { id: 2, displayOrder: 1, text: "First" });
+			assert.deepEqual(res.json().data, {
+				id: 2,
+				displayOrder: 1,
+				text: "First",
+			});
 		});
 
 		for (const suffix of ["", "/questions"]) {
@@ -676,7 +696,7 @@ describe("app", () => {
 				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{
 					id: 3,
 					churchPreceptId: 1,
@@ -702,9 +722,19 @@ describe("app", () => {
 				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json().data, []);
 		});
 	});
+
+	for (const url of ["/api/church-precepts", "/api/social-teaching-themes"]) {
+		it(`HEAD ${url} returns no body`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({ method: "HEAD", url });
+			assert.equal(response.statusCode, 200);
+			assert.equal(response.body, "");
+		});
+	}
 
 	describe("health", () => {
 		it("/health is public", async (t) => {

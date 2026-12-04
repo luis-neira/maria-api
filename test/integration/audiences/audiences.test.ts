@@ -53,23 +53,25 @@ describe("audiences/audiences", () => {
 		const response = await app.inject("/api/audiences");
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{
-				key: "a-person",
-				audienceCategoryKey: "a",
-				title: "A Person",
-			},
-			{
-				key: "other",
-				audienceCategoryKey: "z",
-				title: "Other",
-			},
-			{
-				key: "z-person",
-				audienceCategoryKey: "a",
-				title: "Z Person",
-			},
-		]);
+		assert.deepEqual(response.json(), {
+			data: [
+				{
+					key: "a-person",
+					audienceCategoryKey: "a",
+					title: "A Person",
+				},
+				{
+					key: "other",
+					audienceCategoryKey: "z",
+					title: "Other",
+				},
+				{
+					key: "z-person",
+					audienceCategoryKey: "a",
+					title: "Z Person",
+				},
+			],
+		});
 	});
 
 	it("a missing audience returns 404", async () => {

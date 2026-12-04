@@ -57,20 +57,22 @@ describe("audiences/examination/duties/questions/questions", () => {
 		const response = await app.inject(`${duty}/questions`);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{
-				id: 22,
-				audienceExaminationDutyId: 11,
-				displayOrder: 1,
-				text: "First?",
-			},
-			{
-				id: 21,
-				audienceExaminationDutyId: 11,
-				displayOrder: 2,
-				text: "Second?",
-			},
-		]);
+		assert.deepEqual(response.json(), {
+			data: [
+				{
+					id: 22,
+					audienceExaminationDutyId: 11,
+					displayOrder: 1,
+					text: "First?",
+				},
+				{
+					id: 21,
+					audienceExaminationDutyId: 11,
+					displayOrder: 2,
+					text: "Second?",
+				},
+			],
+		});
 	});
 
 	it("an existing duty with no questions returns an empty array", async () => {
@@ -79,7 +81,7 @@ describe("audiences/examination/duties/questions/questions", () => {
 		);
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), []);
+		assert.deepEqual(response.json(), { data: [] });
 	});
 
 	for (const { name, path } of [

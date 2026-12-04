@@ -38,6 +38,10 @@ The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exp
 
 The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
 
+## Church precept and Social Teaching responses
+
+Successful Church precept and Social Teaching theme responses use a JSON object with a `data` field. A single resource is an object in `data`; a collection, including each resource's questions, is an array in `data`. An empty collection is `{ "data": [] }`. The response contract reserves an optional `meta` object for future response-level information. Missing resources and invalid requests continue to return problem-details errors. HEAD responses have no body.
+
 ## Social Teaching questions table rename
 
 Migration `00021` renames `social_teaching_theme_questions` to `social_teaching_questions`. The old and new API versions require different table names, so stop API instances and other consumers before applying migrations, then deploy the matching API and seed together. The migration preserves rows and relationships. Take a database backup before deployment.

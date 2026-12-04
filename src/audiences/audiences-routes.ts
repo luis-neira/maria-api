@@ -16,8 +16,17 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 ) => {
 	app.get(
 		"/",
-		{ schema: { response: { 200: Type.Array(Audience) } } },
-		async () => opts.audiences.list(),
+		{
+			schema: {
+				response: {
+					200: Type.Object({
+						data: Type.Array(Audience),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
+			},
+		},
+		async () => ({ data: await opts.audiences.list() }),
 	);
 
 	app.get(
@@ -25,10 +34,17 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		{
 			schema: {
 				params: Type.Pick(Audience, ["key"]),
-				response: { 200: Audience },
+				response: {
+					200: Type.Object({
+						data: Audience,
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
 			},
 		},
-		async (request) => opts.audiences.getByKey(request.params.key),
+		async (request) => ({
+			data: await opts.audiences.getByKey(request.params.key),
+		}),
 	);
 
 	app.register(examinationRoutes, {

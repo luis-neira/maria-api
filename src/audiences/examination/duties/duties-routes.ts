@@ -29,10 +29,17 @@ const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 		{
 			schema: {
 				params: Type.Object({ key: Type.String() }),
-				response: { 200: Type.Array(Duty) },
+				response: {
+					200: Type.Object({
+						data: Type.Array(Duty),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
 			},
 		},
-		async (request) => opts.duties.listByAudienceKey(request.params.key),
+		async (request) => ({
+			data: await opts.duties.listByAudienceKey(request.params.key),
+		}),
 	);
 
 	app.get(
@@ -43,14 +50,20 @@ const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 					key: Type.String(),
 					dutyId: PositiveInt32,
 				}),
-				response: { 200: Duty },
+				response: {
+					200: Type.Object({
+						data: Duty,
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
 			},
 		},
-		async (request) =>
-			opts.duties.getByAudienceKeyAndId(
+		async (request) => ({
+			data: await opts.duties.getByAudienceKeyAndId(
 				request.params.key,
 				request.params.dutyId,
 			),
+		}),
 	);
 };
 

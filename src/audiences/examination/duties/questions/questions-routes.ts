@@ -21,22 +21,26 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 					dutyId: PositiveInt32,
 				}),
 				response: {
-					200: Type.Array(
-						Type.Object({
-							id: Type.Integer(),
-							audienceExaminationDutyId: Type.Integer(),
-							displayOrder: Type.Integer(),
-							text: Type.String(),
-						}),
-					),
+					200: Type.Object({
+						data: Type.Array(
+							Type.Object({
+								id: Type.Integer(),
+								audienceExaminationDutyId: Type.Integer(),
+								displayOrder: Type.Integer(),
+								text: Type.String(),
+							}),
+						),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
 				},
 			},
 		},
-		async (request) =>
-			opts.dutyQuestions.listByAudienceKeyAndDutyId(
+		async (request) => ({
+			data: await opts.dutyQuestions.listByAudienceKeyAndDutyId(
 				request.params.key,
 				request.params.dutyId,
 			),
+		}),
 	);
 };
 
