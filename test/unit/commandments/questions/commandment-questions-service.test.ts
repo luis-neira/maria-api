@@ -5,8 +5,8 @@ import { createCommandmentQuestionsService } from "#src/commandments/questions/c
 
 type Question = {
 	id: number;
-	commandmentId: number;
-	questionPosition: number;
+	commandmentNumber: number;
+	displayOrder: number;
 	text: string;
 };
 
@@ -26,14 +26,14 @@ describe("commandment questions service", () => {
 	describe("listByCommandmentNumber", () => {
 		it("returns the Examination questions of the requested Commandment", async () => {
 			const classUnderTest = serviceWithQuestionsByCommandmentNumber({
-				1: [{ id: 7, commandmentId: 4, questionPosition: 1, text: "First?" }],
-				2: [{ id: 8, commandmentId: 5, questionPosition: 1, text: "Other?" }],
+				1: [{ id: 7, commandmentNumber: 4, displayOrder: 1, text: "First?" }],
+				2: [{ id: 8, commandmentNumber: 5, displayOrder: 1, text: "Other?" }],
 			});
 
 			const result = await classUnderTest.listByCommandmentNumber(1);
 
 			assert.deepEqual(result, [
-				{ id: 7, commandmentId: 4, questionPosition: 1, text: "First?" },
+				{ id: 7, commandmentNumber: 4, displayOrder: 1, text: "First?" },
 			]);
 		});
 

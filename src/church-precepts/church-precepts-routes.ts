@@ -25,18 +25,18 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 	);
 
 	app.get(
-		"/:number",
+		"/:id",
 		{
 			schema: {
-				params: Type.Pick(ChurchPrecept, ["number"]),
+				params: Type.Pick(ChurchPrecept, ["id"]),
 				response: { 200: ChurchPrecept },
 			},
 		},
-		async (request) => opts.churchPrecepts.getByNumber(request.params.number),
+		async (request) => opts.churchPrecepts.getById(request.params.id),
 	);
 
 	app.register(churchPreceptQuestionsRoutes, {
-		prefix: "/:churchPreceptNumber/questions",
+		prefix: "/:churchPreceptId/questions",
 		churchPreceptQuestions: opts.churchPreceptQuestions,
 	});
 };

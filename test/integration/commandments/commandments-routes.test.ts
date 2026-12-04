@@ -15,7 +15,7 @@ describe("commandments/commandments-routes", () => {
 			prefix: "/commandments",
 			commandments: {
 				async list() {
-					return [{ id: 1, number: 1, text: "First" }];
+					return [{ number: 1, text: "First" }];
 				},
 				async getByNumber(number) {
 					throw new AppError("NOT_FOUND", `Commandment ${number} not found.`);
@@ -26,8 +26,8 @@ describe("commandments/commandments-routes", () => {
 					return [
 						{
 							id: 1,
-							commandmentId: number,
-							questionPosition: 1,
+							commandmentNumber: number,
+							displayOrder: 1,
 							text: "Have I?",
 						},
 					];
@@ -64,7 +64,7 @@ describe("commandments/commandments-routes", () => {
 
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
-			{ id: 1, commandmentId: 3, questionPosition: 1, text: "Have I?" },
+			{ id: 1, commandmentNumber: 3, displayOrder: 1, text: "Have I?" },
 		]);
 	});
 });

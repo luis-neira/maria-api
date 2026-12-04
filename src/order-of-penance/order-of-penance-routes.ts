@@ -1,15 +1,15 @@
 import type { FastifyPluginAsync } from "fastify";
 import { Type } from "typebox";
 
-import preliminaryQuestionsRoutes, {
-	type PreliminaryQuestionsOptions,
-} from "./preliminary-questions/preliminary-questions-routes.ts";
+import prepQuestionsRoutes, {
+	type PrepQuestionsOptions,
+} from "./prep-questions/prep-questions-routes.ts";
 
-export interface OrderOfPenanceOptions extends PreliminaryQuestionsOptions {}
+export interface OrderOfPenanceOptions extends PrepQuestionsOptions {}
 
 const OrderOfPenanceLink = Type.Object({
 	rel: Type.Union([
-		Type.Literal("preliminary-questions"),
+		Type.Literal("prep-questions"),
 		Type.Literal("gospel-sayings"),
 	]),
 	href: Type.String(),
@@ -31,8 +31,8 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 		async () => ({
 			links: [
 				{
-					rel: "preliminary-questions",
-					href: "/api/order-of-penance/preliminary-questions",
+					rel: "prep-questions",
+					href: "/api/order-of-penance/prep-questions",
 					action: "GET",
 				},
 				{
@@ -44,9 +44,9 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 		}),
 	);
 
-	app.register(preliminaryQuestionsRoutes, {
-		prefix: "/preliminary-questions",
-		preliminaryQuestions: opts.preliminaryQuestions,
+	app.register(prepQuestionsRoutes, {
+		prefix: "/prep-questions",
+		prepQuestions: opts.prepQuestions,
 	});
 };
 

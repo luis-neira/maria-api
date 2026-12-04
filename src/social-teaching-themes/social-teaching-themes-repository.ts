@@ -5,8 +5,8 @@ export function createSocialTeachingThemesRepository(db: Conn) {
 		list() {
 			return db
 				.selectFrom("socialTeachingThemes")
-				.select(["id", "title", "order"])
-				.orderBy("order")
+				.select(["id", "title", "displayOrder"])
+				.orderBy("displayOrder")
 				.execute();
 		},
 		getById(id: number) {
