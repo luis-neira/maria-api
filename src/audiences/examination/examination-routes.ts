@@ -19,14 +19,19 @@ const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 				params: Type.Object({ key: Type.String() }),
 				response: {
 					200: Type.Object({
-						id: Type.Number(),
-						audienceKey: Type.String(),
-						title: Type.String(),
+						data: Type.Object({
+							id: Type.Number(),
+							audienceKey: Type.String(),
+							title: Type.String(),
+						}),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
 					}),
 				},
 			},
 		},
-		async (request) => opts.examination.getByAudienceKey(request.params.key),
+		async (request) => ({
+			data: await opts.examination.getByAudienceKey(request.params.key),
+		}),
 	);
 
 	app.register(dutiesRoutes, {

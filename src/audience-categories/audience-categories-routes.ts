@@ -17,8 +17,17 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 ) => {
 	app.get(
 		"/",
-		{ schema: { response: { 200: Type.Array(AudienceCategory) } } },
-		async () => opts.audienceCategories.list(),
+		{
+			schema: {
+				response: {
+					200: Type.Object({
+						data: Type.Array(AudienceCategory),
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
+			},
+		},
+		async () => ({ data: await opts.audienceCategories.list() }),
 	);
 
 	app.get(
@@ -26,10 +35,17 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 		{
 			schema: {
 				params: Type.Pick(AudienceCategory, ["key"]),
-				response: { 200: AudienceCategory },
+				response: {
+					200: Type.Object({
+						data: AudienceCategory,
+						meta: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
+					}),
+				},
 			},
 		},
-		async (request) => opts.audienceCategories.getByKey(request.params.key),
+		async (request) => ({
+			data: await opts.audienceCategories.getByKey(request.params.key),
+		}),
 	);
 
 	app.register(categoryAudiencesRoutes, {
