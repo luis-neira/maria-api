@@ -18,10 +18,15 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
-				response: { 200: Type.Array(ChurchPrecept) },
+				response: {
+					200: Type.Object({
+						data: Type.Array(ChurchPrecept),
+						meta: Type.Optional(Type.Object({})),
+					}),
+				},
 			},
 		},
-		async () => opts.churchPrecepts.list(),
+		async () => ({ data: await opts.churchPrecepts.list() }),
 	);
 
 	app.get(
@@ -29,10 +34,17 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 		{
 			schema: {
 				params: Type.Pick(ChurchPrecept, ["id"]),
-				response: { 200: ChurchPrecept },
+				response: {
+					200: Type.Object({
+						data: ChurchPrecept,
+						meta: Type.Optional(Type.Object({})),
+					}),
+				},
 			},
 		},
-		async (request) => opts.churchPrecepts.getById(request.params.id),
+		async (request) => ({
+			data: await opts.churchPrecepts.getById(request.params.id),
+		}),
 	);
 
 	app.register(churchPreceptQuestionsRoutes, {

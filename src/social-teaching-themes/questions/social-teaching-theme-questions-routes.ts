@@ -19,14 +19,18 @@ const routes: FastifyPluginAsyncTypebox<
 					"socialTeachingThemeId",
 				]),
 				response: {
-					200: Type.Array(SocialTeachingThemeQuestion),
+					200: Type.Object({
+						data: Type.Array(SocialTeachingThemeQuestion),
+						meta: Type.Optional(Type.Object({})),
+					}),
 				},
 			},
 		},
-		async (request) =>
-			opts.socialTeachingThemeQuestions.listbyThemeId(
+		async (request) => ({
+			data: await opts.socialTeachingThemeQuestions.listbyThemeId(
 				request.params.socialTeachingThemeId,
 			),
+		}),
 	);
 };
 
