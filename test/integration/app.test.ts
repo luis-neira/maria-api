@@ -127,7 +127,8 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json().data, {
+			assert.deepEqual(response.json(), {
+				data: null,
 				links: [
 					{
 						rel: "prep-questions",

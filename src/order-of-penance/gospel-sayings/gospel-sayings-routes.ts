@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { successResponse } from "#src/success-response.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
 import type { GospelSayingsService } from "./gospel-sayings-service.ts";
 import gospelSayingQuestionsRoutes, {
@@ -21,7 +21,7 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
 		{
 			schema: {
 				response: {
-					200: successResponse(Type.Array(GospelSaying)),
+					200: createSuccessSchema(Type.Array(GospelSaying)),
 				},
 			},
 		},
@@ -33,7 +33,7 @@ const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
 			schema: {
 				params: Type.Pick(GospelSaying, ["id"]),
 				response: {
-					200: successResponse(GospelSaying),
+					200: createSuccessSchema(GospelSaying),
 				},
 			},
 		},

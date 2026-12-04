@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { successResponse } from "#src/success-response.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import { AudienceCategory } from "./audience-categories-schemas.ts";
 import type { AudienceCategoriesService } from "./audience-categories-service.ts";
 import categoryAudiencesRoutes, {
@@ -21,7 +21,7 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 		{
 			schema: {
 				response: {
-					200: successResponse(Type.Array(AudienceCategory)),
+					200: createSuccessSchema(Type.Array(AudienceCategory)),
 				},
 			},
 		},
@@ -34,7 +34,7 @@ const routes: FastifyPluginAsyncTypebox<AudienceCategoriesOptions> = async (
 			schema: {
 				params: Type.Pick(AudienceCategory, ["key"]),
 				response: {
-					200: successResponse(AudienceCategory),
+					200: createSuccessSchema(AudienceCategory),
 				},
 			},
 		},

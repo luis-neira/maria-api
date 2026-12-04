@@ -4,7 +4,7 @@ import { it } from "node:test";
 import Fastify from "fastify";
 import { Type } from "typebox";
 
-import { successResponse } from "#src/success-response.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 
 it("preserves arbitrary nested metadata in serialized success responses", async (t) => {
 	const app = Fastify();
@@ -12,7 +12,7 @@ it("preserves arbitrary nested metadata in serialized success responses", async 
 	app.get(
 		"/",
 		{
-			schema: { response: { 200: successResponse(Type.String()) } },
+			schema: { response: { 200: createSuccessSchema(Type.String()) } },
 		},
 		async () => ({
 			data: "result",

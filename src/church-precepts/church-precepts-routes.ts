@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { successResponse } from "#src/success-response.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import { ChurchPrecept } from "./church-precepts-schemas.ts";
 import type { ChurchPreceptsService } from "./church-precepts-service.ts";
 import churchPreceptQuestionsRoutes from "./questions/church-precept-questions-routes.ts";
@@ -20,7 +20,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 		{
 			schema: {
 				response: {
-					200: successResponse(Type.Array(ChurchPrecept)),
+					200: createSuccessSchema(Type.Array(ChurchPrecept)),
 				},
 			},
 		},
@@ -33,7 +33,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<
 			schema: {
 				params: Type.Pick(ChurchPrecept, ["id"]),
 				response: {
-					200: successResponse(ChurchPrecept),
+					200: createSuccessSchema(ChurchPrecept),
 				},
 			},
 		},

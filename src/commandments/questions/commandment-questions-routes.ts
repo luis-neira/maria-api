@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { successResponse } from "#src/success-response.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import { Commandment } from "../commandments-schemas.ts";
 import { CommandmentQuestion } from "./commandment-questions-schemas.ts";
 import type { CommandmentQuestionsService } from "./commandment-questions-service.ts";
@@ -19,7 +19,7 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 			schema: {
 				params: Type.Pick(Commandment, ["number"]),
 				response: {
-					200: successResponse(Type.Array(CommandmentQuestion)),
+					200: createSuccessSchema(Type.Array(CommandmentQuestion)),
 				},
 			},
 		},
