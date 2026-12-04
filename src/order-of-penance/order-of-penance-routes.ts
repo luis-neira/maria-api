@@ -23,24 +23,27 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 			schema: {
 				response: {
 					200: Type.Object({
-						links: Type.Array(OrderOfPenanceLink),
+						data: Type.Object({ links: Type.Array(OrderOfPenanceLink) }),
+						meta: Type.Optional(Type.Object({})),
 					}),
 				},
 			},
 		},
 		async () => ({
-			links: [
-				{
-					rel: "prep-questions",
-					href: "/api/order-of-penance/prep-questions",
-					action: "GET",
-				},
-				{
-					rel: "gospel-sayings",
-					href: "/api/order-of-penance/gospel-sayings",
-					action: "GET",
-				},
-			],
+			data: {
+				links: [
+					{
+						rel: "prep-questions",
+						href: "/api/order-of-penance/prep-questions",
+						action: "GET",
+					},
+					{
+						rel: "gospel-sayings",
+						href: "/api/order-of-penance/gospel-sayings",
+						action: "GET",
+					},
+				],
+			},
 		}),
 	);
 

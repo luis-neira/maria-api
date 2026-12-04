@@ -127,7 +127,7 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), {
+			assert.deepEqual(response.json().data, {
 				links: [
 					{
 						rel: "prep-questions",
@@ -154,7 +154,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), [
+			assert.deepEqual(response.json().data, [
 				{
 					id: 2,
 					displayOrder: 1,
@@ -170,6 +170,17 @@ describe("app", () => {
 			]);
 		});
 
+		it("Gospel sayings return an empty array when none exist", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/order-of-penance/gospel-sayings",
+			});
+			assert.equal(response.statusCode, 200);
+			assert.deepEqual(response.json(), { data: [] });
+		});
+
 		it("a Gospel saying is retrieved by id", async (t) => {
 			await pglite.exec(
 				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
@@ -181,7 +192,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings/1",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), {
+			assert.deepEqual(response.json().data, {
 				id: 1,
 				displayOrder: 2,
 				text: "Second",
@@ -199,7 +210,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings/1/questions",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), [
+			assert.deepEqual(response.json().data, [
 				{
 					id: 3,
 					orderOfPenanceGospelSayingId: 1,
@@ -228,7 +239,7 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), []);
+			assert.deepEqual(response.json().data, []);
 		});
 
 		for (const suffix of ["", "/questions"]) {
@@ -256,6 +267,45 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 404);
+				assert.equal(
+					response.headers["content-type"],
+					"application/problem+json; charset=utf-8",
+				);
+				assert.deepEqual(response.json(), {
+					title: "Not Found",
+					status: 404,
+					detail: "Gospel saying 4 not found.",
+				});
+			});
+		}
+
+		for (const url of [
+			"/api/order-of-penance",
+			"/api/order-of-penance/prep-questions",
+			"/api/order-of-penance/gospel-sayings",
+		]) {
+			it(`HEAD ${url} returns no body`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+				const response = await app.inject({ method: "HEAD", url });
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.body, "");
+			});
+		}
+
+		for (const suffix of ["", "/questions"]) {
+			it(`HEAD for an existing Gospel saying${suffix} returns no body`, async (t) => {
+				await pglite.exec(
+					"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'First', 'Matthew')",
+				);
+				const app = createApp();
+				t.after(() => app.close());
+				const response = await app.inject({
+					method: "HEAD",
+					url: `/api/order-of-penance/gospel-sayings/1${suffix}`,
+				});
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.body, "");
 			});
 		}
 
@@ -267,7 +317,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		it("Prep questions are returned in position order", async (t) => {
@@ -281,7 +331,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{ id: 2, displayOrder: 1, text: "First?" },
 				{ id: 1, displayOrder: 2, text: "Second?" },
 			]);

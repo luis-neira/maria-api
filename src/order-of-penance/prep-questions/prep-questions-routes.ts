@@ -17,11 +17,14 @@ const routes: FastifyPluginAsyncTypebox<PrepQuestionsOptions> = async (
 		{
 			schema: {
 				response: {
-					200: Type.Array(PrepQuestion),
+					200: Type.Object({
+						data: Type.Array(PrepQuestion),
+						meta: Type.Optional(Type.Object({})),
+					}),
 				},
 			},
 		},
-		async () => opts.prepQuestions.list(),
+		async () => ({ data: await opts.prepQuestions.list() }),
 	);
 };
 
