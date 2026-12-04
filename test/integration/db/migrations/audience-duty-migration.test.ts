@@ -12,6 +12,7 @@ describe("audience duty migration", () => {
 			.sort()) {
 			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 		}
+
 		await db.exec(`
 			INSERT INTO audience_categories VALUES ('cat', 'Category');
 			INSERT INTO audiences VALUES ('aud', 'cat', 'Audience');
@@ -50,6 +51,7 @@ describe("audience duty migration", () => {
 			"INSERT INTO audience_examination_questions (audience_examination_duty_id, display_order, text) VALUES (2, 1, 'Another') RETURNING id",
 		);
 		assert.equal(question.rows[0].id, 2);
+
 		for (const [sql, code] of [
 			[
 				"INSERT INTO audience_examination_duties (audience_examination_id, display_order, title) VALUES (99, 1, 'Invalid')",

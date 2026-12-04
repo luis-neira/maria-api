@@ -13,6 +13,7 @@ describe("Social Teaching questions table rename", () => {
 			.sort()) {
 			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 		}
+
 		await db.exec(`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Theme', 1);
 			INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, display_order, text) VALUES (1, 2, 'Second'), (1, 1, 'First');`);
 		await db.exec(
@@ -49,6 +50,7 @@ describe("Social Teaching questions table rename", () => {
 			).rows,
 			[{ id: 3 }],
 		);
+
 		for (const [values, code] of [
 			["99, 4, 'Missing theme'", "23503"],
 			["1, 1, 'Duplicate'", "23505"],
@@ -62,6 +64,7 @@ describe("Social Teaching questions table rename", () => {
 				{ code },
 			);
 		}
+
 		await db.exec("DELETE FROM social_teaching_themes WHERE id = 1");
 		assert.deepEqual(
 			(await db.query("SELECT id FROM social_teaching_questions")).rows,
