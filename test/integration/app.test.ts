@@ -68,7 +68,7 @@ describe("app", () => {
 			`TRUNCATE commandment_questions, commandments,
 		church_precept_questions, church_precepts,
 		order_of_penance_questions, order_of_penance_gospel_sayings,
-		social_teaching_theme_questions, social_teaching_themes,
+		social_teaching_questions, social_teaching_themes,
 		order_of_penance_prep_questions RESTART IDENTITY`,
 		);
 	});
@@ -340,7 +340,7 @@ describe("app", () => {
 			// Inserted out of order: theme 1 is ordered second, and its questions are reversed.
 			beforeEach(async () => {
 				await pglite.exec(`INSERT INTO social_teaching_themes (title, display_order) VALUES ('Second', 2), ('First', 1);
-			INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, display_order, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
+			INSERT INTO social_teaching_questions (social_teaching_theme_id, display_order, text) VALUES (1, 2, 'Second?'), (1, 1, 'First?');`);
 			});
 
 			it("themes are listed by order, not by id", async (t) => {

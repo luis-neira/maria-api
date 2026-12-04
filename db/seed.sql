@@ -136,7 +136,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM social_teaching_themes t WHERE t.title = seed.title)
 ON CONFLICT (title) DO NOTHING;
 
-INSERT INTO social_teaching_theme_questions (social_teaching_theme_id, display_order, text)
+INSERT INTO social_teaching_questions (social_teaching_theme_id, display_order, text)
 SELECT t.id, q.display_order, q.text
 FROM (VALUES
   ('Life and Dignity of the Human Person', 1, 'Do I respect the life and dignity of every human person from conception through natural death?'),

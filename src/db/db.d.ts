@@ -87,7 +87,7 @@ export interface OrderOfPenancePrepQuestions {
 	text: string;
 }
 
-export interface SocialTeachingThemeQuestions {
+export interface SocialTeachingQuestions {
 	id: Generated<number>;
 	displayOrder: number;
 	socialTeachingThemeId: number;
@@ -113,6 +113,6 @@ export interface DB {
 	orderOfPenanceQuestions: OrderOfPenanceQuestions;
 	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
 	orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions;
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestions;
+	socialTeachingQuestions: SocialTeachingQuestions;
 	socialTeachingThemes: SocialTeachingThemes;
 }

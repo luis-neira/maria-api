@@ -14,7 +14,7 @@ Name each entity in the singular using the domain terms in `GLOSSARY.md`. Name i
 | Order of Penance Prep question             | `order_of_penance_prep_questions`       |
 | Order of Penance Examination question      | `order_of_penance_questions`            |
 | Social Teaching theme                      | `social_teaching_themes`                |
-| Social Teaching theme Examination question | `social_teaching_theme_questions`       |
+| Social Teaching theme Examination question | `social_teaching_questions`             |
 | Audience examination Responsibility        | `audience_examination_responsibilities` |
 
 The application is Catholic, so omit `catholic` from Social Teaching table names.

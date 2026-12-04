@@ -16,7 +16,7 @@ async function readThemesSeed() {
 	const seed = await readFile("db/seed.sql", "utf8");
 	return seed.slice(
 		seed.indexOf("INSERT INTO social_teaching_themes"),
-		seed.indexOf("INSERT INTO social_teaching_theme_questions"),
+		seed.indexOf("INSERT INTO social_teaching_questions"),
 	);
 }
 
@@ -219,7 +219,7 @@ describe("db/migrations/catholic-social-teaching-migration", () => {
 
 		it("Solidarity's four questions are seeded once, in position order", async () => {
 			const result =
-				await db.query(`SELECT q.display_order FROM social_teaching_theme_questions q
+				await db.query(`SELECT q.display_order FROM social_teaching_questions q
 			JOIN social_teaching_themes t ON t.id = q.social_teaching_theme_id
 			WHERE t.title = 'Solidarity' ORDER BY q.display_order`);
 
