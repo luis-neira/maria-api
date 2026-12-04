@@ -27,13 +27,6 @@ const routes: FastifyPluginAsyncTypebox<DutyQuestionsOptions> = async (
 							audienceExaminationDutyId: Type.Integer(),
 							displayOrder: Type.Integer(),
 							text: Type.String(),
-							links: Type.Array(
-								Type.Object({
-									rel: Type.String(),
-									href: Type.String(),
-									action: Type.Literal("GET"),
-								}),
-							),
 						}),
 					),
 				},

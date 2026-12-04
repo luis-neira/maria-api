@@ -1,4 +1,3 @@
-import { audienceWithLinks } from "../../audiences/audiences-service.ts";
 import { AppError } from "../../errors.ts";
 import type { CategoryAudiencesRepository } from "./category-audiences-repository.ts";
 
@@ -13,7 +12,7 @@ export function createCategoryAudiencesService(
 				throw new AppError("NOT_FOUND", `Audience category ${key} not found.`);
 			}
 
-			return audiences.map(audienceWithLinks);
+			return audiences;
 		},
 	};
 }

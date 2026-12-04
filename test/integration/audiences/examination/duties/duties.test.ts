@@ -53,23 +53,6 @@ describe("audiences/examination/duties/duties", () => {
 		audienceExaminationId: 123,
 		displayOrder: 1,
 		title: "First",
-		links: [
-			{
-				rel: "self",
-				href: "/api/audiences/with-exam/examination/duties/12",
-				action: "GET",
-			},
-			{
-				rel: "examination",
-				href: "/api/audiences/with-exam/examination",
-				action: "GET",
-			},
-			{
-				rel: "questions",
-				href: "/api/audiences/with-exam/examination/duties/12/questions",
-				action: "GET",
-			},
-		],
 	};
 
 	const secondDuty = {
@@ -77,26 +60,9 @@ describe("audiences/examination/duties/duties", () => {
 		audienceExaminationId: 123,
 		displayOrder: 2,
 		title: "Second",
-		links: [
-			{
-				rel: "self",
-				href: "/api/audiences/with-exam/examination/duties/11",
-				action: "GET",
-			},
-			{
-				rel: "examination",
-				href: "/api/audiences/with-exam/examination",
-				action: "GET",
-			},
-			{
-				rel: "questions",
-				href: "/api/audiences/with-exam/examination/duties/11/questions",
-				action: "GET",
-			},
-		],
 	};
 
-	it("duties are listed in position order with navigation links", async () => {
+	it("duties are listed in position order", async () => {
 		const response = await app.inject(
 			"/api/audiences/with-exam/examination/duties",
 		);
@@ -106,7 +72,7 @@ describe("audiences/examination/duties/duties", () => {
 	});
 
 	for (const expected of [firstDuty, secondDuty]) {
-		it(`duty ${expected.id} is retrieved by id with its navigation links`, async () => {
+		it(`duty ${expected.id} is retrieved by id`, async () => {
 			const response = await app.inject(
 				`/api/audiences/with-exam/examination/duties/${expected.id}`,
 			);

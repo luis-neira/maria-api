@@ -18,25 +18,12 @@ describe("audiences/examination/examination", () => {
 		key: "with-exam",
 		audienceCategoryKey: "test",
 		title: "With exam",
-		links: [
-			{ rel: "self", href: "/api/audiences/with-exam", action: "GET" },
-			{ rel: "category", href: "/api/audience-categories/test", action: "GET" },
-			{
-				rel: "examination",
-				href: "/api/audiences/with-exam/examination",
-				action: "GET",
-			},
-		],
 	};
 
 	const audienceWithoutExamination = {
 		key: "without-exam",
 		audienceCategoryKey: "test",
 		title: "Without exam",
-		links: [
-			{ rel: "self", href: "/api/audiences/without-exam", action: "GET" },
-			{ rel: "category", href: "/api/audience-categories/test", action: "GET" },
-		],
 	};
 
 	before(async () => {
@@ -70,30 +57,17 @@ describe("audiences/examination/examination", () => {
 		await db.close();
 	});
 
-	it("an audience examination exposes its fields and navigation links", async () => {
+	it("an audience examination exposes its fields", async () => {
 		const response = await app.inject("/api/audiences/with-exam/examination");
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), {
 			id: 123,
 			audienceKey: "with-exam",
 			title: "Test examination",
-			links: [
-				{
-					rel: "self",
-					href: "/api/audiences/with-exam/examination",
-					action: "GET",
-				},
-				{ rel: "audience", href: "/api/audiences/with-exam", action: "GET" },
-				{
-					rel: "duties",
-					href: "/api/audiences/with-exam/examination/duties",
-					action: "GET",
-				},
-			],
 		});
 	});
 
-	it("the audience list includes examination links only for audiences with examinations", async () => {
+	it("the audience list includes audiences with and without examinations", async () => {
 		const list = await app.inject("/api/audiences");
 		assert.equal(list.statusCode, 200);
 		assert.deepEqual(list.json(), [
@@ -102,13 +76,13 @@ describe("audiences/examination/examination", () => {
 		]);
 	});
 
-	it("an audience with an examination exposes its examination link in detail", async () => {
+	it("an audience with an examination is retrieved by key", async () => {
 		const response = await app.inject("/api/audiences/with-exam");
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), audienceWithExamination);
 	});
 
-	it("an audience without an examination has no examination link in detail", async () => {
+	it("an audience without an examination is retrieved by key", async () => {
 		const response = await app.inject("/api/audiences/without-exam");
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), audienceWithoutExamination);

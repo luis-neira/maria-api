@@ -16,13 +16,6 @@ const Duty = Type.Object({
 	audienceExaminationId: Type.Integer(),
 	displayOrder: Type.Integer(),
 	title: Type.String(),
-	links: Type.Array(
-		Type.Object({
-			rel: Type.String(),
-			href: Type.String(),
-			action: Type.Literal("GET"),
-		}),
-	),
 });
 
 const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {

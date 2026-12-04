@@ -143,7 +143,7 @@ describe("app", () => {
 			});
 		});
 
-		it("Gospel sayings are sorted by display order and link to themselves by id", async (t) => {
+		it("Gospel sayings are sorted by display order", async (t) => {
 			await pglite.exec(
 				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
 			);
@@ -160,41 +160,17 @@ describe("app", () => {
 					displayOrder: 1,
 					text: "First",
 					citation: "Matthew",
-					links: [
-						{
-							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/2",
-							action: "GET",
-						},
-						{
-							rel: "questions",
-							href: "/api/order-of-penance/gospel-sayings/2/questions",
-							action: "GET",
-						},
-					],
 				},
 				{
 					id: 1,
 					displayOrder: 2,
 					text: "Second",
 					citation: "Mark",
-					links: [
-						{
-							rel: "self",
-							href: "/api/order-of-penance/gospel-sayings/1",
-							action: "GET",
-						},
-						{
-							rel: "questions",
-							href: "/api/order-of-penance/gospel-sayings/1/questions",
-							action: "GET",
-						},
-					],
 				},
 			]);
 		});
 
-		it("a Gospel saying is retrieved by id with its links", async (t) => {
+		it("a Gospel saying is retrieved by id", async (t) => {
 			await pglite.exec(
 				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
 			);
@@ -210,18 +186,6 @@ describe("app", () => {
 				displayOrder: 2,
 				text: "Second",
 				citation: "Mark",
-				links: [
-					{
-						rel: "self",
-						href: "/api/order-of-penance/gospel-sayings/1",
-						action: "GET",
-					},
-					{
-						rel: "questions",
-						href: "/api/order-of-penance/gospel-sayings/1/questions",
-						action: "GET",
-					},
-				],
 			});
 		});
 

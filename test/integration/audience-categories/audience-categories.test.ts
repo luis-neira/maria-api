@@ -48,72 +48,36 @@ describe("audience-categories/audience-categories", () => {
 		await db.close();
 	});
 
-	it("categories are ordered by title and expose navigation links", async () => {
+	it("categories are ordered by title", async () => {
 		const response = await app.inject("/api/audience-categories");
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), [
 			{
 				key: "a",
 				title: "Alpha",
-				links: [
-					{ rel: "self", href: "/api/audience-categories/a", action: "GET" },
-					{
-						rel: "audiences",
-						href: "/api/audience-categories/a/audiences",
-						action: "GET",
-					},
-				],
 			},
 			{
 				key: "empty",
 				title: "Empty",
-				links: [
-					{
-						rel: "self",
-						href: "/api/audience-categories/empty",
-						action: "GET",
-					},
-					{
-						rel: "audiences",
-						href: "/api/audience-categories/empty/audiences",
-						action: "GET",
-					},
-				],
 			},
 			{
 				key: "z",
 				title: "Zeta",
-				links: [
-					{ rel: "self", href: "/api/audience-categories/z", action: "GET" },
-					{
-						rel: "audiences",
-						href: "/api/audience-categories/z/audiences",
-						action: "GET",
-					},
-				],
 			},
 		]);
 	});
 
-	it("a category is retrieved by key with its navigation links", async () => {
+	it("a category is retrieved by key", async () => {
 		const response = await app.inject("/api/audience-categories/a");
 
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), {
 			key: "a",
 			title: "Alpha",
-			links: [
-				{ rel: "self", href: "/api/audience-categories/a", action: "GET" },
-				{
-					rel: "audiences",
-					href: "/api/audience-categories/a/audiences",
-					action: "GET",
-				},
-			],
 		});
 	});
 
-	it("a category's audiences are only its own, in title order, with navigation links", async () => {
+	it("a category's audiences are only its own, in title order", async () => {
 		const response = await app.inject("/api/audience-categories/a/audiences");
 
 		assert.equal(response.statusCode, 200);
@@ -122,32 +86,11 @@ describe("audience-categories/audience-categories", () => {
 				key: "a-person",
 				audienceCategoryKey: "a",
 				title: "A Person",
-				links: [
-					{ rel: "self", href: "/api/audiences/a-person", action: "GET" },
-					{
-						rel: "category",
-						href: "/api/audience-categories/a",
-						action: "GET",
-					},
-					{
-						rel: "examination",
-						href: "/api/audiences/a-person/examination",
-						action: "GET",
-					},
-				],
 			},
 			{
 				key: "z-person",
 				audienceCategoryKey: "a",
 				title: "Z Person",
-				links: [
-					{ rel: "self", href: "/api/audiences/z-person", action: "GET" },
-					{
-						rel: "category",
-						href: "/api/audience-categories/a",
-						action: "GET",
-					},
-				],
 			},
 		]);
 	});

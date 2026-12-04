@@ -29,7 +29,6 @@ describe("plugins/api-routes", () => {
 						displayOrder: 1,
 						text: "text",
 						citation: "citation",
-						links: [],
 					};
 				},
 			},

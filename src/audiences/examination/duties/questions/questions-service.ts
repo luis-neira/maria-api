@@ -12,12 +12,7 @@ export function createDutyQuestionsService(
 				throw new AppError("NOT_FOUND", `Duty ${id} not found.`);
 			}
 
-			const href = `/api/audiences/${encodeURIComponent(key)}/examination/duties/${id}`;
-
-			return questions.map((question) => ({
-				...question,
-				links: [{ rel: "duty", href, action: "GET" as const }],
-			}));
+			return questions;
 		},
 	};
 }

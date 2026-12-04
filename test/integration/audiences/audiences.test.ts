@@ -58,45 +58,16 @@ describe("audiences/audiences", () => {
 				key: "a-person",
 				audienceCategoryKey: "a",
 				title: "A Person",
-				links: [
-					{ rel: "self", href: "/api/audiences/a-person", action: "GET" },
-					{
-						rel: "category",
-						href: "/api/audience-categories/a",
-						action: "GET",
-					},
-					{
-						rel: "examination",
-						href: "/api/audiences/a-person/examination",
-						action: "GET",
-					},
-				],
 			},
 			{
 				key: "other",
 				audienceCategoryKey: "z",
 				title: "Other",
-				links: [
-					{ rel: "self", href: "/api/audiences/other", action: "GET" },
-					{
-						rel: "category",
-						href: "/api/audience-categories/z",
-						action: "GET",
-					},
-				],
 			},
 			{
 				key: "z-person",
 				audienceCategoryKey: "a",
 				title: "Z Person",
-				links: [
-					{ rel: "self", href: "/api/audiences/z-person", action: "GET" },
-					{
-						rel: "category",
-						href: "/api/audience-categories/a",
-						action: "GET",
-					},
-				],
 			},
 		]);
 	});

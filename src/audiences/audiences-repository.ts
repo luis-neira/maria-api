@@ -3,16 +3,10 @@ import type { Conn } from "#db/types.ts";
 export function audiencesQuery(db: Conn) {
 	return db
 		.selectFrom("audiences")
-		.leftJoin(
-			"audienceExaminations",
-			"audienceExaminations.audienceKey",
-			"audiences.key",
-		)
 		.select([
 			"audiences.key",
 			"audiences.audienceCategoryKey",
 			"audiences.title",
-			"audienceExaminations.id as examinationId",
 		]);
 }
 

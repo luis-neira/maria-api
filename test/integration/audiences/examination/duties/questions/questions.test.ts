@@ -51,7 +51,7 @@ describe("audiences/examination/duties/questions/questions", () => {
 		await db.close();
 	});
 
-	it("a duty's questions are listed in position order with a link back to it", async () => {
+	it("a duty's questions are listed in position order", async () => {
 		const duty = "/api/audiences/with-exam/examination/duties/11";
 
 		const response = await app.inject(`${duty}/questions`);
@@ -63,14 +63,12 @@ describe("audiences/examination/duties/questions/questions", () => {
 				audienceExaminationDutyId: 11,
 				displayOrder: 1,
 				text: "First?",
-				links: [{ rel: "duty", href: duty, action: "GET" }],
 			},
 			{
 				id: 21,
 				audienceExaminationDutyId: 11,
 				displayOrder: 2,
 				text: "Second?",
-				links: [{ rel: "duty", href: duty, action: "GET" }],
 			},
 		]);
 	});

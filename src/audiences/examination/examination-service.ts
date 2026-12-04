@@ -13,22 +13,7 @@ export function createExaminationService(repository: ExaminationRepository) {
 				);
 			}
 
-			const audience = `/api/audiences/${encodeURIComponent(examination.audienceKey)}`;
-
-			const self = `${audience}/examination`;
-
-			return {
-				...examination,
-				links: [
-					{ rel: "self", href: self, action: "GET" as const },
-					{ rel: "audience", href: audience, action: "GET" as const },
-					{
-						rel: "duties",
-						href: `${self}/duties`,
-						action: "GET" as const,
-					},
-				],
-			};
+			return examination;
 		},
 	};
 }
