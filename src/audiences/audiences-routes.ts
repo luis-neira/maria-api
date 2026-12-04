@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import { Audience } from "./audiences-schemas.ts";
 import type { AudiencesService } from "./audiences-service.ts";
 import examinationRoutes, {
@@ -16,8 +17,14 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 ) => {
 	app.get(
 		"/",
-		{ schema: { response: { 200: Type.Array(Audience) } } },
-		async () => opts.audiences.list(),
+		{
+			schema: {
+				response: {
+					200: successResponse(Type.Array(Audience)),
+				},
+			},
+		},
+		async () => ({ data: await opts.audiences.list() }),
 	);
 
 	app.get(
@@ -25,10 +32,14 @@ const routes: FastifyPluginAsyncTypebox<AudiencesOptions> = async (
 		{
 			schema: {
 				params: Type.Pick(Audience, ["key"]),
-				response: { 200: Audience },
+				response: {
+					200: successResponse(Audience),
+				},
 			},
 		},
-		async (request) => opts.audiences.getByKey(request.params.key),
+		async (request) => ({
+			data: await opts.audiences.getByKey(request.params.key),
+		}),
 	);
 
 	app.register(examinationRoutes, {

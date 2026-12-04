@@ -127,7 +127,7 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), {
+			assert.deepEqual(response.json().data, {
 				links: [
 					{
 						rel: "prep-questions",
@@ -154,7 +154,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), [
+			assert.deepEqual(response.json().data, [
 				{
 					id: 2,
 					displayOrder: 1,
@@ -170,6 +170,17 @@ describe("app", () => {
 			]);
 		});
 
+		it("Gospel sayings return an empty array when none exist", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/order-of-penance/gospel-sayings",
+			});
+			assert.equal(response.statusCode, 200);
+			assert.deepEqual(response.json(), { data: [] });
+		});
+
 		it("a Gospel saying is retrieved by id", async (t) => {
 			await pglite.exec(
 				"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (2, 'Second', 'Mark'), (1, 'First', 'Matthew')",
@@ -181,7 +192,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings/1",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), {
+			assert.deepEqual(response.json().data, {
 				id: 1,
 				displayOrder: 2,
 				text: "Second",
@@ -199,7 +210,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/gospel-sayings/1/questions",
 			});
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), [
+			assert.deepEqual(response.json().data, [
 				{
 					id: 3,
 					orderOfPenanceGospelSayingId: 1,
@@ -228,7 +239,7 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.deepEqual(response.json(), []);
+			assert.deepEqual(response.json().data, []);
 		});
 
 		for (const suffix of ["", "/questions"]) {
@@ -256,6 +267,45 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 404);
+				assert.equal(
+					response.headers["content-type"],
+					"application/problem+json; charset=utf-8",
+				);
+				assert.deepEqual(response.json(), {
+					title: "Not Found",
+					status: 404,
+					detail: "Gospel saying 4 not found.",
+				});
+			});
+		}
+
+		for (const url of [
+			"/api/order-of-penance",
+			"/api/order-of-penance/prep-questions",
+			"/api/order-of-penance/gospel-sayings",
+		]) {
+			it(`HEAD ${url} returns no body`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+				const response = await app.inject({ method: "HEAD", url });
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.body, "");
+			});
+		}
+
+		for (const suffix of ["", "/questions"]) {
+			it(`HEAD for an existing Gospel saying${suffix} returns no body`, async (t) => {
+				await pglite.exec(
+					"INSERT INTO order_of_penance_gospel_sayings (display_order, text, citation) VALUES (1, 'First', 'Matthew')",
+				);
+				const app = createApp();
+				t.after(() => app.close());
+				const response = await app.inject({
+					method: "HEAD",
+					url: `/api/order-of-penance/gospel-sayings/1${suffix}`,
+				});
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.body, "");
 			});
 		}
 
@@ -267,7 +317,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		it("Prep questions are returned in position order", async (t) => {
@@ -281,7 +331,7 @@ describe("app", () => {
 				url: "/api/order-of-penance/prep-questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{ id: 2, displayOrder: 1, text: "First?" },
 				{ id: 1, displayOrder: 2, text: "Second?" },
 			]);
@@ -297,7 +347,7 @@ describe("app", () => {
 				url: "/api/social-teaching-themes",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		describe("with questions", () => {
@@ -316,7 +366,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes",
 				});
 
-				assert.deepEqual(response.json(), [
+				assert.deepEqual(response.json().data, [
 					{ id: 2, title: "First", displayOrder: 1 },
 					{ id: 1, title: "Second", displayOrder: 2 },
 				]);
@@ -332,7 +382,7 @@ describe("app", () => {
 				});
 
 				assert.equal(response.statusCode, 200);
-				assert.deepEqual(response.json(), {
+				assert.deepEqual(response.json().data, {
 					id: 1,
 					title: "Second",
 					displayOrder: 2,
@@ -348,7 +398,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes/1/questions",
 				});
 
-				assert.deepEqual(response.json(), [
+				assert.deepEqual(response.json().data, [
 					{
 						id: 2,
 						socialTeachingThemeId: 1,
@@ -373,7 +423,7 @@ describe("app", () => {
 					url: "/api/social-teaching-themes/2/questions",
 				});
 
-				assert.deepEqual(response.json(), []);
+				assert.deepEqual(response.json().data, []);
 			});
 
 			for (const suffix of ["", "/questions"]) {
@@ -388,9 +438,14 @@ describe("app", () => {
 
 					assert.equal(response.statusCode, 404);
 					assert.equal(
-						response.json().detail,
-						"Social Teaching theme 999 not found.",
+						response.headers["content-type"],
+						"application/problem+json; charset=utf-8",
 					);
+					assert.deepEqual(response.json(), {
+						title: "Not Found",
+						status: 404,
+						detail: "Social Teaching theme 999 not found.",
+					});
 				});
 
 				it(`GET /api/social-teaching-themes/abc${suffix} rejects the non-numeric id with 400`, async (t) => {
@@ -434,10 +489,12 @@ describe("app", () => {
 				url: "/api/commandments",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
-				{ number: 1, text: "First" },
-				{ number: 2, text: "Second" },
-			]);
+			assert.deepEqual(res.json(), {
+				data: [
+					{ number: 1, text: "First" },
+					{ number: 2, text: "Second" },
+				],
+			});
 		});
 
 		it("GET /api/commandments/:number finds by number", async (t) => {
@@ -451,8 +508,10 @@ describe("app", () => {
 			});
 			assert.equal(res.statusCode, 200);
 			assert.deepEqual(res.json(), {
-				number: 5,
-				text: "You shall not kill.",
+				data: {
+					number: 5,
+					text: "You shall not kill.",
+				},
 			});
 		});
 
@@ -510,20 +569,22 @@ describe("app", () => {
 				url: "/api/commandments/4/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
-				{
-					id: 2,
-					commandmentNumber: 4,
-					displayOrder: 1,
-					text: "First question?",
-				},
-				{
-					id: 1,
-					commandmentNumber: 4,
-					displayOrder: 2,
-					text: "Second question?",
-				},
-			]);
+			assert.deepEqual(res.json(), {
+				data: [
+					{
+						id: 2,
+						commandmentNumber: 4,
+						displayOrder: 1,
+						text: "First question?",
+					},
+					{
+						id: 1,
+						commandmentNumber: 4,
+						displayOrder: 2,
+						text: "Second question?",
+					},
+				],
+			});
 		});
 
 		it("a Commandment with no Examination questions returns an empty array", async (t) => {
@@ -536,7 +597,7 @@ describe("app", () => {
 				url: "/api/commandments/4/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json(), { data: [] });
 		});
 
 		it("questions for a missing commandment are a 404", async (t) => {
@@ -557,6 +618,17 @@ describe("app", () => {
 	});
 
 	describe("Church precepts", () => {
+		it("the Church precepts list returns an empty data array", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({
+				method: "GET",
+				url: "/api/church-precepts",
+			});
+			assert.equal(response.statusCode, 200);
+			assert.deepEqual(response.json(), { data: [] });
+		});
+
 		it("GET /api/church-precepts lists Church precepts in display order", async (t) => {
 			await insertChurchPrecept(2, "Second");
 			await insertChurchPrecept(1, "First");
@@ -568,7 +640,7 @@ describe("app", () => {
 				url: "/api/church-precepts",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{ id: 2, displayOrder: 1, text: "First" },
 				{ id: 1, displayOrder: 2, text: "Second" },
 			]);
@@ -585,7 +657,11 @@ describe("app", () => {
 				url: "/api/church-precepts/2",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { id: 2, displayOrder: 1, text: "First" });
+			assert.deepEqual(res.json().data, {
+				id: 2,
+				displayOrder: 1,
+				text: "First",
+			});
 		});
 
 		for (const suffix of ["", "/questions"]) {
@@ -670,7 +746,7 @@ describe("app", () => {
 				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), [
+			assert.deepEqual(res.json().data, [
 				{
 					id: 3,
 					churchPreceptId: 1,
@@ -696,9 +772,19 @@ describe("app", () => {
 				url: "/api/church-precepts/1/questions",
 			});
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), []);
+			assert.deepEqual(res.json().data, []);
 		});
 	});
+
+	for (const url of ["/api/church-precepts", "/api/social-teaching-themes"]) {
+		it(`HEAD ${url} returns no body`, async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			const response = await app.inject({ method: "HEAD", url });
+			assert.equal(response.statusCode, 200);
+			assert.equal(response.body, "");
+		});
+	}
 
 	describe("health", () => {
 		it("/health is public", async (t) => {
@@ -707,6 +793,7 @@ describe("app", () => {
 
 			const res = await app.inject({ method: "GET", url: "/health" });
 			assert.equal(res.statusCode, 200);
+			assert.deepEqual(res.json(), { data: { status: "ok" } });
 		});
 	});
 
@@ -1190,7 +1277,9 @@ describe("app", () => {
 
 			const [result] = await Promise.all([response, closing]);
 			assert.equal(result.status, 200);
-			assert.deepEqual(await result.json(), [{ number: 1, text: "First" }]);
+			assert.deepEqual(await result.json(), {
+				data: [{ number: 1, text: "First" }],
+			});
 			assert.deepEqual(shutdownEvents, [
 				"response finished",
 				"pool closing",

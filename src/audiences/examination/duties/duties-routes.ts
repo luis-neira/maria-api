@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import { PositiveInt32 } from "../../../schemas.ts";
 import type { DutiesService } from "./duties-service.ts";
 import questionsRoutes, {
@@ -29,10 +30,14 @@ const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 		{
 			schema: {
 				params: Type.Object({ key: Type.String() }),
-				response: { 200: Type.Array(Duty) },
+				response: {
+					200: successResponse(Type.Array(Duty)),
+				},
 			},
 		},
-		async (request) => opts.duties.listByAudienceKey(request.params.key),
+		async (request) => ({
+			data: await opts.duties.listByAudienceKey(request.params.key),
+		}),
 	);
 
 	app.get(
@@ -43,14 +48,17 @@ const routes: FastifyPluginAsyncTypebox<DutiesOptions> = async (app, opts) => {
 					key: Type.String(),
 					dutyId: PositiveInt32,
 				}),
-				response: { 200: Duty },
+				response: {
+					200: successResponse(Duty),
+				},
 			},
 		},
-		async (request) =>
-			opts.duties.getByAudienceKeyAndId(
+		async (request) => ({
+			data: await opts.duties.getByAudienceKeyAndId(
 				request.params.key,
 				request.params.dutyId,
 			),
+		}),
 	);
 };
 

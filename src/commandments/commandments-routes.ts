@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import { Commandment } from "./commandments-schemas.ts";
 import type { CommandmentsService } from "./commandments-service.ts";
 import commandmentQuestionsRoutes from "./questions/commandment-questions-routes.ts";
@@ -18,10 +19,12 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
-				response: { 200: Type.Array(Commandment) },
+				response: {
+					200: successResponse(Type.Array(Commandment)),
+				},
 			},
 		},
-		async () => opts.commandments.list(),
+		async () => ({ data: await opts.commandments.list() }),
 	);
 
 	app.get(
@@ -29,10 +32,14 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<
 		{
 			schema: {
 				params: Type.Pick(Commandment, ["number"]),
-				response: { 200: Commandment },
+				response: {
+					200: successResponse(Commandment),
+				},
 			},
 		},
-		async (request) => opts.commandments.getByNumber(request.params.number),
+		async (request) => ({
+			data: await opts.commandments.getByNumber(request.params.number),
+		}),
 	);
 
 	app.register(commandmentQuestionsRoutes, {

@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import prepQuestionsRoutes, {
 	type PrepQuestionsOptions,
 } from "./prep-questions/prep-questions-routes.ts";
@@ -22,25 +23,27 @@ const routes: FastifyPluginAsync<OrderOfPenanceOptions> = async (app, opts) => {
 		{
 			schema: {
 				response: {
-					200: Type.Object({
-						links: Type.Array(OrderOfPenanceLink),
-					}),
+					200: successResponse(
+						Type.Object({ links: Type.Array(OrderOfPenanceLink) }),
+					),
 				},
 			},
 		},
 		async () => ({
-			links: [
-				{
-					rel: "prep-questions",
-					href: "/api/order-of-penance/prep-questions",
-					action: "GET",
-				},
-				{
-					rel: "gospel-sayings",
-					href: "/api/order-of-penance/gospel-sayings",
-					action: "GET",
-				},
-			],
+			data: {
+				links: [
+					{
+						rel: "prep-questions",
+						href: "/api/order-of-penance/prep-questions",
+						action: "GET",
+					},
+					{
+						rel: "gospel-sayings",
+						href: "/api/order-of-penance/gospel-sayings",
+						action: "GET",
+					},
+				],
+			},
 		}),
 	);
 

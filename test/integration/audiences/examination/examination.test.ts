@@ -61,31 +61,32 @@ describe("audiences/examination/examination", () => {
 		const response = await app.inject("/api/audiences/with-exam/examination");
 		assert.equal(response.statusCode, 200);
 		assert.deepEqual(response.json(), {
-			id: 123,
-			audienceKey: "with-exam",
-			title: "Test examination",
+			data: {
+				id: 123,
+				audienceKey: "with-exam",
+				title: "Test examination",
+			},
 		});
 	});
 
 	it("the audience list includes audiences with and without examinations", async () => {
 		const list = await app.inject("/api/audiences");
 		assert.equal(list.statusCode, 200);
-		assert.deepEqual(list.json(), [
-			audienceWithExamination,
-			audienceWithoutExamination,
-		]);
+		assert.deepEqual(list.json(), {
+			data: [audienceWithExamination, audienceWithoutExamination],
+		});
 	});
 
 	it("an audience with an examination is retrieved by key", async () => {
 		const response = await app.inject("/api/audiences/with-exam");
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), audienceWithExamination);
+		assert.deepEqual(response.json(), { data: audienceWithExamination });
 	});
 
 	it("an audience without an examination is retrieved by key", async () => {
 		const response = await app.inject("/api/audiences/without-exam");
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), audienceWithoutExamination);
+		assert.deepEqual(response.json(), { data: audienceWithoutExamination });
 	});
 
 	for (const key of ["missing", "without-exam"]) {

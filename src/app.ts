@@ -4,6 +4,7 @@ import Fastify, {
 	type FastifyInstance,
 	type FastifyServerOptions,
 } from "fastify";
+import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
 import { createAudienceCategoriesRepository } from "./audience-categories/audience-categories-repository.ts";
@@ -38,6 +39,7 @@ import { createSocialTeachingThemeQuestionsRepository } from "./social-teaching-
 import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
 import { createSocialTeachingThemesRepository } from "./social-teaching-themes/social-teaching-themes-repository.ts";
 import { createSocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
+import { successResponse } from "./success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
@@ -135,7 +137,17 @@ export function buildApp({
 	);
 
 	// Outside /api: for the load balancer, not part of the API
-	app.get("/health", async () => ({ status: "ok" }));
+	app.get(
+		"/health",
+		{
+			schema: {
+				response: {
+					200: successResponse(Type.Object({ status: Type.Literal("ok") })),
+				},
+			},
+		},
+		async () => ({ data: { status: "ok" } }),
+	);
 
 	return app;
 }

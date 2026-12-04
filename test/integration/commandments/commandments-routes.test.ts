@@ -63,8 +63,8 @@ describe("commandments/commandments-routes", () => {
 		});
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{ id: 1, commandmentNumber: 3, displayOrder: 1, text: "Have I?" },
-		]);
+		assert.deepEqual(response.json(), {
+			data: [{ id: 1, commandmentNumber: 3, displayOrder: 1, text: "Have I?" }],
+		});
 	});
 });

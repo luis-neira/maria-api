@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { successResponse } from "#src/success-response.ts";
 import dutiesRoutes, { type DutiesOptions } from "./duties/duties-routes.ts";
 import type { ExaminationService } from "./examination-service.ts";
 
@@ -18,15 +19,19 @@ const routes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 			schema: {
 				params: Type.Object({ key: Type.String() }),
 				response: {
-					200: Type.Object({
-						id: Type.Number(),
-						audienceKey: Type.String(),
-						title: Type.String(),
-					}),
+					200: successResponse(
+						Type.Object({
+							id: Type.Number(),
+							audienceKey: Type.String(),
+							title: Type.String(),
+						}),
+					),
 				},
 			},
 		},
-		async (request) => opts.examination.getByAudienceKey(request.params.key),
+		async (request) => ({
+			data: await opts.examination.getByAudienceKey(request.params.key),
+		}),
 	);
 
 	app.register(dutiesRoutes, {
