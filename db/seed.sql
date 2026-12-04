@@ -112,8 +112,8 @@ FROM (VALUES
   (3, 4, 'Have I preserved my senses and my whole body in purity and chastity as a temple of the Holy Spirit destined for resurrection and glory and as a sign of the love which the faithful God has for his people, as is clearly manifest in the Sacrament of Matrimony? Have I debased my flesh by fornication, impurity, unworthy words and thoughts, or disordered desires or actions? Have I indulged my appetites? Have I indulged in readings, conversations, or watched things contrary to Christian and human decency? Have I incited others to sin by my own indecency? Have I kept the moral law in married life?'),
   (3, 5, 'Have I acted contrary to my conscience through fear or hypocrisy?'),
   (3, 6, 'Have I always tried to act truly in the freedom of the children of God, according to the law of the Spirit, or am I the slave of any passion?')
-) AS q (saying_number, display_order, text)
-JOIN order_of_penance_gospel_sayings s ON s.display_order = q.saying_number
+) AS q (saying_display_order, display_order, text)
+JOIN order_of_penance_gospel_sayings s ON s.display_order = q.saying_display_order
 ON CONFLICT (order_of_penance_gospel_saying_id, display_order) DO UPDATE SET text = excluded.text;
 
 -- Source: Supplementary Questions to Examine Conscience in Light of Catholic Social Teaching.

@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 
 import { PGlite } from "@electric-sql/pglite";
+
+import { migrateUpTo } from "./migration-helpers.ts";
 
 describe("Commandment number key migration", () => {
 	const db = new PGlite();
 
 	before(async () => {
-		for (const file of (await readdir("db/migrations"))
-			.filter((name) => name.endsWith(".sql") && name < "00024")
-			.sort()) {
-			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-		}
+		await migrateUpTo(db, "00024");
 		// Ids differ from numbers on purpose, so a wrong mapping shows up.
 		await db.exec(`
 			INSERT INTO commandments (number, text) VALUES (5, 'Fifth'), (2, 'Second');

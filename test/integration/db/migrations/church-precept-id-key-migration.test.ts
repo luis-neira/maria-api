@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 
 import { PGlite } from "@electric-sql/pglite";
+
+import { migrateUpTo } from "./migration-helpers.ts";
 
 describe("Church precept id key migration", () => {
 	const db = new PGlite();
 
 	before(async () => {
-		for (const file of (await readdir("db/migrations"))
-			.filter((name) => name.endsWith(".sql") && name < "00025")
-			.sort()) {
-			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-		}
+		await migrateUpTo(db, "00025");
 		// Ids differ from numbers on purpose, so a wrong mapping shows up.
 		await db.exec(`
 			INSERT INTO church_precepts (number, text) VALUES (3, 'Third'), (1, 'First');

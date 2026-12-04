@@ -7,9 +7,11 @@ export function createChurchPreceptQuestionsService(
 	return {
 		async listByChurchPreceptId(id: number) {
 			const questions = await repository.findByChurchPreceptId(id);
+
 			if (questions === undefined) {
 				throw new AppError("NOT_FOUND", `Church Precept ${id} not found.`);
 			}
+
 			return questions;
 		},
 	};

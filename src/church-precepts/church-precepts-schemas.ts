@@ -4,7 +4,7 @@ import { PositiveInt32 } from "../schemas.ts";
 
 export const ChurchPrecept = Type.Object({
 	id: PositiveInt32,
-	displayOrder: Type.Integer(),
+	displayOrder: PositiveInt32,
 	text: Type.String(),
 });
 

@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 
 import { PGlite } from "@electric-sql/pglite";
+
+import { migrateUpTo } from "./migration-helpers.ts";
 
 describe("Gospel saying id key migration", () => {
 	const db = new PGlite();
 
 	before(async () => {
-		for (const file of (await readdir("db/migrations"))
-			.filter((name) => name.endsWith(".sql") && name < "00026")
-			.sort()) {
-			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
-		}
+		await migrateUpTo(db, "00026");
 		// Inserted out of order, so ids differ from numbers.
 		await db.exec(`
 			INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES
