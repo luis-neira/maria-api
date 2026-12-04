@@ -12,7 +12,7 @@ Name each entity in the singular using the domain terms in `GLOSSARY.md`. Name i
 | Commandment Examination question           | `commandment_questions`           |
 | Order of Penance Gospel saying             | `order_of_penance_gospel_sayings` |
 | Social Teaching theme                      | `social_teaching_themes`          |
-| Social Teaching theme Examination question | `social_teaching_theme_questions` |
+| Social Teaching theme Examination question | `social_teaching_questions`       |
 | Audience examination Duty                  | `audience_examination_duties`     |
 
 The application is Catholic, so omit `catholic` from Social Teaching table names.
