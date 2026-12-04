@@ -29,4 +29,16 @@ Name a foreign key column after the full singular name of the referenced table f
 
 ## Constraints, indexes, and sequences
 
-Use short, descriptive names for constraints, such as `duty_fkey`. Constraint names must be unique within their table. Index and sequence names must be unique within their schema; add a table-specific prefix when needed. Keep names within PostgreSQL's default 63-byte identifier limit rather than relying on automatic truncation.
+Use lowercase snake case and full words for constraint names:
+
+| Constraint     | Pattern                 | Example                                    |
+| -------------- | ----------------------- | ------------------------------------------ |
+| Primary key    | `<table>_pkey`          | `order_of_penance_questions_pkey`          |
+| Foreign key    | `<relationship>_fkey`   | `duty_fkey`                                |
+| Unique         | `<table>_<purpose>_key` | `audience_examination_questions_order_key` |
+| Check          | `<column>_<rule>`       | `display_order_positive`, `text_not_empty` |
+| Named not-null | `<column>_not_null`     | `display_order_not_null`                   |
+
+Choose a purpose or rule that describes the actual definition. Constraint names must be unique within their table. Primary and unique constraints have backing indexes, so their names must also be unique among all relations in the schema. Index and sequence names must be unique within their schema. Keep identifiers within PostgreSQL's default 63-byte limit without truncation; choose clear purpose words when needed. PostgreSQL versions before 18 do not expose not-null constraints as named entries in `pg_constraint`.
+
+Constraint names can appear in database errors and external operational tooling. Check those consumers and the target database catalog before deploying a rename.

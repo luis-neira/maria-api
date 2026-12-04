@@ -100,12 +100,12 @@ describe("db/migrations/audience-migration", () => {
 
 		after(() => db.close());
 
-		it("married and single audiences have their lay-state responsibilities once each", async () => {
+		it("married and single audiences have their lay-state duties once each", async () => {
 			const result = await db.query(`
 			SELECT a.key, c.key AS category, r.display_order
 			FROM audiences a JOIN audience_categories c ON c.key = a.audience_category_key
 			LEFT JOIN audience_examinations e ON e.audience_key = a.key
-			LEFT JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id
+			LEFT JOIN audience_examination_duties r ON r.audience_examination_id = e.id
 			WHERE a.key IN ('married', 'single')
 			ORDER BY a.key, r.display_order
 		`);
@@ -121,29 +121,29 @@ describe("db/migrations/audience-migration", () => {
 			]);
 		});
 
-		it("every seeded married and single responsibility has questions", async () => {
-			const responsibilitiesWithoutQuestions = await db.query(`
+		it("every seeded married and single duty has questions", async () => {
+			const dutiesWithoutQuestions = await db.query(`
 			SELECT a.key, r.display_order
 			FROM audiences a
 			JOIN audience_examinations e ON e.audience_key = a.key
-			JOIN audience_examination_responsibilities r ON r.audience_examination_id = e.id
+			JOIN audience_examination_duties r ON r.audience_examination_id = e.id
 			WHERE a.key IN ('married', 'single')
 			AND NOT EXISTS (
-				SELECT 1 FROM audience_examination_responsibility_questions q
-				WHERE q.audience_examination_responsibility_id = r.id
+				SELECT 1 FROM audience_examination_questions q
+				WHERE q.audience_examination_duty_id = r.id
 			)
 		`);
 
-			assert.deepEqual(responsibilitiesWithoutQuestions.rows, []);
+			assert.deepEqual(dutiesWithoutQuestions.rows, []);
 		});
 
 		it("no table or constraint keeps a pre-rename audience name", async () => {
 			const oldNames = await db.query(`
 			SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace
-			AND (relname LIKE 'audience_groups%' OR relname LIKE 'audience_examination_questions%')
+			AND (relname LIKE 'audience_groups%')
 			UNION ALL
 			SELECT conname FROM pg_constraint WHERE connamespace = 'public'::regnamespace
-			AND (conname LIKE 'audience_groups%' OR conname LIKE 'audience_examination_questions%' OR conname LIKE 'audiences_group_key%')
+			AND (conname LIKE 'audience_groups%' OR conname LIKE 'audiences_group_key%')
 		`);
 
 			assert.deepEqual(oldNames.rows, []);
