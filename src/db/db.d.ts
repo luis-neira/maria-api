@@ -55,14 +55,13 @@ export interface ChurchPrecepts {
 }
 
 export interface CommandmentQuestions {
-	commandmentId: number;
+	commandmentNumber: number;
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
 }
 
 export interface Commandments {
-	id: Generated<number>;
 	number: number;
 	text: string;
 }
