@@ -1,6 +1,7 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
+import type { GospelSayingQuestionsDao as GospelSayingQuestionsDaoContract } from "./gospel-saying-questions-service.ts";
 
 export function createGospelSayingQuestionsDao(db: Conn) {
 	return {
@@ -29,7 +30,7 @@ export function createGospelSayingQuestionsDao(db: Conn) {
 				.executeTakeFirst();
 			return saying?.questions;
 		},
-	};
+	} satisfies GospelSayingQuestionsDaoContract;
 }
 export type GospelSayingQuestionsDao = ReturnType<
 	typeof createGospelSayingQuestionsDao

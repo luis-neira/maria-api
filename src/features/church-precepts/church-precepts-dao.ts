@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import type { ChurchPreceptsDao as ChurchPreceptsDaoContract } from "./church-precepts-service.ts";
 
 export function createChurchPreceptsDao(db: Conn) {
 	return {
@@ -16,7 +17,7 @@ export function createChurchPreceptsDao(db: Conn) {
 				.where("id", "=", id)
 				.executeTakeFirst();
 		},
-	};
+	} satisfies ChurchPreceptsDaoContract;
 }
 
 export type ChurchPreceptsDao = ReturnType<typeof createChurchPreceptsDao>;

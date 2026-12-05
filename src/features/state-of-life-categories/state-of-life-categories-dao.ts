@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import type { StateOfLifeCategoriesDao as StateOfLifeCategoriesDaoContract } from "./state-of-life-categories-service.ts";
 
 export function createStateOfLifeCategoriesDao(db: Conn) {
 	return {
@@ -14,7 +15,7 @@ export function createStateOfLifeCategoriesDao(db: Conn) {
 				.selectAll()
 				.where("key", "=", key)
 				.executeTakeFirst(),
-	};
+	} satisfies StateOfLifeCategoriesDaoContract;
 }
 
 export type StateOfLifeCategoriesDao = ReturnType<

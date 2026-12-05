@@ -1,5 +1,15 @@
 import { AppError } from "#shared/errors.ts";
-import type { ChurchPreceptsDao } from "./church-precepts-dao.ts";
+
+type ChurchPrecept = {
+	id: number;
+	displayOrder: number;
+	text: string;
+};
+
+export interface ChurchPreceptsDao {
+	findAll(): Promise<ChurchPrecept[]>;
+	findById(id: number): Promise<ChurchPrecept | undefined>;
+}
 
 export function createChurchPreceptsService(dao: ChurchPreceptsDao) {
 	return {

@@ -1,5 +1,15 @@
 import { AppError } from "#shared/errors.ts";
-import type { GospelSayingQuestionsDao } from "./gospel-saying-questions-dao.ts";
+
+type GospelSayingQuestion = {
+	id: number;
+	orderOfPenanceGospelSayingId: number;
+	displayOrder: number;
+	text: string;
+};
+
+export interface GospelSayingQuestionsDao {
+	findByGospelSayingId(id: number): Promise<GospelSayingQuestion[] | undefined>;
+}
 
 export function createGospelSayingQuestionsService(
 	dao: GospelSayingQuestionsDao,

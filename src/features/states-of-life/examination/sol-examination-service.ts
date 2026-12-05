@@ -1,5 +1,14 @@
 import { AppError } from "#shared/errors.ts";
-import type { SolExaminationDao } from "./sol-examination-dao.ts";
+
+type StateOfLifeExamination = {
+	id: number;
+	stateOfLifeKey: string;
+	title: string;
+};
+
+export interface SolExaminationDao {
+	getByStateOfLifeKey(key: string): Promise<StateOfLifeExamination | undefined>;
+}
 
 export function createSolExaminationService(dao: SolExaminationDao) {
 	return {

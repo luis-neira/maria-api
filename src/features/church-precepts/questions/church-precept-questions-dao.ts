@@ -1,6 +1,7 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
+import type { ChurchPreceptQuestionsDao as ChurchPreceptQuestionsDaoContract } from "./church-precept-questions-service.ts";
 
 export function createChurchPreceptQuestionsDao(db: Conn) {
 	return {
@@ -21,7 +22,7 @@ export function createChurchPreceptQuestionsDao(db: Conn) {
 
 			return precept?.questions;
 		},
-	};
+	} satisfies ChurchPreceptQuestionsDaoContract;
 }
 
 export type ChurchPreceptQuestionsDao = ReturnType<

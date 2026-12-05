@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import type { CommandmentsDao as CommandmentsDaoContract } from "./commandments-service.ts";
 
 export function createCommandmentsDao(db: Conn) {
 	return {
@@ -16,7 +17,7 @@ export function createCommandmentsDao(db: Conn) {
 				.where("number", "=", number)
 				.executeTakeFirst();
 		},
-	};
+	} satisfies CommandmentsDaoContract;
 }
 
 export type CommandmentsDao = ReturnType<typeof createCommandmentsDao>;

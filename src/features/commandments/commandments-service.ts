@@ -1,5 +1,14 @@
 import { AppError } from "#shared/errors.ts";
-import type { CommandmentsDao } from "./commandments-dao.ts";
+
+type Commandment = {
+	number: number;
+	text: string;
+};
+
+export interface CommandmentsDao {
+	findAll(): Promise<Commandment[]>;
+	findByCommandmentNumber(number: number): Promise<Commandment | undefined>;
+}
 
 export function createCommandmentsService(dao: CommandmentsDao) {
 	return {

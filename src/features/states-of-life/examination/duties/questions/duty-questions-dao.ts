@@ -1,6 +1,7 @@
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
+import type { DutyQuestionsDao as DutyQuestionsDaoContract } from "./duty-questions-service.ts";
 
 export function createDutyQuestionsDao(db: Conn) {
 	return {
@@ -31,7 +32,7 @@ export function createDutyQuestionsDao(db: Conn) {
 
 			return duty?.questions;
 		},
-	};
+	} satisfies DutyQuestionsDaoContract;
 }
 
 export type DutyQuestionsDao = ReturnType<typeof createDutyQuestionsDao>;

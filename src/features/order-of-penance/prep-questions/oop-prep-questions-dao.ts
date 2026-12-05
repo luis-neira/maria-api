@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import type { OopPrepQuestionsDao as OopPrepQuestionsDaoContract } from "./oop-prep-questions-service.ts";
 
 export function createOopPrepQuestionsDao(db: Conn) {
 	return {
@@ -9,7 +10,7 @@ export function createOopPrepQuestionsDao(db: Conn) {
 				.orderBy("displayOrder")
 				.execute();
 		},
-	};
+	} satisfies OopPrepQuestionsDaoContract;
 }
 
 export type OopPrepQuestionsDao = ReturnType<typeof createOopPrepQuestionsDao>;

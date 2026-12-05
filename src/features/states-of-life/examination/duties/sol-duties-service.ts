@@ -1,5 +1,16 @@
 import { AppError } from "#shared/errors.ts";
-import type { SolDutiesDao } from "./sol-duties-dao.ts";
+
+type Duty = {
+	id: number;
+	stateOfLifeExaminationId: number;
+	displayOrder: number;
+	title: string;
+};
+
+export interface SolDutiesDao {
+	getByStateOfLifeKeyAndId(key: string, id: number): Promise<Duty | undefined>;
+	listByStateOfLifeKey(key: string): Promise<Duty[] | undefined>;
+}
 
 export function createSolDutiesService(dao: SolDutiesDao) {
 	return {

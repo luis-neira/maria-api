@@ -1,4 +1,5 @@
 import type { Conn } from "#db/types.ts";
+import type { GospelSayingsDao as GospelSayingsDaoContract } from "./gospel-sayings-service.ts";
 
 export function createGospelSayingsDao(db: Conn) {
 	return {
@@ -16,6 +17,6 @@ export function createGospelSayingsDao(db: Conn) {
 				.where("id", "=", id)
 				.executeTakeFirst();
 		},
-	};
+	} satisfies GospelSayingsDaoContract;
 }
 export type GospelSayingsDao = ReturnType<typeof createGospelSayingsDao>;

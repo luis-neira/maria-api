@@ -1,5 +1,15 @@
 import { AppError } from "#shared/errors.ts";
-import type { SocialTeachingThemeQuestionsDao } from "./social-teaching-theme-questions-dao.ts";
+
+type SocialTeachingQuestion = {
+	id: number;
+	socialTeachingThemeId: number;
+	displayOrder: number;
+	text: string;
+};
+
+export interface SocialTeachingThemeQuestionsDao {
+	findByThemeId(id: number): Promise<SocialTeachingQuestion[] | undefined>;
+}
 
 export function createSocialTeachingThemeQuestionsService(
 	dao: SocialTeachingThemeQuestionsDao,

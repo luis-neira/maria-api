@@ -1,5 +1,14 @@
 import { AppError } from "#shared/errors.ts";
-import type { CategoryStatesOfLifeDao } from "./category-states-of-life-dao.ts";
+
+type StateOfLife = {
+	key: string;
+	stateOfLifeCategoryKey: string;
+	title: string;
+};
+
+export interface CategoryStatesOfLifeDao {
+	listByCategoryKey(key: string): Promise<StateOfLife[] | undefined>;
+}
 
 export function createCategoryStatesOfLifeService(
 	dao: CategoryStatesOfLifeDao,

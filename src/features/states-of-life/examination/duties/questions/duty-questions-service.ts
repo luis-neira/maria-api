@@ -1,5 +1,18 @@
 import { AppError } from "#shared/errors.ts";
-import type { DutyQuestionsDao } from "./duty-questions-dao.ts";
+
+type DutyQuestion = {
+	id: number;
+	stateOfLifeExaminationDutyId: number;
+	displayOrder: number;
+	text: string;
+};
+
+export interface DutyQuestionsDao {
+	listByStateOfLifeKeyAndDutyId(
+		key: string,
+		id: number,
+	): Promise<DutyQuestion[] | undefined>;
+}
 
 export function createDutyQuestionsService(dao: DutyQuestionsDao) {
 	return {
