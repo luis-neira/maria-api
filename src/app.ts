@@ -1,9 +1,13 @@
+import { createRequire } from "node:module";
+
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import Fastify, {
 	type FastifyInstance,
+	type FastifyPluginCallback,
 	type FastifyServerOptions,
 } from "fastify";
+import type { FastifyOverviewOptions } from "fastify-overview";
 import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
@@ -45,7 +49,12 @@ import { createSuccessSchema } from "./success-response.ts";
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
 	corsAllowedOrigins?: string;
+	enableOverview: boolean;
 }
+
+type FatifyOverview = FastifyPluginCallback<FastifyOverviewOptions>;
+
+const req = createRequire(import.meta.url);
 
 export function buildApp({
 	databaseUrl,
@@ -54,6 +63,24 @@ export function buildApp({
 }: AppOptions) {
 	const origins = parseCorsOrigins(corsAllowedOrigins);
 	const app = Fastify(fastifyOpts);
+
+	if (fastifyOpts.enableOverview) {
+		const overview: FatifyOverview = req("fastify-overview");
+		app.register(overview, {
+			exposeRoute: true,
+		});
+
+		app.addHook("onRoute", (routeOptions) => {
+			if (
+				routeOptions.url === "/fastify-overview-ui" ||
+				routeOptions.url.startsWith("/fastify-overview-ui/")
+			) {
+				routeOptions.helmet = {
+					contentSecurityPolicy: false,
+				};
+			}
+		});
+	}
 
 	// Set at the root, so every plugin inherits them
 	app.setErrorHandler(errorHandler);
@@ -66,6 +93,10 @@ export function buildApp({
 		},
 		strictTransportSecurity: false,
 	});
+
+	if (fastifyOpts.enableOverview) {
+		app.register(req("fastify-overview-ui"));
+	}
 
 	app.register(cors, {
 		delegator: (request, callback) => {

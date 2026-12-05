@@ -52,7 +52,7 @@ describe("states-of-life/examination/examination", () => {
 		await db.exec(
 			"INSERT INTO state_of_life_examinations (id, state_of_life_key, title) OVERRIDING SYSTEM VALUE VALUES (123, 'with-exam', 'Test examination')",
 		);
-		app = buildApp({ databaseUrl: url });
+		app = buildApp({ databaseUrl: url, enableOverview: false });
 	});
 
 	after(async () => {

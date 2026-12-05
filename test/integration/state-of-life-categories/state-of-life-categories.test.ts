@@ -39,7 +39,7 @@ describe("state-of-life-categories/state-of-life-categories", () => {
 		await db.exec(
 			"INSERT INTO state_of_life_examinations (state_of_life_key, title) VALUES ('a-person', 'Examination')",
 		);
-		app = buildApp({ databaseUrl: url });
+		app = buildApp({ databaseUrl: url, enableOverview: false });
 	});
 
 	after(async () => {

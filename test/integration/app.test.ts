@@ -46,7 +46,7 @@ describe("app", () => {
 
 	// The same options server.ts would build from the environment
 	function createApp(opts: Partial<AppOptions> = {}) {
-		return buildApp({ databaseUrl, ...opts });
+		return buildApp({ databaseUrl, enableOverview: false, ...opts });
 	}
 
 	before(async () => {

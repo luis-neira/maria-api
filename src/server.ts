@@ -13,6 +13,7 @@ const app = buildApp({
 	databaseUrl: required("DATABASE_URL"),
 	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
 	logger: true,
+	enableOverview: process.env.FASTIFY_OVERVIEW === "enabled",
 });
 
 closeWithGrace(async ({ signal, err }) => {
@@ -35,7 +36,8 @@ try {
 			plugins: () => console.error(app.printPlugins()),
 		};
 
-		const printer = printerMap[process.env.TREE as keyof typeof printerMap];
+		const printer =
+			printerMap[process.env.FASTIFY_TREE as keyof typeof printerMap];
 
 		printer?.();
 	});

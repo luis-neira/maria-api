@@ -43,7 +43,7 @@ describe("states-of-life/examination/duties/duties", () => {
 		await db.exec(
 			"INSERT INTO state_of_life_examination_duties (id, state_of_life_examination_id, display_order, title) OVERRIDING SYSTEM VALUE VALUES (11, 123, 2, 'Second'), (12, 123, 1, 'First')",
 		);
-		app = buildApp({ databaseUrl: url });
+		app = buildApp({ databaseUrl: url, enableOverview: false });
 	});
 
 	after(async () => {
