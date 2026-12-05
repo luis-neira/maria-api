@@ -14,8 +14,14 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description: "Returns the full list of States of life.",
+				tags: ["states-of-life"],
+				summary: "Get all States of life",
 				response: {
-					200: createSuccessSchema(Type.Array(StateOfLife)),
+					200: {
+						description: "List of all States of life",
+						...createSuccessSchema(Type.Array(StateOfLife)),
+					},
 				},
 			},
 		},
@@ -26,9 +32,15 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/:key",
 		{
 			schema: {
+				description: "Returns the State of life with the given key.",
+				tags: ["states-of-life"],
+				summary: "Get a State of life",
 				params: Type.Pick(StateOfLife, ["key"]),
 				response: {
-					200: createSuccessSchema(StateOfLife),
+					200: {
+						description: "The requested State of life",
+						...createSuccessSchema(StateOfLife),
+					},
 				},
 			},
 		},

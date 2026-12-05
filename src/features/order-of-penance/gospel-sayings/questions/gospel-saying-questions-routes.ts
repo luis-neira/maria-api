@@ -12,11 +12,18 @@ const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Examination questions grouped under the given Gospel saying.",
+				tags: ["order-of-penance"],
+				summary: "Get the Examination questions of a Gospel saying",
 				params: Type.Pick(GospelSayingQuestion, [
 					"orderOfPenanceGospelSayingId",
 				]),
 				response: {
-					200: createSuccessSchema(Type.Array(GospelSayingQuestion)),
+					200: {
+						description: "List of Examination questions for the Gospel saying",
+						...createSuccessSchema(Type.Array(GospelSayingQuestion)),
+					},
 				},
 			},
 		},

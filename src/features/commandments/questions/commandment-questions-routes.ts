@@ -13,9 +13,16 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Examination questions that belong to the given Commandment.",
+				tags: ["commandments"],
+				summary: "Get the Examination questions of a Commandment",
 				params: Type.Pick(Commandment, ["number"]),
 				response: {
-					200: createSuccessSchema(Type.Array(CommandmentQuestion)),
+					200: {
+						description: "List of Examination questions for the Commandment",
+						...createSuccessSchema(Type.Array(CommandmentQuestion)),
+					},
 				},
 			},
 		},

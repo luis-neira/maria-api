@@ -12,11 +12,19 @@ const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Examination questions that belong to the given Social Teaching theme.",
+				tags: ["social-teaching-themes"],
+				summary: "Get the Examination questions of a Social Teaching theme",
 				params: Type.Pick(SocialTeachingThemeQuestion, [
 					"socialTeachingThemeId",
 				]),
 				response: {
-					200: createSuccessSchema(Type.Array(SocialTeachingThemeQuestion)),
+					200: {
+						description:
+							"List of Examination questions for the Social Teaching theme",
+						...createSuccessSchema(Type.Array(SocialTeachingThemeQuestion)),
+					},
 				},
 			},
 		},

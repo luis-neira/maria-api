@@ -13,21 +13,28 @@ const dutyQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the ordered Examination questions under the given Duty of a State of life examination.",
+				tags: ["states-of-life"],
+				summary: "Get the Examination questions of a Duty",
 				params: Type.Object({
 					key: Type.String(),
 					dutyId: PositiveInt32,
 				}),
 				response: {
-					200: createSuccessSchema(
-						Type.Array(
-							Type.Object({
-								id: Type.Integer(),
-								stateOfLifeExaminationDutyId: Type.Integer(),
-								displayOrder: Type.Integer(),
-								text: Type.String(),
-							}),
+					200: {
+						description: "List of Examination questions for the Duty",
+						...createSuccessSchema(
+							Type.Array(
+								Type.Object({
+									id: Type.Integer(),
+									stateOfLifeExaminationDutyId: Type.Integer(),
+									displayOrder: Type.Integer(),
+									text: Type.String(),
+								}),
+							),
 						),
-					),
+					},
 				},
 			},
 		},

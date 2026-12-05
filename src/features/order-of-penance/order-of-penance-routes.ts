@@ -13,8 +13,15 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns links to the Prep questions and Gospel sayings of the Order of Penance form.",
+				tags: ["order-of-penance"],
+				summary: "Get the Order of Penance form",
 				response: {
-					200: createSuccessSchema(),
+					200: {
+						description: "Links to the Prep questions and Gospel sayings",
+						...createSuccessSchema(),
+					},
 				},
 			},
 		},

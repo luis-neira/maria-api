@@ -13,15 +13,22 @@ const solExaminationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the State of life examination for the given State of life.",
+				tags: ["states-of-life"],
+				summary: "Get the examination of a State of life",
 				params: Type.Object({ key: Type.String() }),
 				response: {
-					200: createSuccessSchema(
-						Type.Object({
-							id: Type.Number(),
-							stateOfLifeKey: Type.String(),
-							title: Type.String(),
-						}),
-					),
+					200: {
+						description: "The State of life examination",
+						...createSuccessSchema(
+							Type.Object({
+								id: Type.Number(),
+								stateOfLifeKey: Type.String(),
+								title: Type.String(),
+							}),
+						),
+					},
 				},
 			},
 		},

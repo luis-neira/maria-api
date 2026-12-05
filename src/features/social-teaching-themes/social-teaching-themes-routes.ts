@@ -13,8 +13,14 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description: "Returns the full list of Social Teaching themes.",
+				tags: ["social-teaching-themes"],
+				summary: "Get all Social Teaching themes",
 				response: {
-					200: createSuccessSchema(Type.Array(SocialTeachingTheme)),
+					200: {
+						description: "List of all Social Teaching themes",
+						...createSuccessSchema(Type.Array(SocialTeachingTheme)),
+					},
 				},
 			},
 		},
@@ -26,9 +32,15 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 		"/:id",
 		{
 			schema: {
+				description: "Returns the Social Teaching theme with the given id.",
+				tags: ["social-teaching-themes"],
+				summary: "Get a Social Teaching theme",
 				params: Type.Pick(SocialTeachingTheme, ["id"]),
 				response: {
-					200: createSuccessSchema(SocialTeachingTheme),
+					200: {
+						description: "The requested Social Teaching theme",
+						...createSuccessSchema(SocialTeachingTheme),
+					},
 				},
 			},
 		},

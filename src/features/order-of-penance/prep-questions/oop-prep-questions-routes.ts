@@ -13,8 +13,15 @@ const oopPrepQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Prep questions that open the Order of Penance form.",
+				tags: ["order-of-penance"],
+				summary: "Get all Prep questions",
 				response: {
-					200: createSuccessSchema(Type.Array(OopPrepQuestion)),
+					200: {
+						description: "List of all Prep questions",
+						...createSuccessSchema(Type.Array(OopPrepQuestion)),
+					},
 				},
 			},
 		},

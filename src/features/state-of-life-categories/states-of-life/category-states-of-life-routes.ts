@@ -12,9 +12,16 @@ const categoryStatesOfLifeRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the States of life that belong to the given State of life category.",
+				tags: ["state-of-life-categories"],
+				summary: "Get the States of life in a State of life category",
 				params: Type.Object({ key: Type.String() }),
 				response: {
-					200: createSuccessSchema(Type.Array(StateOfLife)),
+					200: {
+						description: "List of States of life in the State of life category",
+						...createSuccessSchema(Type.Array(StateOfLife)),
+					},
 				},
 			},
 		},

@@ -13,8 +13,14 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description: "Returns the full list of State of life categories.",
+				tags: ["state-of-life-categories"],
+				summary: "Get all State of life categories",
 				response: {
-					200: createSuccessSchema(Type.Array(StateOfLifeCategory)),
+					200: {
+						description: "List of all State of life categories",
+						...createSuccessSchema(Type.Array(StateOfLifeCategory)),
+					},
 				},
 			},
 		},
@@ -26,9 +32,15 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 		"/:key",
 		{
 			schema: {
+				description: "Returns the State of life category with the given key.",
+				tags: ["state-of-life-categories"],
+				summary: "Get a State of life category",
 				params: Type.Pick(StateOfLifeCategory, ["key"]),
 				response: {
-					200: createSuccessSchema(StateOfLifeCategory),
+					200: {
+						description: "The requested State of life category",
+						...createSuccessSchema(StateOfLifeCategory),
+					},
 				},
 			},
 		},

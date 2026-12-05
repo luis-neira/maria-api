@@ -26,9 +26,16 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the ordered Duties of the examination for the given State of life.",
+				tags: ["states-of-life"],
+				summary: "Get the Duties of a State of life examination",
 				params: Type.Object({ key: Type.String() }),
 				response: {
-					200: createSuccessSchema(Type.Array(Duty)),
+					200: {
+						description: "List of Duties in the State of life examination",
+						...createSuccessSchema(Type.Array(Duty)),
+					},
 				},
 			},
 		},
@@ -42,12 +49,19 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/:dutyId",
 		{
 			schema: {
+				description:
+					"Returns the Duty with the given id from the examination for the given State of life.",
+				tags: ["states-of-life"],
+				summary: "Get a Duty",
 				params: Type.Object({
 					key: Type.String(),
 					dutyId: PositiveInt32,
 				}),
 				response: {
-					200: createSuccessSchema(Duty),
+					200: {
+						description: "The requested Duty",
+						...createSuccessSchema(Duty),
+					},
 				},
 			},
 		},

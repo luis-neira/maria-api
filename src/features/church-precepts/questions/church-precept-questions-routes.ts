@@ -12,9 +12,16 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Examination questions that belong to the given Church precept.",
+				tags: ["church-precepts"],
+				summary: "Get the Examination questions of a Church precept",
 				params: Type.Pick(ChurchPreceptQuestion, ["churchPreceptId"]),
 				response: {
-					200: createSuccessSchema(Type.Array(ChurchPreceptQuestion)),
+					200: {
+						description: "List of Examination questions for the Church precept",
+						...createSuccessSchema(Type.Array(ChurchPreceptQuestion)),
+					},
 				},
 			},
 		},

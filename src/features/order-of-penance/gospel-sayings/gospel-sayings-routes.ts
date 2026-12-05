@@ -14,8 +14,15 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description:
+					"Returns the Gospel sayings that head the groups of Examination questions in the Order of Penance form.",
+				tags: ["order-of-penance"],
+				summary: "Get all Gospel sayings",
 				response: {
-					200: createSuccessSchema(Type.Array(GospelSaying)),
+					200: {
+						description: "List of all Gospel sayings",
+						...createSuccessSchema(Type.Array(GospelSaying)),
+					},
 				},
 			},
 		},
@@ -26,9 +33,15 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/:id",
 		{
 			schema: {
+				description: "Returns the Gospel saying with the given id.",
+				tags: ["order-of-penance"],
+				summary: "Get a Gospel saying",
 				params: Type.Pick(GospelSaying, ["id"]),
 				response: {
-					200: createSuccessSchema(GospelSaying),
+					200: {
+						description: "The requested Gospel saying",
+						...createSuccessSchema(GospelSaying),
+					},
 				},
 			},
 		},

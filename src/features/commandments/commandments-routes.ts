@@ -14,8 +14,14 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				description: "Returns the full list of Commandments.",
+				tags: ["commandments"],
+				summary: "Get all Commandments",
 				response: {
-					200: createSuccessSchema(Type.Array(Commandment)),
+					200: {
+						description: "List of all Commandments",
+						...createSuccessSchema(Type.Array(Commandment)),
+					},
 				},
 			},
 		},
@@ -26,9 +32,15 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/:number",
 		{
 			schema: {
+				description: "Returns the Commandment with the given number.",
+				tags: ["commandments"],
+				summary: "Get a Commandment",
 				params: Type.Pick(Commandment, ["number"]),
 				response: {
-					200: createSuccessSchema(Commandment),
+					200: {
+						description: "The requested Commandment",
+						...createSuccessSchema(Commandment),
+					},
 				},
 			},
 		},

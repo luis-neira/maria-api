@@ -14,12 +14,14 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
-				// This is an example!
-				description: "post some data",
-				tags: ["user", "code"],
-				summary: "qwerty",
+				description: "Returns the full list of Church precepts.",
+				tags: ["church-precepts"],
+				summary: "Get all Church precepts",
 				response: {
-					200: createSuccessSchema(Type.Array(ChurchPrecept)),
+					200: {
+						description: "List of all Church precepts",
+						...createSuccessSchema(Type.Array(ChurchPrecept)),
+					},
 				},
 			},
 		},
@@ -30,9 +32,15 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/:id",
 		{
 			schema: {
+				description: "Returns the Church precept with the given id.",
+				tags: ["church-precepts"],
+				summary: "Get a Church precept",
 				params: Type.Pick(ChurchPrecept, ["id"]),
 				response: {
-					200: createSuccessSchema(ChurchPrecept),
+					200: {
+						description: "The requested Church precept",
+						...createSuccessSchema(ChurchPrecept),
+					},
 				},
 			},
 		},
