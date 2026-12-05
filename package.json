@@ -1,5 +1,7 @@
 {
 	"name": "maria-api",
+	"version": "0.0.1",
+	"description": "HTTP API for Catholic examinations of conscience.",
 	"author": "Luis Neira",
 	"repository": {
 		"type": "git"

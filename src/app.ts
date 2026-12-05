@@ -60,6 +60,8 @@ export interface AppOptions extends FastifyServerOptions {
 type FatifyOverview = FastifyPluginCallback<FastifyOverviewOptions>;
 
 const req = createRequire(import.meta.url);
+const pkg: { name: string; description: string; version: string } =
+	req("../package.json");
 
 export function buildApp({
 	databaseUrl,
@@ -103,6 +105,49 @@ export function buildApp({
 
 	if (fastifyOpts.enableOverview) {
 		app.register(Swagger, {
+			openapi: {
+				openapi: "3.0.0",
+				info: {
+					title: pkg.name,
+					description: pkg.description,
+					version: pkg.version,
+				},
+				servers: [
+					{
+						url: "http://localhost:3000",
+						description: "Development server",
+					},
+				],
+				tags: [
+					{
+						name: "commandments",
+						description: "The Ten Commandments in the Catholic numbering.",
+					},
+					{
+						name: "church-precepts",
+						description: "The five obligations the Church places on Catholics.",
+					},
+					{
+						name: "social-teaching-themes",
+						description: "The seven themes of the Church's social teaching.",
+					},
+					{
+						name: "order-of-penance",
+						description:
+							"The Order of Penance form: Prep questions and Gospel sayings.",
+					},
+					{
+						name: "state-of-life-categories",
+						description:
+							"Categories of related States of life, such as the Clerical state.",
+					},
+					{
+						name: "states-of-life",
+						description:
+							"Groups of people an examination may be written for, such as married people or priests.",
+					},
+				],
+			},
 			transform: ({ schema, url }) => ({
 				schema:
 					url === "/json-overview-ui" ? { ...schema, hide: true } : schema,
