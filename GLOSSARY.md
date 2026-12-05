@@ -33,7 +33,7 @@ One of the multiple sayings of the Lord that head groups of Examination question
 _Avoid_: Section, category, group
 
 **Prep question**:
-An opening Examination question in the Order of Penance form about the penitent's approach to the Sacrament of Penance.
+An opening Examination question in the Order of Penance form about the penitent's approach to the Sacrament of Penance, previous confessions, or response to penance.
 
 **Commandment**:
 One of the Ten Commandments in the Catholic numbering, in which the Ninth and Tenth concern coveting. A Commandment groups Examination questions on the duties it describes.
