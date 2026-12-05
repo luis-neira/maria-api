@@ -1,7 +1,7 @@
 import { AppError } from "../errors.ts";
-import type { CommandmentsRepository } from "./commandments-repository.ts";
+import type { CommandmentsDao } from "./commandments-dao.ts";
 
-export function createCommandmentsService(repository: CommandmentsRepository) {
+export function createCommandmentsService(repository: CommandmentsDao) {
 	return {
 		list() {
 			return repository.findAll();

@@ -21,6 +21,7 @@ closeWithGrace(async ({ signal, err }) => {
 	} else {
 		app.log.info(`${signal} received, server closing`);
 	}
+
 	await app.close();
 	app.log.info("Server closed");
 });
@@ -28,14 +29,19 @@ closeWithGrace(async ({ signal, err }) => {
 try {
 	await app.listen({ port: Number(process.env.PORT ?? 3000) });
 
-	if (process.env.SHOW_TREE === "true") {
-		await app.ready(() => {
-			console.error(app.printPlugins());
-			// console.log(app.printRoutes());
-		});
-	}
+	app.ready(() => {
+		const printerMap = {
+			routes: () => console.log(app.printRoutes()),
+			plugins: () => console.error(app.printPlugins()),
+		};
+
+		const printer = printerMap[process.env.TREE as keyof typeof printerMap];
+
+		printer?.();
+	});
 } catch (err) {
 	app.log.error({ err }, "server startup failed");
+
 	try {
 		await app.close();
 	} catch (closeErr) {

@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createAudienceCategoriesRepository(db: Conn) {
+export function createAudienceCategoriesDao(db: Conn) {
 	return {
 		list: () =>
 			db
@@ -17,6 +17,6 @@ export function createAudienceCategoriesRepository(db: Conn) {
 	};
 }
 
-export type AudienceCategoriesRepository = ReturnType<
-	typeof createAudienceCategoriesRepository
+export type AudienceCategoriesDao = ReturnType<
+	typeof createAudienceCategoriesDao
 >;

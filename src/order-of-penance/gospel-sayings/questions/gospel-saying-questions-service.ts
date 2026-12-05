@@ -1,8 +1,8 @@
 import { AppError } from "../../../errors.ts";
-import type { GospelSayingQuestionsRepository } from "./gospel-saying-questions-repository.ts";
+import type { GospelSayingQuestionsDao } from "./gospel-saying-questions-dao.ts";
 
 export function createGospelSayingQuestionsService(
-	repository: GospelSayingQuestionsRepository,
+	repository: GospelSayingQuestionsDao,
 ) {
 	return {
 		async listByGospelSayingId(id: number) {

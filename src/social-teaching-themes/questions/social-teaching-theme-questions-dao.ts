@@ -2,7 +2,7 @@ import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
 
-export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
+export function createSocialTeachingThemeQuestionsDao(db: Conn) {
 	return {
 		async findByThemeId(id: number) {
 			const theme = await db
@@ -24,6 +24,6 @@ export function createSocialTeachingThemeQuestionsRepository(db: Conn) {
 	};
 }
 
-export type SocialTeachingThemeQuestionsRepository = ReturnType<
-	typeof createSocialTeachingThemeQuestionsRepository
+export type SocialTeachingThemeQuestionsDao = ReturnType<
+	typeof createSocialTeachingThemeQuestionsDao
 >;

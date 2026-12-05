@@ -2,7 +2,7 @@ import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
 
-export function createDutyQuestionsRepository(db: Conn) {
+export function createDutyQuestionsDao(db: Conn) {
 	return {
 		async listByAudienceKeyAndDutyId(key: string, id: number) {
 			const duty = await db
@@ -34,6 +34,4 @@ export function createDutyQuestionsRepository(db: Conn) {
 	};
 }
 
-export type DutyQuestionsRepository = ReturnType<
-	typeof createDutyQuestionsRepository
->;
+export type DutyQuestionsDao = ReturnType<typeof createDutyQuestionsDao>;

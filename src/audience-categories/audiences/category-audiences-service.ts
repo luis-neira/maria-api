@@ -1,12 +1,10 @@
 import { AppError } from "../../errors.ts";
-import type { CategoryAudiencesRepository } from "./category-audiences-repository.ts";
+import type { CategoryAudiencesDao } from "./category-audiences-dao.ts";
 
-export function createCategoryAudiencesService(
-	repository: CategoryAudiencesRepository,
-) {
+export function createCategoryAudiencesService(dao: CategoryAudiencesDao) {
 	return {
 		async listByCategoryKey(key: string) {
-			const audiences = await repository.listByCategoryKey(key);
+			const audiences = await dao.listByCategoryKey(key);
 
 			if (!audiences) {
 				throw new AppError("NOT_FOUND", `Audience category ${key} not found.`);

@@ -1,8 +1,8 @@
 import { AppError } from "../../errors.ts";
-import type { ChurchPreceptQuestionsRepository } from "./church-precept-questions-repository.ts";
+import type { ChurchPreceptQuestionsDao } from "./church-precept-questions-dao.ts";
 
 export function createChurchPreceptQuestionsService(
-	repository: ChurchPreceptQuestionsRepository,
+	repository: ChurchPreceptQuestionsDao,
 ) {
 	return {
 		async listByChurchPreceptId(id: number) {

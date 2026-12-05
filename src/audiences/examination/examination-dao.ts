@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createExaminationRepository(db: Conn) {
+export function createExaminationDao(db: Conn) {
 	return {
 		getByAudienceKey: (key: string) =>
 			db
@@ -11,6 +11,4 @@ export function createExaminationRepository(db: Conn) {
 	};
 }
 
-export type ExaminationRepository = ReturnType<
-	typeof createExaminationRepository
->;
+export type ExaminationDao = ReturnType<typeof createExaminationDao>;

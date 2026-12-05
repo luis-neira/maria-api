@@ -1,18 +1,11 @@
 import type { FastifyPluginAsync } from "fastify";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
-import gospelSayingsRoutes, {
-	type GospelSayingsOptions,
-} from "./gospel-sayings/gospel-sayings-routes.ts";
-import prepQuestionsRoutes, {
-	type PrepQuestionsOptions,
-} from "./prep-questions/prep-questions-routes.ts";
+import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
+import prepQuestionsRoutes from "./prep-questions/prep-questions-routes.ts";
 
-export interface OrderOfPenanceOptions
-	extends PrepQuestionsOptions,
-		GospelSayingsOptions {}
-
-const orderOfPenanceRoutes: FastifyPluginAsync<OrderOfPenanceOptions> = async (
+const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 	app,
 	opts,
 ) => {

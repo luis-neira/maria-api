@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createCommandmentsRepository(db: Conn) {
+export function createCommandmentsDao(db: Conn) {
 	return {
 		async findAll() {
 			return db
@@ -19,6 +19,4 @@ export function createCommandmentsRepository(db: Conn) {
 	};
 }
 
-export type CommandmentsRepository = ReturnType<
-	typeof createCommandmentsRepository
->;
+export type CommandmentsDao = ReturnType<typeof createCommandmentsDao>;

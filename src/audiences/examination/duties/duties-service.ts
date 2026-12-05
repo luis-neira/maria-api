@@ -1,7 +1,7 @@
 import { AppError } from "../../../errors.ts";
-import type { DutiesRepository } from "./duties-repository.ts";
+import type { DutiesDao } from "./duties-dao.ts";
 
-export function createDutiesService(repository: DutiesRepository) {
+export function createDutiesService(repository: DutiesDao) {
 	return {
 		async getByAudienceKeyAndId(key: string, id: number) {
 			const duty = await repository.getByAudienceKeyAndId(key, id);

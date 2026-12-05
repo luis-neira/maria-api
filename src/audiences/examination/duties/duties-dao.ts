@@ -2,7 +2,7 @@ import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
 
-export function createDutiesRepository(db: Conn) {
+export function createDutiesDao(db: Conn) {
 	return {
 		getByAudienceKeyAndId(key: string, id: number) {
 			return db
@@ -37,4 +37,4 @@ export function createDutiesRepository(db: Conn) {
 	};
 }
 
-export type DutiesRepository = ReturnType<typeof createDutiesRepository>;
+export type DutiesDao = ReturnType<typeof createDutiesDao>;

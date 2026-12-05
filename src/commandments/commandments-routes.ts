@@ -1,20 +1,15 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { Commandment } from "./commandments-schemas.ts";
-import type { CommandmentsService } from "./commandments-service.ts";
 import commandmentQuestionsRoutes from "./questions/commandment-questions-routes.ts";
-import type { CommandmentQuestionsService } from "./questions/commandment-questions-service.ts";
 
-export interface CommandmentsOptions {
-	commandments: CommandmentsService;
-	commandmentQuestions: CommandmentQuestionsService;
-}
-
-const commandmentsRoutes: FastifyPluginAsyncTypebox<
-	CommandmentsOptions
-> = async (app, opts) => {
+const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+	app,
+	opts,
+) => {
 	app.get(
 		"/",
 		{

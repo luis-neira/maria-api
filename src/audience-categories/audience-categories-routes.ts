@@ -1,20 +1,15 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { AudienceCategory } from "./audience-categories-schemas.ts";
-import type { AudienceCategoriesService } from "./audience-categories-service.ts";
-import categoryAudiencesRoutes, {
-	type CategoryAudiencesOptions,
-} from "./audiences/category-audiences-routes.ts";
+import categoryAudiencesRoutes from "./audiences/category-audiences-routes.ts";
 
-export interface AudienceCategoriesOptions extends CategoryAudiencesOptions {
-	audienceCategories: AudienceCategoriesService;
-}
-
-const audienceCategoriesRoutes: FastifyPluginAsyncTypebox<
-	AudienceCategoriesOptions
-> = async (app, opts) => {
+const audienceCategoriesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+	app,
+	opts,
+) => {
 	app.get(
 		"/",
 		{
@@ -43,8 +38,9 @@ const audienceCategoriesRoutes: FastifyPluginAsyncTypebox<
 	);
 
 	app.register(categoryAudiencesRoutes, {
+		...opts,
 		prefix: "/:key/audiences",
-		categoryAudiences: opts.categoryAudiences,
+		// categoryAudiences: opts.categoryAudiences,
 	});
 };
 

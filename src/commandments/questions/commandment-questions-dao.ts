@@ -2,7 +2,7 @@ import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import type { Conn } from "#db/types.ts";
 
-export function createCommandmentQuestionsRepository(db: Conn) {
+export function createCommandmentQuestionsDao(db: Conn) {
 	return {
 		async findByCommandmentNumber(number: number) {
 			const commandment = await db
@@ -24,6 +24,6 @@ export function createCommandmentQuestionsRepository(db: Conn) {
 	};
 }
 
-export type CommandmentQuestionsRepository = ReturnType<
-	typeof createCommandmentQuestionsRepository
+export type CommandmentQuestionsDao = ReturnType<
+	typeof createCommandmentQuestionsDao
 >;

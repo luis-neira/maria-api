@@ -7,37 +7,37 @@ import Fastify, {
 import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
-import { createAudienceCategoriesRepository } from "./audience-categories/audience-categories-repository.ts";
+import { createAudienceCategoriesDao } from "./audience-categories/audience-categories-dao.ts";
 import { createAudienceCategoriesService } from "./audience-categories/audience-categories-service.ts";
-import { createCategoryAudiencesRepository } from "./audience-categories/audiences/category-audiences-repository.ts";
+import { createCategoryAudiencesDao } from "./audience-categories/audiences/category-audiences-dao.ts";
 import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
-import { createAudiencesRepository } from "./audiences/audiences-repository.ts";
+import { createAudiencesDao } from "./audiences/audiences-dao.ts";
 import { createAudiencesService } from "./audiences/audiences-service.ts";
-import { createDutiesRepository } from "./audiences/examination/duties/duties-repository.ts";
+import { createDutiesDao } from "./audiences/examination/duties/duties-dao.ts";
 import { createDutiesService } from "./audiences/examination/duties/duties-service.ts";
-import { createDutyQuestionsRepository } from "./audiences/examination/duties/questions/questions-repository.ts";
+import { createDutyQuestionsDao } from "./audiences/examination/duties/questions/questions-dao.ts";
 import { createDutyQuestionsService } from "./audiences/examination/duties/questions/questions-service.ts";
-import { createExaminationRepository } from "./audiences/examination/examination-repository.ts";
+import { createExaminationDao } from "./audiences/examination/examination-dao.ts";
 import { createExaminationService } from "./audiences/examination/examination-service.ts";
-import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
+import { createChurchPreceptsDao } from "./church-precepts/church-precepts-dao.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
-import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
+import { createChurchPreceptQuestionsDao } from "./church-precepts/questions/church-precept-questions-dao.ts";
 import { createChurchPreceptQuestionsService } from "./church-precepts/questions/church-precept-questions-service.ts";
-import { createCommandmentsRepository } from "./commandments/commandments-repository.ts";
+import { createCommandmentsDao } from "./commandments/commandments-dao.ts";
 import { createCommandmentsService } from "./commandments/commandments-service.ts";
-import { createCommandmentQuestionsRepository } from "./commandments/questions/commandment-questions-repository.ts";
+import { createCommandmentQuestionsDao } from "./commandments/questions/commandment-questions-dao.ts";
 import { createCommandmentQuestionsService } from "./commandments/questions/commandment-questions-service.ts";
-import { createGospelSayingsRepository } from "./order-of-penance/gospel-sayings/gospel-sayings-repository.ts";
+import { createGospelSayingsDao } from "./order-of-penance/gospel-sayings/gospel-sayings-dao.ts";
 import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
-import { createGospelSayingQuestionsRepository } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-repository.ts";
+import { createGospelSayingQuestionsDao } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
 import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createPrepQuestionsRepository } from "./order-of-penance/prep-questions/prep-questions-repository.ts";
+import { createPrepQuestionsDao } from "./order-of-penance/prep-questions/prep-questions-dao.ts";
 import { createPrepQuestionsService } from "./order-of-penance/prep-questions/prep-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
-import { createSocialTeachingThemeQuestionsRepository } from "./social-teaching-themes/questions/social-teaching-theme-questions-repository.ts";
+import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
 import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
-import { createSocialTeachingThemesRepository } from "./social-teaching-themes/social-teaching-themes-repository.ts";
+import { createSocialTeachingThemesDao } from "./social-teaching-themes/social-teaching-themes-dao.ts";
 import { createSocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
 import { createSuccessSchema } from "./success-response.ts";
 
@@ -88,41 +88,33 @@ export function buildApp({
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
 			audienceCategories: createAudienceCategoriesService(
-				createAudienceCategoriesRepository(db),
+				createAudienceCategoriesDao(db),
 			),
 			categoryAudiences: createCategoryAudiencesService(
-				createCategoryAudiencesRepository(db),
+				createCategoryAudiencesDao(db),
 			),
-			audiences: createAudiencesService(createAudiencesRepository(db)),
-			examination: createExaminationService(createExaminationRepository(db)),
-			duties: createDutiesService(createDutiesRepository(db)),
-			dutyQuestions: createDutyQuestionsService(
-				createDutyQuestionsRepository(db),
-			),
-			gospelSayings: createGospelSayingsService(
-				createGospelSayingsRepository(db),
-			),
+			audiences: createAudiencesService(createAudiencesDao(db)),
+			examination: createExaminationService(createExaminationDao(db)),
+			duties: createDutiesService(createDutiesDao(db)),
+			dutyQuestions: createDutyQuestionsService(createDutyQuestionsDao(db)),
+			gospelSayings: createGospelSayingsService(createGospelSayingsDao(db)),
 			gospelSayingQuestions: createGospelSayingQuestionsService(
-				createGospelSayingQuestionsRepository(db),
+				createGospelSayingQuestionsDao(db),
 			),
-			prepQuestions: createPrepQuestionsService(
-				createPrepQuestionsRepository(db),
-			),
+			prepQuestions: createPrepQuestionsService(createPrepQuestionsDao(db)),
 			socialTeachingThemes: createSocialTeachingThemesService(
-				createSocialTeachingThemesRepository(db),
+				createSocialTeachingThemesDao(db),
 			),
 			socialTeachingThemeQuestions: createSocialTeachingThemeQuestionsService(
-				createSocialTeachingThemeQuestionsRepository(db),
+				createSocialTeachingThemeQuestionsDao(db),
 			),
-			commandments: createCommandmentsService(createCommandmentsRepository(db)),
+			commandments: createCommandmentsService(createCommandmentsDao(db)),
 			commandmentQuestions: createCommandmentQuestionsService(
-				createCommandmentQuestionsRepository(db),
+				createCommandmentQuestionsDao(db),
 			),
-			churchPrecepts: createChurchPreceptsService(
-				createChurchPreceptsRepository(db),
-			),
+			churchPrecepts: createChurchPreceptsService(createChurchPreceptsDao(db)),
 			churchPreceptQuestions: createChurchPreceptQuestionsService(
-				createChurchPreceptQuestionsRepository(db),
+				createChurchPreceptQuestionsDao(db),
 			),
 		};
 	};

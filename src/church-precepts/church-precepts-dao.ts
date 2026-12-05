@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createChurchPreceptsRepository(db: Conn) {
+export function createChurchPreceptsDao(db: Conn) {
 	return {
 		async findAll() {
 			return db
@@ -19,6 +19,4 @@ export function createChurchPreceptsRepository(db: Conn) {
 	};
 }
 
-export type ChurchPreceptsRepository = ReturnType<
-	typeof createChurchPreceptsRepository
->;
+export type ChurchPreceptsDao = ReturnType<typeof createChurchPreceptsDao>;

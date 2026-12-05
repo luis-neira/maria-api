@@ -14,8 +14,8 @@
 		"#src/*": "./src/*"
 	},
 	"scripts": {
-		"dev": "node --env-file=.env --env-file-if-exists=.env.local src/server.ts | pino-pretty",
-		"dev:watch": "node --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty",
+		"dev": "node -r pino-debug --env-file=.env --env-file-if-exists=.env.local src/server.ts | pino-pretty",
+		"dev:watch": "node -r pino-debug --env-file=.env --env-file-if-exists=.env.local --watch src/server.ts | pino-pretty",
 		"dev:all": "npx --yes concurrently --kill-others-on-fail --names db,api npm:db:serve npm:dev:watch",
 		"start": "node src/server.ts",
 		"test": "borp",
@@ -42,11 +42,14 @@
 		"@fastify/cors": "^11.4.3",
 		"@fastify/helmet": "^13.2.0",
 		"@fastify/type-provider-typebox": "^6.3.0",
+		"@types/debug": "^4.1.13",
 		"close-with-grace": "^2.5.0",
+		"debug": "^4.4.3",
 		"fastify": "5.12.8",
 		"fastify-plugin": "6.0.1",
 		"kysely": "0.29.9",
 		"pg": "8.23.1",
+		"pino-debug": "^4.0.2",
 		"typebox": "^1.4.7"
 	},
 	"devDependencies": {

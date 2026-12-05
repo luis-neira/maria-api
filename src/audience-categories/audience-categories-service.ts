@@ -1,8 +1,8 @@
 import { AppError } from "../errors.ts";
-import type { AudienceCategoriesRepository } from "./audience-categories-repository.ts";
+import type { AudienceCategoriesDao } from "./audience-categories-dao.ts";
 
 export function createAudienceCategoriesService(
-	repository: AudienceCategoriesRepository,
+	repository: AudienceCategoriesDao,
 ) {
 	return {
 		async list() {

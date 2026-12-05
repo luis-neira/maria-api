@@ -1,8 +1,8 @@
 import { AppError } from "../../errors.ts";
-import type { CommandmentQuestionsRepository } from "./commandment-questions-repository.ts";
+import type { CommandmentQuestionsDao } from "./commandment-questions-dao.ts";
 
 export function createCommandmentQuestionsService(
-	repository: CommandmentQuestionsRepository,
+	repository: CommandmentQuestionsDao,
 ) {
 	return {
 		async listByCommandmentNumber(number: number) {

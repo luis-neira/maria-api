@@ -13,6 +13,45 @@ describe("commandments/commandments-routes", () => {
 		app.setErrorHandler(errorHandler); // as buildApp does
 		app.register(commandmentsRoutes, {
 			prefix: "/commandments",
+			get audienceCategories(): never {
+				throw new Error("Unexpected access to audienceCategories");
+			},
+			get categoryAudiences(): never {
+				throw new Error("Unexpected access to categoryAudiences");
+			},
+			get audiences(): never {
+				throw new Error("Unexpected access to audiences");
+			},
+			get examination(): never {
+				throw new Error("Unexpected access to examination");
+			},
+			get duties(): never {
+				throw new Error("Unexpected access to duties");
+			},
+			get dutyQuestions(): never {
+				throw new Error("Unexpected access to dutyQuestions");
+			},
+			get prepQuestions(): never {
+				throw new Error("Unexpected access to prepQuestions");
+			},
+			get gospelSayings(): never {
+				throw new Error("Unexpected access to gospelSayings");
+			},
+			get gospelSayingQuestions(): never {
+				throw new Error("Unexpected access to gospelSayingQuestions");
+			},
+			get socialTeachingThemes(): never {
+				throw new Error("Unexpected access to socialTeachingThemes");
+			},
+			get socialTeachingThemeQuestions(): never {
+				throw new Error("Unexpected access to socialTeachingThemeQuestions");
+			},
+			get churchPrecepts(): never {
+				throw new Error("Unexpected access to churchPrecepts");
+			},
+			get churchPreceptQuestions(): never {
+				throw new Error("Unexpected access to churchPreceptQuestions");
+			},
 			commandments: {
 				async list() {
 					return [{ number: 1, text: "First" }];

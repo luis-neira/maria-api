@@ -10,7 +10,7 @@ export function audiencesQuery(db: Conn) {
 		]);
 }
 
-export function createAudiencesRepository(db: Conn) {
+export function createAudiencesDao(db: Conn) {
 	return {
 		list: () => audiencesQuery(db).orderBy("audiences.title").execute(),
 		getByKey: (key: string) =>
@@ -18,4 +18,4 @@ export function createAudiencesRepository(db: Conn) {
 	};
 }
 
-export type AudiencesRepository = ReturnType<typeof createAudiencesRepository>;
+export type AudiencesDao = ReturnType<typeof createAudiencesDao>;

@@ -1,8 +1,6 @@
-import type { PrepQuestionsRepository } from "./prep-questions-repository.ts";
+import type { PrepQuestionsDao } from "./prep-questions-dao.ts";
 
-export function createPrepQuestionsService(
-	repository: PrepQuestionsRepository,
-) {
+export function createPrepQuestionsService(repository: PrepQuestionsDao) {
 	return { list: () => repository.list() };
 }
 

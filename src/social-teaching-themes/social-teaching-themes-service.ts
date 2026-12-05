@@ -1,8 +1,8 @@
 import { AppError } from "../errors.ts";
-import type { SocialTeachingThemesRepository } from "./social-teaching-themes-repository.ts";
+import type { SocialTeachingThemesDao } from "./social-teaching-themes-dao.ts";
 
 export function createSocialTeachingThemesService(
-	repository: SocialTeachingThemesRepository,
+	repository: SocialTeachingThemesDao,
 ) {
 	return {
 		list() {

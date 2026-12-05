@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createGospelSayingsRepository(db: Conn) {
+export function createGospelSayingsDao(db: Conn) {
 	return {
 		list() {
 			return db
@@ -18,6 +18,4 @@ export function createGospelSayingsRepository(db: Conn) {
 		},
 	};
 }
-export type GospelSayingsRepository = ReturnType<
-	typeof createGospelSayingsRepository
->;
+export type GospelSayingsDao = ReturnType<typeof createGospelSayingsDao>;

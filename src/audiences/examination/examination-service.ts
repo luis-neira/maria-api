@@ -1,7 +1,7 @@
 import { AppError } from "../../errors.ts";
-import type { ExaminationRepository } from "./examination-repository.ts";
+import type { ExaminationDao } from "./examination-dao.ts";
 
-export function createExaminationService(repository: ExaminationRepository) {
+export function createExaminationService(repository: ExaminationDao) {
 	return {
 		async getByAudienceKey(key: string) {
 			const examination = await repository.getByAudienceKey(key);

@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createSocialTeachingThemesRepository(db: Conn) {
+export function createSocialTeachingThemesDao(db: Conn) {
 	return {
 		list() {
 			return db
@@ -19,6 +19,6 @@ export function createSocialTeachingThemesRepository(db: Conn) {
 	};
 }
 
-export type SocialTeachingThemesRepository = ReturnType<
-	typeof createSocialTeachingThemesRepository
+export type SocialTeachingThemesDao = ReturnType<
+	typeof createSocialTeachingThemesDao
 >;

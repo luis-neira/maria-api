@@ -1,9 +1,7 @@
 import { AppError } from "../errors.ts";
-import type { ChurchPreceptsRepository } from "./church-precepts-repository.ts";
+import type { ChurchPreceptsDao } from "./church-precepts-dao.ts";
 
-export function createChurchPreceptsService(
-	repository: ChurchPreceptsRepository,
-) {
+export function createChurchPreceptsService(repository: ChurchPreceptsDao) {
 	return {
 		list() {
 			return repository.findAll();
