@@ -10,7 +10,7 @@ import type { SocialTeachingThemesService } from "./social-teaching-themes/socia
 import type { StateOfLifeCategoriesService } from "./state-of-life-categories/state-of-life-categories-service.ts";
 import type { CategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
 import type { DutiesService } from "./states-of-life/examination/duties/duties-service.ts";
-import type { DutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
+import type { DutyQuestionsService } from "./states-of-life/examination/duties/questions/duty-questions-service.ts";
 import type { SolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import type { StatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 import type { successResponse } from "./success-response.ts";

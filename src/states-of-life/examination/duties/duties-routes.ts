@@ -4,7 +4,7 @@ import { Type } from "typebox";
 import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { PositiveInt32 } from "../../../schemas.ts";
-import questionsRoutes from "./questions/questions-routes.ts";
+import questionsRoutes from "./questions/duty-questions-routes.ts";
 
 const Duty = Type.Object({
 	id: Type.Integer(),

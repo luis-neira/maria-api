@@ -37,8 +37,8 @@ import { createCategoryStatesOfLifeDao } from "./state-of-life-categories/states
 import { createCategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
 import { createDutiesDao } from "./states-of-life/examination/duties/duties-dao.ts";
 import { createDutiesService } from "./states-of-life/examination/duties/duties-service.ts";
-import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/questions-dao.ts";
-import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
+import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/duty-questions-dao.ts";
+import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/duty-questions-service.ts";
 import { createSolExaminationDao } from "./states-of-life/examination/sol-examination-dao.ts";
 import { createSolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
