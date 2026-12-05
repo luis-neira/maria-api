@@ -7,51 +7,38 @@ import { errorHandler } from "#src/app-handlers.ts";
 import commandmentsRoutes from "#src/commandments/commandments-routes.ts";
 import { AppError } from "#src/errors.ts";
 
+// Routes spread the options to child plugins, so merely reading a dependency
+// must not throw; calling any method on an unrelated one must.
+function unexpected(name: string): never {
+	return new Proxy(
+		{},
+		{
+			get() {
+				throw new Error(`Unexpected access to ${name}`);
+			},
+		},
+	) as never;
+}
+
 describe("commandments/commandments-routes", () => {
 	function createApp() {
 		const app = Fastify();
 		app.setErrorHandler(errorHandler); // as buildApp does
 		app.register(commandmentsRoutes, {
 			prefix: "/commandments",
-			get audienceCategories(): never {
-				throw new Error("Unexpected access to audienceCategories");
-			},
-			get categoryAudiences(): never {
-				throw new Error("Unexpected access to categoryAudiences");
-			},
-			get audiences(): never {
-				throw new Error("Unexpected access to audiences");
-			},
-			get examination(): never {
-				throw new Error("Unexpected access to examination");
-			},
-			get duties(): never {
-				throw new Error("Unexpected access to duties");
-			},
-			get dutyQuestions(): never {
-				throw new Error("Unexpected access to dutyQuestions");
-			},
-			get oopPrepQuestions(): never {
-				throw new Error("Unexpected access to oopPrepQuestions");
-			},
-			get gospelSayings(): never {
-				throw new Error("Unexpected access to gospelSayings");
-			},
-			get gospelSayingQuestions(): never {
-				throw new Error("Unexpected access to gospelSayingQuestions");
-			},
-			get socialTeachingThemes(): never {
-				throw new Error("Unexpected access to socialTeachingThemes");
-			},
-			get socialTeachingThemeQuestions(): never {
-				throw new Error("Unexpected access to socialTeachingThemeQuestions");
-			},
-			get churchPrecepts(): never {
-				throw new Error("Unexpected access to churchPrecepts");
-			},
-			get churchPreceptQuestions(): never {
-				throw new Error("Unexpected access to churchPreceptQuestions");
-			},
+			audienceCategories: unexpected("audienceCategories"),
+			categoryAudiences: unexpected("categoryAudiences"),
+			audiences: unexpected("audiences"),
+			examination: unexpected("examination"),
+			duties: unexpected("duties"),
+			dutyQuestions: unexpected("dutyQuestions"),
+			oopPrepQuestions: unexpected("oopPrepQuestions"),
+			gospelSayings: unexpected("gospelSayings"),
+			gospelSayingQuestions: unexpected("gospelSayingQuestions"),
+			socialTeachingThemes: unexpected("socialTeachingThemes"),
+			socialTeachingThemeQuestions: unexpected("socialTeachingThemeQuestions"),
+			churchPrecepts: unexpected("churchPrecepts"),
+			churchPreceptQuestions: unexpected("churchPreceptQuestions"),
 			commandments: {
 				async list() {
 					return [{ number: 1, text: "First" }];
