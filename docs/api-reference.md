@@ -7,13 +7,13 @@
 - In a deployment, set the variables in the environment and run `npm start`.
 - `CORS_ALLOWED_ORIGINS` optionally lists browser origins separated by commas, for example `https://app.example.com,http://localhost:5173`. Entries must be exact serialized HTTP or HTTPS origins, without paths, trailing slashes, credentials, or wildcard hosts. Invalid entries fail startup. If unset or empty, no cross-origin browser access is allowed.
 
-To inspect Fastify routes and plugins, start the API with the overview enabled:
+To explore the API with Swagger UI or inspect Fastify routes and plugins, start the API with the overview enabled:
 
 ```sh
 FASTIFY_OVERVIEW=enabled npm run dev
 ```
 
-Open [http://localhost:3000/fastify-overview-ui/](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. The overview is disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`. Its packages are development dependencies, and the overview has no authentication.
+Open [Swagger UI](http://localhost:3000/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. The Fastify overview packages are development dependencies.
 
 To print Fastify's route tree or plugin tree when the server starts, run one of:
 
