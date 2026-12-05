@@ -31,8 +31,8 @@ import { createGospelSayingsDao } from "./order-of-penance/gospel-sayings/gospel
 import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
 import { createGospelSayingQuestionsDao } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
 import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createPrepQuestionsDao } from "./order-of-penance/prep-questions/prep-questions-dao.ts";
-import { createPrepQuestionsService } from "./order-of-penance/prep-questions/prep-questions-service.ts";
+import { createOopPrepQuestionsDao } from "./order-of-penance/prep-questions/oop-prep-questions-dao.ts";
+import { createOopPrepQuestionsService } from "./order-of-penance/prep-questions/oop-prep-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
 import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
@@ -101,7 +101,9 @@ export function buildApp({
 			gospelSayingQuestions: createGospelSayingQuestionsService(
 				createGospelSayingQuestionsDao(db),
 			),
-			prepQuestions: createPrepQuestionsService(createPrepQuestionsDao(db)),
+			oopPrepQuestions: createOopPrepQuestionsService(
+				createOopPrepQuestionsDao(db),
+			),
 			socialTeachingThemes: createSocialTeachingThemesService(
 				createSocialTeachingThemesDao(db),
 			),

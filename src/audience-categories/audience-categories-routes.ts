@@ -40,7 +40,6 @@ const audienceCategoriesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app.register(categoryAudiencesRoutes, {
 		...opts,
 		prefix: "/:key/audiences",
-		// categoryAudiences: opts.categoryAudiences,
 	});
 };
 

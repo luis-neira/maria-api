@@ -10,7 +10,7 @@ import type { CommandmentsService } from "./commandments/commandments-service.ts
 import type { CommandmentQuestionsService } from "./commandments/questions/commandment-questions-service.ts";
 import type { GospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
 import type { GospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import type { PrepQuestionsService } from "./order-of-penance/prep-questions/prep-questions-service.ts";
+import type { OopPrepQuestionsService } from "./order-of-penance/prep-questions/oop-prep-questions-service.ts";
 import type { SocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
 import type { SocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
 
@@ -21,7 +21,7 @@ export interface ApiOptions {
 	examination: ExaminationService;
 	duties: DutiesService;
 	dutyQuestions: DutyQuestionsService;
-	prepQuestions: PrepQuestionsService;
+	oopPrepQuestions: OopPrepQuestionsService;
 	gospelSayings: GospelSayingsService;
 	gospelSayingQuestions: GospelSayingQuestionsService;
 	socialTeachingThemes: SocialTeachingThemesService;

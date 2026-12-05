@@ -3,7 +3,7 @@ import type { FastifyPluginAsync } from "fastify";
 import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
-import prepQuestionsRoutes from "./prep-questions/prep-questions-routes.ts";
+import prepQuestionsRoutes from "./prep-questions/oop-prep-questions-routes.ts";
 
 const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 	app,
@@ -36,14 +36,13 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 	);
 
 	app.register(prepQuestionsRoutes, {
+		...opts,
 		prefix: "/prep-questions",
-		prepQuestions: opts.prepQuestions,
 	});
 
 	app.register(gospelSayingsRoutes, {
+		...opts,
 		prefix: "/gospel-sayings",
-		gospelSayings: opts.gospelSayings,
-		gospelSayingQuestions: opts.gospelSayingQuestions,
 	});
 };
 

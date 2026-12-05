@@ -38,8 +38,8 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	);
 
 	app.register(commandmentQuestionsRoutes, {
+		...opts,
 		prefix: "/:number/questions",
-		commandmentQuestions: opts.commandmentQuestions,
 	});
 };
 

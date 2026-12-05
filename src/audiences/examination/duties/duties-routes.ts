@@ -1,16 +1,10 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { PositiveInt32 } from "../../../schemas.ts";
-import type { DutiesService } from "./duties-service.ts";
-import questionsRoutes, {
-	type DutyQuestionsOptions,
-} from "./questions/questions-routes.ts";
-
-export interface DutiesOptions extends DutyQuestionsOptions {
-	duties: DutiesService;
-}
+import questionsRoutes from "./questions/questions-routes.ts";
 
 const Duty = Type.Object({
 	id: Type.Integer(),
@@ -19,13 +13,13 @@ const Duty = Type.Object({
 	title: Type.String(),
 });
 
-const dutiesRoutes: FastifyPluginAsyncTypebox<DutiesOptions> = async (
+const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
 	app.register(questionsRoutes, {
+		...opts,
 		prefix: "/:dutyId/questions",
-		dutyQuestions: opts.dutyQuestions,
 	});
 
 	app.get(

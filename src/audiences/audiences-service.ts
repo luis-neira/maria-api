@@ -1,13 +1,13 @@
 import { AppError } from "../errors.ts";
 import type { AudiencesDao } from "./audiences-dao.ts";
 
-export function createAudiencesService(repository: AudiencesDao) {
+export function createAudiencesService(dao: AudiencesDao) {
 	return {
 		async list() {
-			return repository.list();
+			return dao.list();
 		},
 		async getByKey(key: string) {
-			const audience = await repository.getByKey(key);
+			const audience = await dao.getByKey(key);
 
 			if (!audience) {
 				throw new AppError("NOT_FOUND", `Audience ${key} not found.`);

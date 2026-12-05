@@ -1,13 +1,13 @@
 import { AppError } from "../errors.ts";
 import type { ChurchPreceptsDao } from "./church-precepts-dao.ts";
 
-export function createChurchPreceptsService(repository: ChurchPreceptsDao) {
+export function createChurchPreceptsService(dao: ChurchPreceptsDao) {
 	return {
 		list() {
-			return repository.findAll();
+			return dao.findAll();
 		},
 		async getById(id: number) {
-			const churchPrecept = await repository.findById(id);
+			const churchPrecept = await dao.findById(id);
 
 			if (!churchPrecept) {
 				throw new AppError("NOT_FOUND", `Church Precept ${id} not found.`);

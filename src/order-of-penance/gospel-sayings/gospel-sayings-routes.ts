@@ -1,20 +1,15 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
-import type { GospelSayingsService } from "./gospel-sayings-service.ts";
-import gospelSayingQuestionsRoutes, {
-	type GospelSayingQuestionsOptions,
-} from "./questions/gospel-saying-questions-routes.ts";
+import gospelSayingQuestionsRoutes from "./questions/gospel-saying-questions-routes.ts";
 
-export interface GospelSayingsOptions extends GospelSayingQuestionsOptions {
-	gospelSayings: GospelSayingsService;
-}
-
-const gospelSayingsRoutes: FastifyPluginAsyncTypebox<
-	GospelSayingsOptions
-> = async (app, opts) => {
+const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+	app,
+	opts,
+) => {
 	app.get(
 		"/",
 		{
@@ -26,6 +21,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<
 		},
 		async () => ({ data: await opts.gospelSayings.list() }),
 	);
+
 	app.get(
 		"/:id",
 		{
@@ -40,9 +36,11 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<
 			data: await opts.gospelSayings.getById(request.params.id),
 		}),
 	);
+
 	app.register(gospelSayingQuestionsRoutes, {
+		...opts,
 		prefix: "/:orderOfPenanceGospelSayingId/questions",
-		gospelSayingQuestions: opts.gospelSayingQuestions,
 	});
 };
+
 export default gospelSayingsRoutes;

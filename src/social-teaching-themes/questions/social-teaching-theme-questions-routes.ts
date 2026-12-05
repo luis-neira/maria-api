@@ -1,16 +1,12 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { SocialTeachingThemeQuestion } from "./social-teaching-theme-questions-schemas.ts";
-import type { SocialTeachingThemeQuestionsService } from "./social-teaching-theme-questions-service.ts";
-
-export interface SocialTeachingThemeQuestionsOptions {
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
-}
 
 const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
-	SocialTeachingThemeQuestionsOptions
+	ApiOptions
 > = async (app, opts) => {
 	app.get(
 		"/",

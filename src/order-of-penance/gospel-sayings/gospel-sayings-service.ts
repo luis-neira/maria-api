@@ -1,13 +1,13 @@
 import { AppError } from "../../errors.ts";
 import type { GospelSayingsDao } from "./gospel-sayings-dao.ts";
 
-export function createGospelSayingsService(repository: GospelSayingsDao) {
+export function createGospelSayingsService(dao: GospelSayingsDao) {
 	return {
 		async list() {
-			return repository.list();
+			return dao.list();
 		},
 		async getById(id: number) {
-			const saying = await repository.getById(id);
+			const saying = await dao.getById(id);
 
 			if (!saying) {
 				throw new AppError("NOT_FOUND", `Gospel saying ${id} not found.`);

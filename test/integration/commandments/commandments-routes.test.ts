@@ -31,8 +31,8 @@ describe("commandments/commandments-routes", () => {
 			get dutyQuestions(): never {
 				throw new Error("Unexpected access to dutyQuestions");
 			},
-			get prepQuestions(): never {
-				throw new Error("Unexpected access to prepQuestions");
+			get oopPrepQuestions(): never {
+				throw new Error("Unexpected access to oopPrepQuestions");
 			},
 			get gospelSayings(): never {
 				throw new Error("Unexpected access to gospelSayings");

@@ -37,8 +37,8 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 	);
 
 	app.register(socialTeachingThemeQuestionsRoutes, {
+		...opts,
 		prefix: "/:socialTeachingThemeId/questions",
-		socialTeachingThemeQuestions: opts.socialTeachingThemeQuestions,
 	});
 };
 

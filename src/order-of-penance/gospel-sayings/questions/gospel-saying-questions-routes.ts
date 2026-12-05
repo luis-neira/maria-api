@@ -1,15 +1,12 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { GospelSayingQuestion } from "./gospel-saying-questions-schemas.ts";
-import type { GospelSayingQuestionsService } from "./gospel-saying-questions-service.ts";
 
-export interface GospelSayingQuestionsOptions {
-	gospelSayingQuestions: GospelSayingQuestionsService;
-}
 const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
-	GospelSayingQuestionsOptions
+	ApiOptions
 > = async (app, opts) => {
 	app.get(
 		"/",
@@ -30,4 +27,5 @@ const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
 		}),
 	);
 };
+
 export default gospelSayingQuestionsRoutes;

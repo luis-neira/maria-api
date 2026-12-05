@@ -1,15 +1,11 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
-import dutiesRoutes, { type DutiesOptions } from "./duties/duties-routes.ts";
-import type { ExaminationService } from "./examination-service.ts";
+import dutiesRoutes from "./duties/duties-routes.ts";
 
-export interface ExaminationOptions extends DutiesOptions {
-	examination: ExaminationService;
-}
-
-const examinationRoutes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
+const examinationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
@@ -35,9 +31,8 @@ const examinationRoutes: FastifyPluginAsyncTypebox<ExaminationOptions> = async (
 	);
 
 	app.register(dutiesRoutes, {
+		...opts,
 		prefix: "/duties",
-		duties: opts.duties,
-		dutyQuestions: opts.dutyQuestions,
 	});
 };
 

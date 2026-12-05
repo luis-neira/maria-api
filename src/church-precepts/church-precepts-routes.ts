@@ -38,8 +38,8 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	);
 
 	app.register(churchPreceptQuestionsRoutes, {
+		...opts,
 		prefix: "/:churchPreceptId/questions",
-		churchPreceptQuestions: opts.churchPreceptQuestions,
 	});
 };
 

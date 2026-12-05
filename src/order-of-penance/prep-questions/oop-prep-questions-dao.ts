@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createPrepQuestionsDao(db: Conn) {
+export function createOopPrepQuestionsDao(db: Conn) {
 	return {
 		list() {
 			return db
@@ -12,4 +12,4 @@ export function createPrepQuestionsDao(db: Conn) {
 	};
 }
 
-export type PrepQuestionsDao = ReturnType<typeof createPrepQuestionsDao>;
+export type OopPrepQuestionsDao = ReturnType<typeof createOopPrepQuestionsDao>;

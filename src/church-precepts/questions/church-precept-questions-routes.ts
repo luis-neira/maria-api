@@ -1,16 +1,12 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import { ChurchPreceptQuestion } from "./church-precept-questions-schemas.ts";
-import type { ChurchPreceptQuestionsService } from "./church-precept-questions-service.ts";
-
-export interface ChurchPreceptQuestionsOptions {
-	churchPreceptQuestions: ChurchPreceptQuestionsService;
-}
 
 const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
-	ChurchPreceptQuestionsOptions
+	ApiOptions
 > = async (app, opts) => {
 	app.get(
 		"/",

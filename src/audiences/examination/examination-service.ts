@@ -1,10 +1,10 @@
 import { AppError } from "../../errors.ts";
 import type { ExaminationDao } from "./examination-dao.ts";
 
-export function createExaminationService(repository: ExaminationDao) {
+export function createExaminationService(dao: ExaminationDao) {
 	return {
 		async getByAudienceKey(key: string) {
-			const examination = await repository.getByAudienceKey(key);
+			const examination = await dao.getByAudienceKey(key);
 
 			if (!examination) {
 				throw new AppError(
