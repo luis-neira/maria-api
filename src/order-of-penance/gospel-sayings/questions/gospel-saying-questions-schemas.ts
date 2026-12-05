@@ -1,6 +1,6 @@
 import Type, { type Static } from "typebox";
 
-import { PositiveInt32 } from "../../../schemas.ts";
+import { PositiveInt32 } from "#shared/schemas.ts";
 
 export const GospelSayingQuestion = Type.Object({
 	id: Type.Integer(),

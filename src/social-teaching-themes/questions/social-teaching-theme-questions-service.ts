@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { SocialTeachingThemeQuestionsDao } from "./social-teaching-theme-questions-dao.ts";
 
 export function createSocialTeachingThemeQuestionsService(

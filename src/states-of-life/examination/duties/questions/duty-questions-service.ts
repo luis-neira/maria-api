@@ -1,4 +1,4 @@
-import { AppError } from "../../../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { DutyQuestionsDao } from "./duty-questions-dao.ts";
 
 export function createDutyQuestionsService(dao: DutyQuestionsDao) {

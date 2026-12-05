@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { CommandmentQuestionsDao } from "./commandment-questions-dao.ts";
 
 export function createCommandmentQuestionsService(

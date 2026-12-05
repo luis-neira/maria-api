@@ -1,4 +1,4 @@
-import { AppError } from "../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { StatesOfLifeDao } from "./states-of-life-dao.ts";
 
 export function createStatesOfLifeService(dao: StatesOfLifeDao) {

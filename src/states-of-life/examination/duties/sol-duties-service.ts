@@ -1,4 +1,4 @@
-import { AppError } from "../../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { SolDutiesDao } from "./sol-duties-dao.ts";
 
 export function createSolDutiesService(dao: SolDutiesDao) {

@@ -7,7 +7,7 @@ import type {
 	FastifyRequest,
 } from "fastify";
 
-import { AppError, type ErrorCode } from "./errors.ts";
+import { AppError, type ErrorCode } from "#shared/errors.ts";
 
 const statusByCode: Record<ErrorCode, number> = {
 	BAD_REQUEST: 400,

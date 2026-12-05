@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 
+import { createSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
-import { createSuccessSchema } from "#src/success-response.ts";
 import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
 import prepQuestionsRoutes from "./prep-questions/oop-prep-questions-routes.ts";
 

@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { SolExaminationDao } from "./sol-examination-dao.ts";
 
 export function createSolExaminationService(dao: SolExaminationDao) {

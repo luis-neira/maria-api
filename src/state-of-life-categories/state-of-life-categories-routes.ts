@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { createSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
-import { createSuccessSchema } from "#src/success-response.ts";
 import { StateOfLifeCategory } from "./state-of-life-categories-schemas.ts";
 import categoryStatesOfLifeRoutes from "./states-of-life/category-states-of-life-routes.ts";
 

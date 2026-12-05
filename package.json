@@ -11,6 +11,7 @@
 	},
 	"imports": {
 		"#db/*": "./src/db/*",
+		"#shared/*": "./src/shared/*",
 		"#src/*": "./src/*"
 	},
 	"scripts": {

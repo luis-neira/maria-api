@@ -27,6 +27,10 @@ import { createOopPrepQuestionsDao } from "./order-of-penance/prep-questions/oop
 import { createOopPrepQuestionsService } from "./order-of-penance/prep-questions/oop-prep-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
+import {
+	createSuccessSchema,
+	successResponse,
+} from "./shared/success-response.ts";
 import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
 import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
 import { createSocialTeachingThemesDao } from "./social-teaching-themes/social-teaching-themes-dao.ts";
@@ -43,7 +47,6 @@ import { createSolExaminationDao } from "./states-of-life/examination/sol-examin
 import { createSolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
 import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
-import { createSuccessSchema, successResponse } from "./success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {

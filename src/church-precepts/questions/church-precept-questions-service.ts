@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { ChurchPreceptQuestionsDao } from "./church-precept-questions-dao.ts";
 
 export function createChurchPreceptQuestionsService(

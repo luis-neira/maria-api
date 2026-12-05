@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 
 import Fastify from "fastify";
 
+import { successResponse } from "#shared/success-response.ts";
 import apiRoutes from "#src/plugins/api.ts";
-import { successResponse } from "#src/success-response.ts";
 
 const maxInt4 = 2147483647; // PostgreSQL int4 maximum, 2^31 - 1
 

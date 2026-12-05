@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { createSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
-import { createSuccessSchema } from "#src/success-response.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
 import gospelSayingQuestionsRoutes from "./questions/gospel-saying-questions-routes.ts";
 

@@ -1,6 +1,6 @@
 import { Type } from "typebox";
 
-import { PositiveInt32 } from "../schemas.ts";
+import { PositiveInt32 } from "#shared/schemas.ts";
 
 export const SocialTeachingTheme = Type.Object({
 	id: PositiveInt32,

@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { PositiveInt32 } from "#shared/schemas.ts";
+import { createSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
-import { createSuccessSchema } from "#src/success-response.ts";
-import { PositiveInt32 } from "../../../schemas.ts";
 import questionsRoutes from "./questions/duty-questions-routes.ts";
 
 const Duty = Type.Object({

@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { GospelSayingsDao } from "./gospel-sayings-dao.ts";
 
 export function createGospelSayingsService(dao: GospelSayingsDao) {

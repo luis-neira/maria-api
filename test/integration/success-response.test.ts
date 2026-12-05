@@ -4,7 +4,10 @@ import { it } from "node:test";
 import Fastify from "fastify";
 import { Type } from "typebox";
 
-import { createSuccessSchema, successResponse } from "#src/success-response.ts";
+import {
+	createSuccessSchema,
+	successResponse,
+} from "#shared/success-response.ts";
 
 it("preserves arbitrary nested metadata in serialized success responses", async (t) => {
 	const app = Fastify();

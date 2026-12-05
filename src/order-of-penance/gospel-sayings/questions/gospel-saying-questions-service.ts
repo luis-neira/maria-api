@@ -1,4 +1,4 @@
-import { AppError } from "../../../errors.ts";
+import { AppError } from "#shared/errors.ts";
 import type { GospelSayingQuestionsDao } from "./gospel-saying-questions-dao.ts";
 
 export function createGospelSayingQuestionsService(
