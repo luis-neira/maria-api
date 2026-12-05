@@ -174,12 +174,12 @@ ON CONFLICT (social_teaching_theme_id, display_order) DO UPDATE SET text = exclu
 -- free of charge by permission of the author.
 -- Source files: docs/resources/examination-of-conscience-married.md and
 -- docs/resources/examination-of-conscience-single.md (in the parent repository).
-INSERT INTO audience_examinations (audience_key, title) VALUES
+INSERT INTO state_of_life_examinations (state_of_life_key, title) VALUES
   ('married', 'An Examination of Conscience for Married Persons'),
   ('single', 'An Examination of Conscience for Single Persons')
-ON CONFLICT (audience_key) DO UPDATE SET title = excluded.title;
+ON CONFLICT (state_of_life_key) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_duties (audience_examination_id, display_order, title)
+INSERT INTO state_of_life_examination_duties (state_of_life_examination_id, display_order, title)
 SELECT e.id, r.display_order, r.title
 FROM (VALUES
   ('married', 1, 'Responsibilities to God:'),
@@ -189,11 +189,11 @@ FROM (VALUES
   ('single', 1, 'Responsibilities to God:'),
   ('single', 2, 'Responsibilities to others and to myself:'),
   ('single', 3, 'Responsibilities to society:')
-) AS r (audience_key, display_order, title)
-JOIN audience_examinations e ON e.audience_key = r.audience_key
-ON CONFLICT (audience_examination_id, display_order) DO UPDATE SET title = excluded.title;
+) AS r (state_of_life_key, display_order, title)
+JOIN state_of_life_examinations e ON e.state_of_life_key = r.state_of_life_key
+ON CONFLICT (state_of_life_examination_id, display_order) DO UPDATE SET title = excluded.title;
 
-INSERT INTO audience_examination_questions (audience_examination_duty_id, display_order, text)
+INSERT INTO state_of_life_examination_questions (state_of_life_examination_duty_id, display_order, text)
 SELECT r.id, q.display_order, q.text
 FROM (VALUES
   ('married', 1, 1, 'Have I gone to Mass every Sunday? Have I participated at Mass or have I day dreamed or been present with a blank mind?'),
@@ -269,8 +269,8 @@ FROM (VALUES
   ('single', 3, 4, 'Have I paid my taxes?'),
   ('single', 3, 5, 'Have I fostered or nurtured hatred toward my ‘political’ opponents, either local, national or international?'),
   ('single', 3, 6, 'Have I been prejudiced toward others because of race, color, religion or social status?')
-) AS q (audience_key, duty_position, display_order, text)
-JOIN audience_examinations e ON e.audience_key = q.audience_key
-JOIN audience_examination_duties r
-  ON r.audience_examination_id = e.id AND r.display_order = q.duty_position
-ON CONFLICT (audience_examination_duty_id, display_order) DO UPDATE SET text = excluded.text;
+) AS q (state_of_life_key, duty_position, display_order, text)
+JOIN state_of_life_examinations e ON e.state_of_life_key = q.state_of_life_key
+JOIN state_of_life_examination_duties r
+  ON r.state_of_life_examination_id = e.id AND r.display_order = q.duty_position
+ON CONFLICT (state_of_life_examination_duty_id, display_order) DO UPDATE SET text = excluded.text;

@@ -1,30 +1,24 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import socialTeachingThemeQuestionsRoutes from "./questions/social-teaching-theme-questions-routes.ts";
-import type { SocialTeachingThemeQuestionsService } from "./questions/social-teaching-theme-questions-service.ts";
 import { SocialTeachingTheme } from "./social-teaching-themes-schemas.ts";
-import type { SocialTeachingThemesService } from "./social-teaching-themes-service.ts";
 
-export interface SocialTeachingThemesOptions {
-	socialTeachingThemes: SocialTeachingThemesService;
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
-}
-
-const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
-	app,
-	opts,
-) => {
+const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
+	ApiOptions
+> = async (app, opts) => {
 	app.get(
 		"/",
 		{
 			schema: {
 				response: {
-					200: Type.Array(SocialTeachingTheme),
+					200: createSuccessSchema(Type.Array(SocialTeachingTheme)),
 				},
 			},
 		},
-		async () => opts.socialTeachingThemes.list(),
+		async () => opts.responses.success(await opts.socialTeachingThemes.list()),
 	);
 
 	app.get(
@@ -33,17 +27,20 @@ const routes: FastifyPluginAsyncTypebox<SocialTeachingThemesOptions> = async (
 			schema: {
 				params: Type.Pick(SocialTeachingTheme, ["id"]),
 				response: {
-					200: SocialTeachingTheme,
+					200: createSuccessSchema(SocialTeachingTheme),
 				},
 			},
 		},
-		async (request) => opts.socialTeachingThemes.getById(request.params.id),
+		async (request) =>
+			opts.responses.success(
+				await opts.socialTeachingThemes.getById(request.params.id),
+			),
 	);
 
 	app.register(socialTeachingThemeQuestionsRoutes, {
+		...opts,
 		prefix: "/:socialTeachingThemeId/questions",
-		socialTeachingThemeQuestions: opts.socialTeachingThemeQuestions,
 	});
 };
 
-export default routes;
+export default socialTeachingThemesRoutes;

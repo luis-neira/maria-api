@@ -1,13 +1,13 @@
 import { AppError } from "../errors.ts";
-import type { CommandmentsRepository } from "./commandments-repository.ts";
+import type { CommandmentsDao } from "./commandments-dao.ts";
 
-export function createCommandmentsService(repository: CommandmentsRepository) {
+export function createCommandmentsService(dao: CommandmentsDao) {
 	return {
 		list() {
-			return repository.findAll();
+			return dao.findAll();
 		},
 		async getByNumber(number: number) {
-			const commandment = await repository.findByCommandmentNumber(number);
+			const commandment = await dao.findByCommandmentNumber(number);
 			if (!commandment) {
 				throw new AppError("NOT_FOUND", `Commandment ${number} not found.`);
 			}

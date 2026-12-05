@@ -1,3 +1,4 @@
+import createDebug from "debug";
 import fp from "fastify-plugin";
 import { CamelCasePlugin, Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
@@ -14,6 +15,9 @@ export interface DbOptions {
 	connectionString: string;
 }
 
+const queryDebug = createDebug("maria:sql:query");
+const errorDebug = createDebug("maria:sql:error");
+
 const db = fp<DbOptions>(
 	async (app, opts) => {
 		const pool = new Pool({ connectionString: opts.connectionString });
@@ -26,6 +30,23 @@ const db = fp<DbOptions>(
 				new Kysely<DB>({
 					dialect: new PostgresDialect({ pool }),
 					plugins: [new CamelCasePlugin()],
+					log(event) {
+						if (event.level === "error") {
+							errorDebug("Query failed: %O", {
+								durationMs: event.queryDurationMillis,
+								error: event.error,
+								sql: event.query.sql,
+								params: event.query.parameters,
+							});
+						} else {
+							// `'query'`
+							queryDebug("Query executed: %O", {
+								durationMs: event.queryDurationMillis,
+								sql: event.query.sql,
+								params: event.query.parameters,
+							});
+						}
+					},
 				}),
 			);
 

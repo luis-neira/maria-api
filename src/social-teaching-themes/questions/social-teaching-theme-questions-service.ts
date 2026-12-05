@@ -1,12 +1,12 @@
 import { AppError } from "../../errors.ts";
-import type { SocialTeachingThemeQuestionsRepository } from "./social-teaching-theme-questions-repository.ts";
+import type { SocialTeachingThemeQuestionsDao } from "./social-teaching-theme-questions-dao.ts";
 
 export function createSocialTeachingThemeQuestionsService(
-	repository: SocialTeachingThemeQuestionsRepository,
+	dao: SocialTeachingThemeQuestionsDao,
 ) {
 	return {
 		async listbyThemeId(id: number) {
-			const questions = await repository.findByThemeId(id);
+			const questions = await dao.findByThemeId(id);
 
 			if (!questions) {
 				throw new AppError(

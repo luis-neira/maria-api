@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import Fastify from "fastify";
 
 import apiRoutes from "#src/plugins/api.ts";
+import { successResponse } from "#src/success-response.ts";
 
 const maxInt4 = 2147483647; // PostgreSQL int4 maximum, 2^31 - 1
 
@@ -16,6 +17,7 @@ describe("plugins/api-routes", () => {
 		};
 		const app = Fastify();
 		app.register(apiRoutes, {
+			responses: { success: successResponse },
 			prefix: "/api",
 			gospelSayings: {
 				list: unused,
@@ -29,7 +31,6 @@ describe("plugins/api-routes", () => {
 						displayOrder: 1,
 						text: "text",
 						citation: "citation",
-						links: [],
 					};
 				},
 			},
@@ -42,9 +43,9 @@ describe("plugins/api-routes", () => {
 					return [];
 				},
 			},
-			audienceCategories: { list: unused, getByKey: unused },
-			categoryAudiences: { listByCategoryKey: unused },
-			audiences: { list: unused, getByKey: unused },
+			stateOfLifeCategories: { list: unused, getByKey: unused },
+			categoryStatesOfLife: { listByCategoryKey: unused },
+			statesOfLife: { list: unused, getByKey: unused },
 			prepQuestions: { list: unused },
 			socialTeachingThemes: {
 				list: unused,

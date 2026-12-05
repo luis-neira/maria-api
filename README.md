@@ -38,8 +38,22 @@ The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exp
 
 The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
 
+## Church precept and Social Teaching responses
+
+Successful JSON responses use a `data` field. A single resource is an object in `data`; a collection is an array in `data`. An empty collection is `{ "data": [] }`. The health endpoint returns `{ "data": { "status": "ok" } }`; health check consumers must read the status from `data`. The response contract reserves an optional `meta` object for future response-level information. Missing resources and invalid requests continue to return problem-details errors. HEAD responses have no body.
+
+## Order of Penance responses
+
+The Order of Penance form and its Prep question, Gospel saying, and Examination question endpoints return successful JSON responses in `data`. The form's links are in `data.links`; collections use arrays, including `[]` when empty. The response contract reserves an optional `meta` object for response-level information. Missing Gospel sayings and invalid requests continue to return problem-details errors, and HEAD responses have no body. Clients using the previous direct responses must read the `data` property.
+
 ## Social Teaching questions table rename
 
 Migration `00021` renames `social_teaching_theme_questions` to `social_teaching_questions`. The old and new API versions require different table names, so stop API instances and other consumers before applying migrations, then deploy the matching API and seed together. The migration preserves rows and relationships. Take a database backup before deployment.
 
 Migrations are forward-only. Rolling back the API requires a separate, reviewed forward migration that restores the previous table, constraint, index and sequence names, or restoring a coordinated database backup. Do not edit or remove applied migrations. Account for data written since the backup before restoring it.
+
+## Commandment responses
+
+Successful Commandment list, individual Commandment, and Examination question collection responses put their result in `data`. A list or question collection uses an array, including an empty array when there are no results. An individual Commandment uses an object. The contract allows an optional `meta` object. Errors continue to use problem details, and HEAD responses have no body.
+
+This changes the previous response shape. Deploy the matching web client and API together, or route each client version to a compatible API version, so readers do not receive a shape their client cannot parse. Other API consumers must also migrate to `data` before switching traffic.

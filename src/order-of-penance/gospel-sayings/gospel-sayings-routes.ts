@@ -1,38 +1,47 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import type { ApiOptions } from "#src/api-options.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
-import type { GospelSayingsService } from "./gospel-sayings-service.ts";
-import gospelSayingQuestionsRoutes, {
-	type GospelSayingQuestionsOptions,
-} from "./questions/gospel-saying-questions-routes.ts";
+import gospelSayingQuestionsRoutes from "./questions/gospel-saying-questions-routes.ts";
 
-export interface GospelSayingsOptions extends GospelSayingQuestionsOptions {
-	gospelSayings: GospelSayingsService;
-}
-
-const routes: FastifyPluginAsyncTypebox<GospelSayingsOptions> = async (
+const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
 	app.get(
 		"/",
-		{ schema: { response: { 200: Type.Array(GospelSaying) } } },
-		async () => opts.gospelSayings.list(),
+		{
+			schema: {
+				response: {
+					200: createSuccessSchema(Type.Array(GospelSaying)),
+				},
+			},
+		},
+		async () => opts.responses.success(await opts.gospelSayings.list()),
 	);
+
 	app.get(
 		"/:id",
 		{
 			schema: {
 				params: Type.Pick(GospelSaying, ["id"]),
-				response: { 200: GospelSaying },
+				response: {
+					200: createSuccessSchema(GospelSaying),
+				},
 			},
 		},
-		async (request) => opts.gospelSayings.getById(request.params.id),
+		async (request) =>
+			opts.responses.success(
+				await opts.gospelSayings.getById(request.params.id),
+			),
 	);
+
 	app.register(gospelSayingQuestionsRoutes, {
+		...opts,
 		prefix: "/:orderOfPenanceGospelSayingId/questions",
-		gospelSayingQuestions: opts.gospelSayingQuestions,
 	});
 };
-export default routes;
+
+export default gospelSayingsRoutes;

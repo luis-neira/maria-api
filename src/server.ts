@@ -13,6 +13,7 @@ const app = buildApp({
 	databaseUrl: required("DATABASE_URL"),
 	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
 	logger: true,
+	enableOverview: process.env.FASTIFY_OVERVIEW === "enabled",
 });
 
 closeWithGrace(async ({ signal, err }) => {
@@ -21,14 +22,28 @@ closeWithGrace(async ({ signal, err }) => {
 	} else {
 		app.log.info(`${signal} received, server closing`);
 	}
+
 	await app.close();
 	app.log.info("Server closed");
 });
 
 try {
 	await app.listen({ port: Number(process.env.PORT ?? 3000) });
+
+	app.ready(() => {
+		const printerMap = {
+			routes: () => console.log(app.printRoutes()),
+			plugins: () => console.error(app.printPlugins()),
+		};
+
+		const printer =
+			printerMap[process.env.FASTIFY_TREE as keyof typeof printerMap];
+
+		printer?.();
+	});
 } catch (err) {
 	app.log.error({ err }, "server startup failed");
+
 	try {
 		await app.close();
 	} catch (closeErr) {

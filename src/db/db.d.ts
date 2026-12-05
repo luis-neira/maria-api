@@ -10,33 +10,33 @@ export type Generated<T> =
 		? ColumnType<S, I | undefined, U>
 		: ColumnType<T, T | undefined, T>;
 
-export interface AudienceCategories {
+export interface StateOfLifeCategories {
 	key: string;
 	title: string;
 }
 
-export interface AudienceExaminationDuties {
-	audienceExaminationId: number;
+export interface StateOfLifeExaminationDuties {
+	stateOfLifeExaminationId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	title: string;
 }
 
-export interface AudienceExaminationQuestions {
-	audienceExaminationDutyId: number;
+export interface StateOfLifeExaminationQuestions {
+	stateOfLifeExaminationDutyId: number;
 	id: Generated<number>;
 	displayOrder: number;
 	text: string;
 }
 
-export interface AudienceExaminations {
-	audienceKey: string;
+export interface StateOfLifeExaminations {
+	stateOfLifeKey: string;
 	id: Generated<number>;
 	title: string;
 }
 
-export interface Audiences {
-	audienceCategoryKey: string;
+export interface StatesOfLife {
+	stateOfLifeCategoryKey: string;
 	key: string;
 	title: string;
 }
@@ -100,11 +100,11 @@ export interface SocialTeachingThemes {
 }
 
 export interface DB {
-	audienceCategories: AudienceCategories;
-	audienceExaminationDuties: AudienceExaminationDuties;
-	audienceExaminationQuestions: AudienceExaminationQuestions;
-	audienceExaminations: AudienceExaminations;
-	audiences: Audiences;
+	stateOfLifeCategories: StateOfLifeCategories;
+	stateOfLifeExaminationDuties: StateOfLifeExaminationDuties;
+	stateOfLifeExaminationQuestions: StateOfLifeExaminationQuestions;
+	stateOfLifeExaminations: StateOfLifeExaminations;
+	statesOfLife: StatesOfLife;
 	churchPreceptQuestions: ChurchPreceptQuestions;
 	churchPrecepts: ChurchPrecepts;
 	commandmentQuestions: CommandmentQuestions;

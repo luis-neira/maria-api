@@ -1,49 +1,60 @@
+import { createRequire } from "node:module";
+
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import Fastify, {
 	type FastifyInstance,
+	type FastifyPluginCallback,
 	type FastifyServerOptions,
 } from "fastify";
+import type { FastifyOverviewOptions } from "fastify-overview";
+import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
-import { createAudienceCategoriesRepository } from "./audience-categories/audience-categories-repository.ts";
-import { createAudienceCategoriesService } from "./audience-categories/audience-categories-service.ts";
-import { createCategoryAudiencesRepository } from "./audience-categories/audiences/category-audiences-repository.ts";
-import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
-import { createAudiencesRepository } from "./audiences/audiences-repository.ts";
-import { createAudiencesService } from "./audiences/audiences-service.ts";
-import { createDutiesRepository } from "./audiences/examination/duties/duties-repository.ts";
-import { createDutiesService } from "./audiences/examination/duties/duties-service.ts";
-import { createDutyQuestionsRepository } from "./audiences/examination/duties/questions/questions-repository.ts";
-import { createDutyQuestionsService } from "./audiences/examination/duties/questions/questions-service.ts";
-import { createExaminationRepository } from "./audiences/examination/examination-repository.ts";
-import { createExaminationService } from "./audiences/examination/examination-service.ts";
-import { createChurchPreceptsRepository } from "./church-precepts/church-precepts-repository.ts";
+import { createChurchPreceptsDao } from "./church-precepts/church-precepts-dao.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
-import { createChurchPreceptQuestionsRepository } from "./church-precepts/questions/church-precept-questions-repository.ts";
+import { createChurchPreceptQuestionsDao } from "./church-precepts/questions/church-precept-questions-dao.ts";
 import { createChurchPreceptQuestionsService } from "./church-precepts/questions/church-precept-questions-service.ts";
-import { createCommandmentsRepository } from "./commandments/commandments-repository.ts";
+import { createCommandmentsDao } from "./commandments/commandments-dao.ts";
 import { createCommandmentsService } from "./commandments/commandments-service.ts";
-import { createCommandmentQuestionsRepository } from "./commandments/questions/commandment-questions-repository.ts";
+import { createCommandmentQuestionsDao } from "./commandments/questions/commandment-questions-dao.ts";
 import { createCommandmentQuestionsService } from "./commandments/questions/commandment-questions-service.ts";
-import { createGospelSayingsRepository } from "./order-of-penance/gospel-sayings/gospel-sayings-repository.ts";
+import { createGospelSayingsDao } from "./order-of-penance/gospel-sayings/gospel-sayings-dao.ts";
 import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
-import { createGospelSayingQuestionsRepository } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-repository.ts";
+import { createGospelSayingQuestionsDao } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
 import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createPrepQuestionsRepository } from "./order-of-penance/prep-questions/prep-questions-repository.ts";
-import { createPrepQuestionsService } from "./order-of-penance/prep-questions/prep-questions-service.ts";
+import { createOopPrepQuestionsDao } from "./order-of-penance/prep-questions/oop-prep-questions-dao.ts";
+import { createOopPrepQuestionsService } from "./order-of-penance/prep-questions/oop-prep-questions-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
-import { createSocialTeachingThemeQuestionsRepository } from "./social-teaching-themes/questions/social-teaching-theme-questions-repository.ts";
+import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
 import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
-import { createSocialTeachingThemesRepository } from "./social-teaching-themes/social-teaching-themes-repository.ts";
+import { createSocialTeachingThemesDao } from "./social-teaching-themes/social-teaching-themes-dao.ts";
 import { createSocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
+import { createStateOfLifeCategoriesDao } from "./state-of-life-categories/state-of-life-categories-dao.ts";
+import { createStateOfLifeCategoriesService } from "./state-of-life-categories/state-of-life-categories-service.ts";
+import { createCategoryStatesOfLifeDao } from "./state-of-life-categories/states-of-life/category-states-of-life-dao.ts";
+import { createCategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
+import { createDutiesDao } from "./states-of-life/examination/duties/duties-dao.ts";
+import { createDutiesService } from "./states-of-life/examination/duties/duties-service.ts";
+import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/duty-questions-dao.ts";
+import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/duty-questions-service.ts";
+import { createSolExaminationDao } from "./states-of-life/examination/sol-examination-dao.ts";
+import { createSolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
+import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
+import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
+import { createSuccessSchema, successResponse } from "./success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
 	corsAllowedOrigins?: string;
+	enableOverview: boolean;
 }
+
+type FatifyOverview = FastifyPluginCallback<FastifyOverviewOptions>;
+
+const req = createRequire(import.meta.url);
 
 export function buildApp({
 	databaseUrl,
@@ -52,6 +63,24 @@ export function buildApp({
 }: AppOptions) {
 	const origins = parseCorsOrigins(corsAllowedOrigins);
 	const app = Fastify(fastifyOpts);
+
+	if (fastifyOpts.enableOverview) {
+		const overview: FatifyOverview = req("fastify-overview");
+		app.register(overview, {
+			exposeRoute: true,
+		});
+
+		app.addHook("onRoute", (routeOptions) => {
+			if (
+				routeOptions.url === "/fastify-overview-ui" ||
+				routeOptions.url.startsWith("/fastify-overview-ui/")
+			) {
+				routeOptions.helmet = {
+					contentSecurityPolicy: false,
+				};
+			}
+		});
+	}
 
 	// Set at the root, so every plugin inherits them
 	app.setErrorHandler(errorHandler);
@@ -64,6 +93,10 @@ export function buildApp({
 		},
 		strictTransportSecurity: false,
 	});
+
+	if (fastifyOpts.enableOverview) {
+		app.register(req("fastify-overview-ui"));
+	}
 
 	app.register(cors, {
 		delegator: (request, callback) => {
@@ -85,42 +118,37 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
-			audienceCategories: createAudienceCategoriesService(
-				createAudienceCategoriesRepository(db),
+			responses: { success: successResponse },
+			stateOfLifeCategories: createStateOfLifeCategoriesService(
+				createStateOfLifeCategoriesDao(db),
 			),
-			categoryAudiences: createCategoryAudiencesService(
-				createCategoryAudiencesRepository(db),
+			categoryStatesOfLife: createCategoryStatesOfLifeService(
+				createCategoryStatesOfLifeDao(db),
 			),
-			audiences: createAudiencesService(createAudiencesRepository(db)),
-			examination: createExaminationService(createExaminationRepository(db)),
-			duties: createDutiesService(createDutiesRepository(db)),
-			dutyQuestions: createDutyQuestionsService(
-				createDutyQuestionsRepository(db),
-			),
-			gospelSayings: createGospelSayingsService(
-				createGospelSayingsRepository(db),
-			),
+			statesOfLife: createStatesOfLifeService(createStatesOfLifeDao(db)),
+			solExamination: createSolExaminationService(createSolExaminationDao(db)),
+			duties: createDutiesService(createDutiesDao(db)),
+			dutyQuestions: createDutyQuestionsService(createDutyQuestionsDao(db)),
+			gospelSayings: createGospelSayingsService(createGospelSayingsDao(db)),
 			gospelSayingQuestions: createGospelSayingQuestionsService(
-				createGospelSayingQuestionsRepository(db),
+				createGospelSayingQuestionsDao(db),
 			),
-			prepQuestions: createPrepQuestionsService(
-				createPrepQuestionsRepository(db),
+			oopPrepQuestions: createOopPrepQuestionsService(
+				createOopPrepQuestionsDao(db),
 			),
 			socialTeachingThemes: createSocialTeachingThemesService(
-				createSocialTeachingThemesRepository(db),
+				createSocialTeachingThemesDao(db),
 			),
 			socialTeachingThemeQuestions: createSocialTeachingThemeQuestionsService(
-				createSocialTeachingThemeQuestionsRepository(db),
+				createSocialTeachingThemeQuestionsDao(db),
 			),
-			commandments: createCommandmentsService(createCommandmentsRepository(db)),
+			commandments: createCommandmentsService(createCommandmentsDao(db)),
 			commandmentQuestions: createCommandmentQuestionsService(
-				createCommandmentQuestionsRepository(db),
+				createCommandmentQuestionsDao(db),
 			),
-			churchPrecepts: createChurchPreceptsService(
-				createChurchPreceptsRepository(db),
-			),
+			churchPrecepts: createChurchPreceptsService(createChurchPreceptsDao(db)),
 			churchPreceptQuestions: createChurchPreceptQuestionsService(
-				createChurchPreceptQuestionsRepository(db),
+				createChurchPreceptQuestionsDao(db),
 			),
 		};
 	};
@@ -135,7 +163,17 @@ export function buildApp({
 	);
 
 	// Outside /api: for the load balancer, not part of the API
-	app.get("/health", async () => ({ status: "ok" }));
+	app.get(
+		"/health",
+		{
+			schema: {
+				response: {
+					200: createSuccessSchema(Type.Object({ status: Type.Literal("ok") })),
+				},
+			},
+		},
+		async () => ({ data: { status: "ok" } }),
+	);
 
 	return app;
 }

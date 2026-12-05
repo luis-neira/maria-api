@@ -6,13 +6,41 @@ import Fastify from "fastify";
 import { errorHandler } from "#src/app-handlers.ts";
 import commandmentsRoutes from "#src/commandments/commandments-routes.ts";
 import { AppError } from "#src/errors.ts";
+import { successResponse } from "#src/success-response.ts";
+
+// Routes spread the options to child plugins, so merely reading a dependency
+// must not throw; calling any method on an unrelated one must.
+function unexpected(name: string): never {
+	return new Proxy(
+		{},
+		{
+			get() {
+				throw new Error(`Unexpected access to ${name}`);
+			},
+		},
+	) as never;
+}
 
 describe("commandments/commandments-routes", () => {
 	function createApp() {
 		const app = Fastify();
 		app.setErrorHandler(errorHandler); // as buildApp does
 		app.register(commandmentsRoutes, {
+			responses: { success: successResponse },
 			prefix: "/commandments",
+			stateOfLifeCategories: unexpected("stateOfLifeCategories"),
+			categoryStatesOfLife: unexpected("categoryStatesOfLife"),
+			statesOfLife: unexpected("statesOfLife"),
+			solExamination: unexpected("solExamination"),
+			duties: unexpected("duties"),
+			dutyQuestions: unexpected("dutyQuestions"),
+			oopPrepQuestions: unexpected("oopPrepQuestions"),
+			gospelSayings: unexpected("gospelSayings"),
+			gospelSayingQuestions: unexpected("gospelSayingQuestions"),
+			socialTeachingThemes: unexpected("socialTeachingThemes"),
+			socialTeachingThemeQuestions: unexpected("socialTeachingThemeQuestions"),
+			churchPrecepts: unexpected("churchPrecepts"),
+			churchPreceptQuestions: unexpected("churchPreceptQuestions"),
 			commandments: {
 				async list() {
 					return [{ number: 1, text: "First" }];
@@ -63,8 +91,8 @@ describe("commandments/commandments-routes", () => {
 		});
 
 		assert.equal(response.statusCode, 200);
-		assert.deepEqual(response.json(), [
-			{ id: 1, commandmentNumber: 3, displayOrder: 1, text: "Have I?" },
-		]);
+		assert.deepEqual(response.json(), {
+			data: [{ id: 1, commandmentNumber: 3, displayOrder: 1, text: "Have I?" }],
+		});
 	});
 });

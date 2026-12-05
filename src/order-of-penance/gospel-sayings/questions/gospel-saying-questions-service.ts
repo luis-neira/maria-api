@@ -1,12 +1,12 @@
 import { AppError } from "../../../errors.ts";
-import type { GospelSayingQuestionsRepository } from "./gospel-saying-questions-repository.ts";
+import type { GospelSayingQuestionsDao } from "./gospel-saying-questions-dao.ts";
 
 export function createGospelSayingQuestionsService(
-	repository: GospelSayingQuestionsRepository,
+	dao: GospelSayingQuestionsDao,
 ) {
 	return {
 		async listByGospelSayingId(id: number) {
-			const questions = await repository.findByGospelSayingId(id);
+			const questions = await dao.findByGospelSayingId(id);
 
 			if (!questions) {
 				throw new AppError("NOT_FOUND", `Gospel saying ${id} not found.`);
