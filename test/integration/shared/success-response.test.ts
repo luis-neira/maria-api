@@ -5,7 +5,7 @@ import Fastify from "fastify";
 import { Type } from "typebox";
 
 import {
-	createSuccessSchema,
+	makeSuccessSchema,
 	successResponse,
 } from "#shared/success-response.ts";
 
@@ -15,7 +15,9 @@ it("preserves arbitrary nested metadata in serialized success responses", async 
 	app.get(
 		"/",
 		{
-			schema: { response: { 200: createSuccessSchema(Type.String()) } },
+			schema: {
+				response: { 200: makeSuccessSchema(Type.String()).withMeta().build() },
+			},
 		},
 		async () =>
 			successResponse("result", {

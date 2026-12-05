@@ -4,7 +4,6 @@ import { describe, it } from "node:test";
 import { Type } from "typebox";
 
 import {
-	createSuccessSchema,
 	makeSuccessSchema,
 	successResponse,
 } from "#shared/success-response.ts";
@@ -45,9 +44,19 @@ describe("makeSuccessSchema", () => {
 
 	it("declares links with the existing link schema", () => {
 		const schema = makeSuccessSchema().withLinks().build();
-		const { links } = createSuccessSchema().properties;
+		const link = Type.Object({
+			rel: Type.String(),
+			href: Type.String(),
+			action: Type.Union([
+				Type.Literal("GET"),
+				Type.Literal("POST"),
+				Type.Literal("PUT"),
+				Type.Literal("PATCH"),
+				Type.Literal("DELETE"),
+			]),
+		});
 
-		assert.deepEqual(schema.properties.links, links);
+		assert.deepEqual(schema.properties.links, Type.Optional(Type.Array(link)));
 	});
 
 	it("gives the same schema when opting into both in either order", () => {
@@ -55,7 +64,11 @@ describe("makeSuccessSchema", () => {
 		const linksFirst = makeSuccessSchema().withLinks().withMeta().build();
 
 		assert.deepEqual(metaFirst, linksFirst);
-		assert.deepEqual(metaFirst, createSuccessSchema());
+		assert.deepEqual(Object.keys(metaFirst.properties).sort(), [
+			"data",
+			"links",
+			"meta",
+		]);
 	});
 
 	it("does not leak opt-ins from a reused base builder", () => {

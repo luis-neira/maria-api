@@ -30,4 +30,4 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 ## Responses
 
-Successful JSON responses wrap their result in `data`: an object for a single resource or an array for a collection. Empty collections use `{"data":[]}`. An optional `meta` object is reserved for response-level information. The health endpoint returns `{"data":{"status":"ok"}}`. Errors use problem details, and HEAD responses have no body. See the [response envelope decision](adr/0004-envelope-successful-json-responses.md) for background.
+Successful JSON responses wrap their result in `data`: an object for a single resource or an array for a collection. Empty collections use `{"data":[]}`. An optional `meta` object is reserved for response-level information, and an optional `links` array sits alongside it. The health endpoint returns `{"data":{"status":"ok"}}`. Errors use problem details, and HEAD responses have no body. See the [response envelope decision](adr/0004-envelope-successful-json-responses.md) for background.

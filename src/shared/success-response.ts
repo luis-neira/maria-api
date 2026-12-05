@@ -32,14 +32,6 @@ export function successResponse<T>(data: T, options?: SuccessOptions) {
 	return { data, ...options };
 }
 
-export function createSuccessSchema<T extends TSchema = TNull>(data?: T) {
-	return Type.Object({
-		data: (data ?? Type.Null()) as T,
-		meta: Type.Optional(Meta),
-		links: Type.Optional(Type.Array(Link)),
-	});
-}
-
 type MetaSchema = TSchema;
 type LinksSchema = TArray<typeof Link>;
 
