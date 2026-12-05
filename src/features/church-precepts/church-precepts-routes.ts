@@ -14,6 +14,10 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		"/",
 		{
 			schema: {
+				// This is an example!
+				description: "post some data",
+				tags: ["user", "code"],
+				summary: "qwerty",
 				response: {
 					200: createSuccessSchema(Type.Array(ChurchPrecept)),
 				},

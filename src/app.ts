@@ -2,6 +2,8 @@ import { createRequire } from "node:module";
 
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import Swagger from "@fastify/swagger";
+import SwaggerUI from "@fastify/swagger-ui";
 import Fastify, {
 	type FastifyInstance,
 	type FastifyPluginCallback,
@@ -76,7 +78,9 @@ export function buildApp({
 		app.addHook("onRoute", (routeOptions) => {
 			if (
 				routeOptions.url === "/fastify-overview-ui" ||
-				routeOptions.url.startsWith("/fastify-overview-ui/")
+				routeOptions.url.startsWith("/fastify-overview-ui/") ||
+				routeOptions.url === "/documentation" ||
+				routeOptions.url.startsWith("/documentation/")
 			) {
 				routeOptions.helmet = {
 					contentSecurityPolicy: false,
@@ -98,6 +102,14 @@ export function buildApp({
 	});
 
 	if (fastifyOpts.enableOverview) {
+		app.register(Swagger, {
+			transform: ({ schema, url }) => ({
+				schema:
+					url === "/json-overview-ui" ? { ...schema, hide: true } : schema,
+				url,
+			}),
+		});
+		app.register(SwaggerUI, { staticCSP: true });
 		app.register(req("fastify-overview-ui"));
 	}
 
