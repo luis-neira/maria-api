@@ -11,42 +11,42 @@ import type { FastifyOverviewOptions } from "fastify-overview";
 import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
-import { createChurchPreceptsDao } from "./church-precepts/church-precepts-dao.ts";
-import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
-import { createChurchPreceptQuestionsDao } from "./church-precepts/questions/church-precept-questions-dao.ts";
-import { createChurchPreceptQuestionsService } from "./church-precepts/questions/church-precept-questions-service.ts";
-import { createCommandmentsDao } from "./commandments/commandments-dao.ts";
-import { createCommandmentsService } from "./commandments/commandments-service.ts";
-import { createCommandmentQuestionsDao } from "./commandments/questions/commandment-questions-dao.ts";
-import { createCommandmentQuestionsService } from "./commandments/questions/commandment-questions-service.ts";
-import { createGospelSayingsDao } from "./order-of-penance/gospel-sayings/gospel-sayings-dao.ts";
-import { createGospelSayingsService } from "./order-of-penance/gospel-sayings/gospel-sayings-service.ts";
-import { createGospelSayingQuestionsDao } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
-import { createGospelSayingQuestionsService } from "./order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createOopPrepQuestionsDao } from "./order-of-penance/prep-questions/oop-prep-questions-dao.ts";
-import { createOopPrepQuestionsService } from "./order-of-penance/prep-questions/oop-prep-questions-service.ts";
+import { createChurchPreceptsDao } from "./features/church-precepts/church-precepts-dao.ts";
+import { createChurchPreceptsService } from "./features/church-precepts/church-precepts-service.ts";
+import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/church-precept-questions-dao.ts";
+import { createChurchPreceptQuestionsService } from "./features/church-precepts/questions/church-precept-questions-service.ts";
+import { createCommandmentsDao } from "./features/commandments/commandments-dao.ts";
+import { createCommandmentsService } from "./features/commandments/commandments-service.ts";
+import { createCommandmentQuestionsDao } from "./features/commandments/questions/commandment-questions-dao.ts";
+import { createCommandmentQuestionsService } from "./features/commandments/questions/commandment-questions-service.ts";
+import { createGospelSayingsDao } from "./features/order-of-penance/gospel-sayings/gospel-sayings-dao.ts";
+import { createGospelSayingsService } from "./features/order-of-penance/gospel-sayings/gospel-sayings-service.ts";
+import { createGospelSayingQuestionsDao } from "./features/order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
+import { createGospelSayingQuestionsService } from "./features/order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
+import { createOopPrepQuestionsDao } from "./features/order-of-penance/prep-questions/oop-prep-questions-dao.ts";
+import { createOopPrepQuestionsService } from "./features/order-of-penance/prep-questions/oop-prep-questions-service.ts";
+import { createSocialTeachingThemeQuestionsDao } from "./features/social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
+import { createSocialTeachingThemeQuestionsService } from "./features/social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
+import { createSocialTeachingThemesDao } from "./features/social-teaching-themes/social-teaching-themes-dao.ts";
+import { createSocialTeachingThemesService } from "./features/social-teaching-themes/social-teaching-themes-service.ts";
+import { createStateOfLifeCategoriesDao } from "./features/state-of-life-categories/state-of-life-categories-dao.ts";
+import { createStateOfLifeCategoriesService } from "./features/state-of-life-categories/state-of-life-categories-service.ts";
+import { createCategoryStatesOfLifeDao } from "./features/state-of-life-categories/states-of-life/category-states-of-life-dao.ts";
+import { createCategoryStatesOfLifeService } from "./features/state-of-life-categories/states-of-life/category-states-of-life-service.ts";
+import { createDutyQuestionsDao } from "./features/states-of-life/examination/duties/questions/duty-questions-dao.ts";
+import { createDutyQuestionsService } from "./features/states-of-life/examination/duties/questions/duty-questions-service.ts";
+import { createSolDutiesDao } from "./features/states-of-life/examination/duties/sol-duties-dao.ts";
+import { createSolDutiesService } from "./features/states-of-life/examination/duties/sol-duties-service.ts";
+import { createSolExaminationDao } from "./features/states-of-life/examination/sol-examination-dao.ts";
+import { createSolExaminationService } from "./features/states-of-life/examination/sol-examination-service.ts";
+import { createStatesOfLifeDao } from "./features/states-of-life/states-of-life-dao.ts";
+import { createStatesOfLifeService } from "./features/states-of-life/states-of-life-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
 import {
 	createSuccessSchema,
 	successResponse,
 } from "./shared/success-response.ts";
-import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
-import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
-import { createSocialTeachingThemesDao } from "./social-teaching-themes/social-teaching-themes-dao.ts";
-import { createSocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
-import { createStateOfLifeCategoriesDao } from "./state-of-life-categories/state-of-life-categories-dao.ts";
-import { createStateOfLifeCategoriesService } from "./state-of-life-categories/state-of-life-categories-service.ts";
-import { createCategoryStatesOfLifeDao } from "./state-of-life-categories/states-of-life/category-states-of-life-dao.ts";
-import { createCategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
-import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/duty-questions-dao.ts";
-import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/duty-questions-service.ts";
-import { createSolDutiesDao } from "./states-of-life/examination/duties/sol-duties-dao.ts";
-import { createSolDutiesService } from "./states-of-life/examination/duties/sol-duties-service.ts";
-import { createSolExaminationDao } from "./states-of-life/examination/sol-examination-dao.ts";
-import { createSolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
-import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
-import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {

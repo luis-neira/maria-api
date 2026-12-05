@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createChurchPreceptsService } from "#src/church-precepts/church-precepts-service.ts";
+import { createChurchPreceptsService } from "#src/features/church-precepts/church-precepts-service.ts";
 
 type ChurchPrecept = { id: number; displayOrder: number; text: string };
 

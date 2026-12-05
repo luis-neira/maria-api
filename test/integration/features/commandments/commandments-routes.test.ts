@@ -6,7 +6,7 @@ import Fastify from "fastify";
 import { AppError } from "#shared/errors.ts";
 import { successResponse } from "#shared/success-response.ts";
 import { errorHandler } from "#src/app-handlers.ts";
-import commandmentsRoutes from "#src/commandments/commandments-routes.ts";
+import commandmentsRoutes from "#src/features/commandments/commandments-routes.ts";
 
 // Routes spread the options to child plugins, so merely reading a dependency
 // must not throw; calling any method on an unrelated one must.

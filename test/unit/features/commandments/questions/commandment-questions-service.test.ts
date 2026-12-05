@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createCommandmentQuestionsService } from "#src/commandments/questions/commandment-questions-service.ts";
+import { createCommandmentQuestionsService } from "#src/features/commandments/questions/commandment-questions-service.ts";
 
 type Question = {
 	id: number;

@@ -25,8 +25,7 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		churchPreceptQuestions,
 	} = opts;
 
-	api.register(autoload, {
-		dir: fileURLToPath(new URL("..", import.meta.url)),
+	const autoloadOptions = {
 		maxDepth: 1,
 		matchFilter: /^\/[^/]+\/[^/]+-routes\.ts$/,
 		options: {
@@ -47,6 +46,11 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 			churchPrecepts,
 			churchPreceptQuestions,
 		},
+	};
+
+	api.register(autoload, {
+		...autoloadOptions,
+		dir: fileURLToPath(new URL("../features", import.meta.url)),
 	});
 };
 
