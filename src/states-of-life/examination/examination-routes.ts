@@ -25,9 +25,10 @@ const examinationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.examination.getByStateOfLifeKey(request.params.key),
-		}),
+		async (request) =>
+			opts.responses.success(
+				await opts.examination.getByStateOfLifeKey(request.params.key),
+			),
 	);
 
 	app.register(dutiesRoutes, {

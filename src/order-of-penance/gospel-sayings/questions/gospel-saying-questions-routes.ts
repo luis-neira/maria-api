@@ -20,11 +20,12 @@ const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.gospelSayingQuestions.listByGospelSayingId(
-				request.params.orderOfPenanceGospelSayingId,
+		async (request) =>
+			opts.responses.success(
+				await opts.gospelSayingQuestions.listByGospelSayingId(
+					request.params.orderOfPenanceGospelSayingId,
+				),
 			),
-		}),
 	);
 };
 

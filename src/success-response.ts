@@ -1,4 +1,4 @@
-import { type TNull, type TSchema, Type } from "typebox";
+import { type Static, type TNull, type TSchema, Type } from "typebox";
 
 const Link = Type.Object({
 	rel: Type.String(),
@@ -13,6 +13,15 @@ const Link = Type.Object({
 });
 
 const Meta = Type.Record(Type.String(), Type.Unknown());
+
+type SuccessOptions = {
+	meta?: Static<typeof Meta>;
+	links?: Static<typeof Link>[];
+};
+
+export function successResponse<T>(data: T, options?: SuccessOptions) {
+	return { data, ...options };
+}
 
 export function createSuccessSchema<T extends TSchema = TNull>(data?: T) {
 	return Type.Object({

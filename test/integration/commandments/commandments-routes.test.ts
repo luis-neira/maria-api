@@ -6,6 +6,7 @@ import Fastify from "fastify";
 import { errorHandler } from "#src/app-handlers.ts";
 import commandmentsRoutes from "#src/commandments/commandments-routes.ts";
 import { AppError } from "#src/errors.ts";
+import { successResponse } from "#src/success-response.ts";
 
 // Routes spread the options to child plugins, so merely reading a dependency
 // must not throw; calling any method on an unrelated one must.
@@ -25,6 +26,7 @@ describe("commandments/commandments-routes", () => {
 		const app = Fastify();
 		app.setErrorHandler(errorHandler); // as buildApp does
 		app.register(commandmentsRoutes, {
+			responses: { success: successResponse },
 			prefix: "/commandments",
 			stateOfLifeCategories: unexpected("stateOfLifeCategories"),
 			categoryStatesOfLife: unexpected("categoryStatesOfLife"),

@@ -20,11 +20,12 @@ const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.socialTeachingThemeQuestions.listbyThemeId(
-				request.params.socialTeachingThemeId,
+		async (request) =>
+			opts.responses.success(
+				await opts.socialTeachingThemeQuestions.listbyThemeId(
+					request.params.socialTeachingThemeId,
+				),
 			),
-		}),
 	);
 };
 

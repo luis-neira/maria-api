@@ -32,9 +32,10 @@ const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.duties.listByStateOfLifeKey(request.params.key),
-		}),
+		async (request) =>
+			opts.responses.success(
+				await opts.duties.listByStateOfLifeKey(request.params.key),
+			),
 	);
 
 	app.get(
@@ -50,12 +51,13 @@ const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.duties.getByStateOfLifeKeyAndId(
-				request.params.key,
-				request.params.dutyId,
+		async (request) =>
+			opts.responses.success(
+				await opts.duties.getByStateOfLifeKeyAndId(
+					request.params.key,
+					request.params.dutyId,
+				),
 			),
-		}),
 	);
 };
 

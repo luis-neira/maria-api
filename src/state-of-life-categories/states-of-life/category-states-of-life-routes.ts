@@ -18,11 +18,10 @@ const categoryStatesOfLifeRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.categoryStatesOfLife.listByCategoryKey(
-				request.params.key,
+		async (request) =>
+			opts.responses.success(
+				await opts.categoryStatesOfLife.listByCategoryKey(request.params.key),
 			),
-		}),
 	);
 };
 

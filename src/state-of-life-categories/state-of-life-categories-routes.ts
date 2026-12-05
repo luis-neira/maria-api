@@ -18,7 +18,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async () => ({ data: await opts.stateOfLifeCategories.list() }),
+		async () => opts.responses.success(await opts.stateOfLifeCategories.list()),
 	);
 
 	app.get(
@@ -31,9 +31,10 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.stateOfLifeCategories.getByKey(request.params.key),
-		}),
+		async (request) =>
+			opts.responses.success(
+				await opts.stateOfLifeCategories.getByKey(request.params.key),
+			),
 	);
 
 	app.register(categoryStatesOfLifeRoutes, {

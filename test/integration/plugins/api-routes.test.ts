@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import Fastify from "fastify";
 
 import apiRoutes from "#src/plugins/api.ts";
+import { successResponse } from "#src/success-response.ts";
 
 const maxInt4 = 2147483647; // PostgreSQL int4 maximum, 2^31 - 1
 
@@ -16,6 +17,7 @@ describe("plugins/api-routes", () => {
 		};
 		const app = Fastify();
 		app.register(apiRoutes, {
+			responses: { success: successResponse },
 			prefix: "/api",
 			gospelSayings: {
 				list: unused,

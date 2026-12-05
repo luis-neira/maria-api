@@ -18,7 +18,7 @@ const oopPrepQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async () => ({ data: await opts.oopPrepQuestions.list() }),
+		async () => opts.responses.success(await opts.oopPrepQuestions.list()),
 	);
 };
 

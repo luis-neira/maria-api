@@ -7,6 +7,7 @@ import type { ApiOptions } from "../api-options.ts";
 
 const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 	const {
+		responses,
 		stateOfLifeCategories,
 		categoryStatesOfLife,
 		statesOfLife,
@@ -29,6 +30,7 @@ const apiRoutes: FastifyPluginAsync<ApiOptions> = async (api, opts) => {
 		maxDepth: 1,
 		matchFilter: /^\/[^/]+\/[^/]+-routes\.ts$/,
 		options: {
+			responses,
 			stateOfLifeCategories,
 			categoryStatesOfLife,
 			statesOfLife,

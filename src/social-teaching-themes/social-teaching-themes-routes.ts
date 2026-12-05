@@ -18,7 +18,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async () => ({ data: await opts.socialTeachingThemes.list() }),
+		async () => opts.responses.success(await opts.socialTeachingThemes.list()),
 	);
 
 	app.get(
@@ -31,9 +31,10 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.socialTeachingThemes.getById(request.params.id),
-		}),
+		async (request) =>
+			opts.responses.success(
+				await opts.socialTeachingThemes.getById(request.params.id),
+			),
 	);
 
 	app.register(socialTeachingThemeQuestionsRoutes, {

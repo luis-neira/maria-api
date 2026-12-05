@@ -18,11 +18,12 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.churchPreceptQuestions.listByChurchPreceptId(
-				request.params.churchPreceptId,
+		async (request) =>
+			opts.responses.success(
+				await opts.churchPreceptQuestions.listByChurchPreceptId(
+					request.params.churchPreceptId,
+				),
 			),
-		}),
 	);
 };
 

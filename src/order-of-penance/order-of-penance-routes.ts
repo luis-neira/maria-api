@@ -18,21 +18,21 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 				},
 			},
 		},
-		async () => ({
-			data: null,
-			links: [
-				{
-					rel: "prep-questions",
-					href: "/api/order-of-penance/prep-questions",
-					action: "GET",
-				},
-				{
-					rel: "gospel-sayings",
-					href: "/api/order-of-penance/gospel-sayings",
-					action: "GET",
-				},
-			],
-		}),
+		async () =>
+			opts.responses.success(null, {
+				links: [
+					{
+						rel: "prep-questions",
+						href: "/api/order-of-penance/prep-questions",
+						action: "GET",
+					},
+					{
+						rel: "gospel-sayings",
+						href: "/api/order-of-penance/gospel-sayings",
+						action: "GET",
+					},
+				],
+			}),
 	);
 
 	app.register(prepQuestionsRoutes, {

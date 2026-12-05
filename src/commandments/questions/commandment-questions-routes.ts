@@ -19,11 +19,12 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.commandmentQuestions.listByCommandmentNumber(
-				request.params.number,
+		async (request) =>
+			opts.responses.success(
+				await opts.commandmentQuestions.listByCommandmentNumber(
+					request.params.number,
+				),
 			),
-		}),
 	);
 };
 

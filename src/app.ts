@@ -43,7 +43,7 @@ import { createExaminationDao } from "./states-of-life/examination/examination-d
 import { createExaminationService } from "./states-of-life/examination/examination-service.ts";
 import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
 import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
-import { createSuccessSchema } from "./success-response.ts";
+import { createSuccessSchema, successResponse } from "./success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
@@ -118,6 +118,7 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
+			responses: { success: successResponse },
 			stateOfLifeCategories: createStateOfLifeCategoriesService(
 				createStateOfLifeCategoriesDao(db),
 			),

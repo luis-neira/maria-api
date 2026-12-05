@@ -4,7 +4,7 @@ import { it } from "node:test";
 import Fastify from "fastify";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#src/success-response.ts";
+import { createSuccessSchema, successResponse } from "#src/success-response.ts";
 
 it("preserves arbitrary nested metadata in serialized success responses", async (t) => {
 	const app = Fastify();
@@ -14,10 +14,10 @@ it("preserves arbitrary nested metadata in serialized success responses", async 
 		{
 			schema: { response: { 200: createSuccessSchema(Type.String()) } },
 		},
-		async () => ({
-			data: "result",
-			meta: { count: 2, details: { tags: ["first", "second"] }, next: null },
-		}),
+		async () =>
+			successResponse("result", {
+				meta: { count: 2, details: { tags: ["first", "second"] }, next: null },
+			}),
 	);
 
 	const response = await app.inject({ method: "GET", url: "/" });

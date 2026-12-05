@@ -13,8 +13,10 @@ import type { DutiesService } from "./states-of-life/examination/duties/duties-s
 import type { DutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
 import type { ExaminationService } from "./states-of-life/examination/examination-service.ts";
 import type { StatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
+import type { successResponse } from "./success-response.ts";
 
 export interface ApiOptions {
+	responses: { success: typeof successResponse };
 	stateOfLifeCategories: StateOfLifeCategoriesService;
 	categoryStatesOfLife: CategoryStatesOfLifeService;
 	statesOfLife: StatesOfLifeService;

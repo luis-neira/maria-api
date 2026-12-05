@@ -31,12 +31,13 @@ const dutyQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.dutyQuestions.listByStateOfLifeKeyAndDutyId(
-				request.params.key,
-				request.params.dutyId,
+		async (request) =>
+			opts.responses.success(
+				await opts.dutyQuestions.listByStateOfLifeKeyAndDutyId(
+					request.params.key,
+					request.params.dutyId,
+				),
 			),
-		}),
 	);
 };
 

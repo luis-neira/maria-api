@@ -19,7 +19,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async () => ({ data: await opts.gospelSayings.list() }),
+		async () => opts.responses.success(await opts.gospelSayings.list()),
 	);
 
 	app.get(
@@ -32,9 +32,10 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async (request) => ({
-			data: await opts.gospelSayings.getById(request.params.id),
-		}),
+		async (request) =>
+			opts.responses.success(
+				await opts.gospelSayings.getById(request.params.id),
+			),
 	);
 
 	app.register(gospelSayingQuestionsRoutes, {
