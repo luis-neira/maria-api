@@ -41,9 +41,9 @@ describe("plugins/api-routes", () => {
 					return [];
 				},
 			},
-			audienceCategories: { list: unused, getByKey: unused },
-			categoryAudiences: { listByCategoryKey: unused },
-			audiences: { list: unused, getByKey: unused },
+			stateOfLifeCategories: { list: unused, getByKey: unused },
+			categoryStatesOfLife: { listByCategoryKey: unused },
+			statesOfLife: { list: unused, getByKey: unused },
 			prepQuestions: { list: unused },
 			socialTeachingThemes: {
 				list: unused,

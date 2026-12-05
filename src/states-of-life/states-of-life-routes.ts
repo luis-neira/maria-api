@@ -1,0 +1,46 @@
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
+
+import type { ApiOptions } from "#src/api-options.ts";
+import { createSuccessSchema } from "#src/success-response.ts";
+import examinationRoutes from "./examination/examination-routes.ts";
+import { StateOfLife } from "./states-of-life-schemas.ts";
+
+const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+	app,
+	opts,
+) => {
+	app.get(
+		"/",
+		{
+			schema: {
+				response: {
+					200: createSuccessSchema(Type.Array(StateOfLife)),
+				},
+			},
+		},
+		async () => ({ data: await opts.statesOfLife.list() }),
+	);
+
+	app.get(
+		"/:key",
+		{
+			schema: {
+				params: Type.Pick(StateOfLife, ["key"]),
+				response: {
+					200: createSuccessSchema(StateOfLife),
+				},
+			},
+		},
+		async (request) => ({
+			data: await opts.statesOfLife.getByKey(request.params.key),
+		}),
+	);
+
+	app.register(examinationRoutes, {
+		...opts,
+		prefix: "/:key/examination",
+	});
+};
+
+export default statesOfLifeRoutes;

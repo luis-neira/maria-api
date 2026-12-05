@@ -5,21 +5,22 @@ A Catholic examination of conscience is a reflection on one's conduct in prepara
 ## Language
 
 **Examination question**:
-A question for a penitent reflecting on their conscience. It may contain more than one sentence and belongs to a Commandment, a Church precept, the Order of Penance form, a Social Teaching theme, or an examination intended for a particular audience.
+A question for a penitent reflecting on their conscience. It may contain more than one sentence and belongs to a Commandment, a Church precept, the Order of Penance form, a Social Teaching theme, or an examination intended for a particular State of life.
 _Avoid_: Prompt, checklist item
 
-**Audience**:
-A group of people for whom a specific examination of conscience may be written, such as married people or priests. A person can belong to more than one Audience.
+**State of life**:
+A group of people for whom a specific examination of conscience may be written, such as married people or priests. A person can belong to more than one State of life.
+_Avoid_: Audience
 
-**Audience category**:
-A category of related Audiences, such as Clerical state, which contains Bishop, Priest, and Deacon. Each Audience belongs to one Audience category.
-_Avoid_: Audience group
+**State of life category**:
+A category of related States of life, such as Clerical state, which contains Bishop, Priest, and Deacon. Each State of life belongs to one State of life category.
+_Avoid_: Audience category, audience group
 
-**Audience examination**:
-An examination of conscience intended for one Audience, with ordered Duties that each contain ordered Examination questions. An Audience may have at most one Audience examination.
+**State of life examination**:
+An examination of conscience intended for one State of life, with ordered Duties that each contain ordered Examination questions. A State of life may have at most one State of life examination.
 
 **Duty**:
-A heading within an Audience examination that groups Examination questions about a person's duties, such as duties to God or to society. Each Audience examination has its own Duties and Examination questions, even when their wording matches another examination.
+A heading within a State of life examination that groups Examination questions about a person's duties, such as duties to God or to society. Each State of life examination has its own Duties and Examination questions, even when their wording matches another examination.
 
 **Social Teaching theme**:
 One of seven themes of the Church's social teaching that group Examination questions.

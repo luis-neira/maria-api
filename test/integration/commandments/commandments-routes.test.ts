@@ -26,9 +26,9 @@ describe("commandments/commandments-routes", () => {
 		app.setErrorHandler(errorHandler); // as buildApp does
 		app.register(commandmentsRoutes, {
 			prefix: "/commandments",
-			audienceCategories: unexpected("audienceCategories"),
-			categoryAudiences: unexpected("categoryAudiences"),
-			audiences: unexpected("audiences"),
+			stateOfLifeCategories: unexpected("stateOfLifeCategories"),
+			categoryStatesOfLife: unexpected("categoryStatesOfLife"),
+			statesOfLife: unexpected("statesOfLife"),
 			examination: unexpected("examination"),
 			duties: unexpected("duties"),
 			dutyQuestions: unexpected("dutyQuestions"),

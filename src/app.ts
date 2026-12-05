@@ -7,18 +7,6 @@ import Fastify, {
 import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
-import { createAudienceCategoriesDao } from "./audience-categories/audience-categories-dao.ts";
-import { createAudienceCategoriesService } from "./audience-categories/audience-categories-service.ts";
-import { createCategoryAudiencesDao } from "./audience-categories/audiences/category-audiences-dao.ts";
-import { createCategoryAudiencesService } from "./audience-categories/audiences/category-audiences-service.ts";
-import { createAudiencesDao } from "./audiences/audiences-dao.ts";
-import { createAudiencesService } from "./audiences/audiences-service.ts";
-import { createDutiesDao } from "./audiences/examination/duties/duties-dao.ts";
-import { createDutiesService } from "./audiences/examination/duties/duties-service.ts";
-import { createDutyQuestionsDao } from "./audiences/examination/duties/questions/questions-dao.ts";
-import { createDutyQuestionsService } from "./audiences/examination/duties/questions/questions-service.ts";
-import { createExaminationDao } from "./audiences/examination/examination-dao.ts";
-import { createExaminationService } from "./audiences/examination/examination-service.ts";
 import { createChurchPreceptsDao } from "./church-precepts/church-precepts-dao.ts";
 import { createChurchPreceptsService } from "./church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsDao } from "./church-precepts/questions/church-precept-questions-dao.ts";
@@ -39,6 +27,18 @@ import { createSocialTeachingThemeQuestionsDao } from "./social-teaching-themes/
 import { createSocialTeachingThemeQuestionsService } from "./social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
 import { createSocialTeachingThemesDao } from "./social-teaching-themes/social-teaching-themes-dao.ts";
 import { createSocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
+import { createStateOfLifeCategoriesDao } from "./state-of-life-categories/state-of-life-categories-dao.ts";
+import { createStateOfLifeCategoriesService } from "./state-of-life-categories/state-of-life-categories-service.ts";
+import { createCategoryStatesOfLifeDao } from "./state-of-life-categories/states-of-life/category-states-of-life-dao.ts";
+import { createCategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
+import { createDutiesDao } from "./states-of-life/examination/duties/duties-dao.ts";
+import { createDutiesService } from "./states-of-life/examination/duties/duties-service.ts";
+import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/questions-dao.ts";
+import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
+import { createExaminationDao } from "./states-of-life/examination/examination-dao.ts";
+import { createExaminationService } from "./states-of-life/examination/examination-service.ts";
+import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
+import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 import { createSuccessSchema } from "./success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
@@ -87,13 +87,13 @@ export function buildApp({
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
-			audienceCategories: createAudienceCategoriesService(
-				createAudienceCategoriesDao(db),
+			stateOfLifeCategories: createStateOfLifeCategoriesService(
+				createStateOfLifeCategoriesDao(db),
 			),
-			categoryAudiences: createCategoryAudiencesService(
-				createCategoryAudiencesDao(db),
+			categoryStatesOfLife: createCategoryStatesOfLifeService(
+				createCategoryStatesOfLifeDao(db),
 			),
-			audiences: createAudiencesService(createAudiencesDao(db)),
+			statesOfLife: createStatesOfLifeService(createStatesOfLifeDao(db)),
 			examination: createExaminationService(createExaminationDao(db)),
 			duties: createDutiesService(createDutiesDao(db)),
 			dutyQuestions: createDutyQuestionsService(createDutyQuestionsDao(db)),

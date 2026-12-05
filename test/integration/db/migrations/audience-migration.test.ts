@@ -100,12 +100,12 @@ describe("db/migrations/audience-migration", () => {
 
 		after(() => db.close());
 
-		it("married and single audiences have their lay-state duties once each", async () => {
+		it("married and single states of life have their lay-state duties once each", async () => {
 			const result = await db.query(`
 			SELECT a.key, c.key AS category, r.display_order
-			FROM audiences a JOIN audience_categories c ON c.key = a.audience_category_key
-			LEFT JOIN audience_examinations e ON e.audience_key = a.key
-			LEFT JOIN audience_examination_duties r ON r.audience_examination_id = e.id
+			FROM states_of_life a JOIN state_of_life_categories c ON c.key = a.state_of_life_category_key
+			LEFT JOIN state_of_life_examinations e ON e.state_of_life_key = a.key
+			LEFT JOIN state_of_life_examination_duties r ON r.state_of_life_examination_id = e.id
 			WHERE a.key IN ('married', 'single')
 			ORDER BY a.key, r.display_order
 		`);
@@ -124,13 +124,13 @@ describe("db/migrations/audience-migration", () => {
 		it("every seeded married and single duty has questions", async () => {
 			const dutiesWithoutQuestions = await db.query(`
 			SELECT a.key, r.display_order
-			FROM audiences a
-			JOIN audience_examinations e ON e.audience_key = a.key
-			JOIN audience_examination_duties r ON r.audience_examination_id = e.id
+			FROM states_of_life a
+			JOIN state_of_life_examinations e ON e.state_of_life_key = a.key
+			JOIN state_of_life_examination_duties r ON r.state_of_life_examination_id = e.id
 			WHERE a.key IN ('married', 'single')
 			AND NOT EXISTS (
-				SELECT 1 FROM audience_examination_questions q
-				WHERE q.audience_examination_duty_id = r.id
+				SELECT 1 FROM state_of_life_examination_questions q
+				WHERE q.state_of_life_examination_duty_id = r.id
 			)
 		`);
 
