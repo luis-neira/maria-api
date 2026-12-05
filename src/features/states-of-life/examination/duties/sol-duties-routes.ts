@@ -34,7 +34,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.solDuties.listByStateOfLifeKey(request.params.key),
+				await opts.solDutiesService.listByStateOfLifeKey(request.params.key),
 			),
 	);
 
@@ -53,7 +53,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.solDuties.getByStateOfLifeKeyAndId(
+				await opts.solDutiesService.getByStateOfLifeKeyAndId(
 					request.params.key,
 					request.params.dutyId,
 				),

@@ -33,7 +33,7 @@ const dutyQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.dutyQuestions.listByStateOfLifeKeyAndDutyId(
+				await opts.dutyQuestionsService.listByStateOfLifeKeyAndDutyId(
 					request.params.key,
 					request.params.dutyId,
 				),

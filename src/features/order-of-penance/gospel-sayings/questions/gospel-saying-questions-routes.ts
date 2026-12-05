@@ -22,7 +22,7 @@ const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.gospelSayingQuestions.listByGospelSayingId(
+				await opts.gospelSayingQuestionsService.listByGospelSayingId(
 					request.params.orderOfPenanceGospelSayingId,
 				),
 			),

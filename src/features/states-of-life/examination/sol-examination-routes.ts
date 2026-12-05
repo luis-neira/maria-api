@@ -27,7 +27,9 @@ const solExaminationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.solExamination.getByStateOfLifeKey(request.params.key),
+				await opts.solExaminationService.getByStateOfLifeKey(
+					request.params.key,
+				),
 			),
 	);
 

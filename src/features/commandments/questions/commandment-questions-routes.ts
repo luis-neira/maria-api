@@ -21,7 +21,7 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.commandmentQuestions.listByCommandmentNumber(
+				await opts.commandmentQuestionsService.listByCommandmentNumber(
 					request.params.number,
 				),
 			),

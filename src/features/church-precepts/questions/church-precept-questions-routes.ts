@@ -20,7 +20,7 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.churchPreceptQuestions.listByChurchPreceptId(
+				await opts.churchPreceptQuestionsService.listByChurchPreceptId(
 					request.params.churchPreceptId,
 				),
 			),

@@ -19,7 +19,7 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async () => opts.responses.success(await opts.commandments.list()),
+		async () => opts.responses.success(await opts.commandmentsService.list()),
 	);
 
 	app.get(
@@ -34,7 +34,7 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.commandments.getByNumber(request.params.number),
+				await opts.commandmentsService.getByNumber(request.params.number),
 			),
 	);
 

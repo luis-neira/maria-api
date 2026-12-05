@@ -17,19 +17,19 @@ import type { successResponse } from "./shared/success-response.ts";
 
 export interface ApiOptions {
 	responses: { success: typeof successResponse };
-	stateOfLifeCategories: StateOfLifeCategoriesService;
-	categoryStatesOfLife: CategoryStatesOfLifeService;
-	statesOfLife: StatesOfLifeService;
-	solExamination: SolExaminationService;
-	solDuties: SolDutiesService;
-	dutyQuestions: DutyQuestionsService;
-	oopPrepQuestions: OopPrepQuestionsService;
-	gospelSayings: GospelSayingsService;
-	gospelSayingQuestions: GospelSayingQuestionsService;
-	socialTeachingThemes: SocialTeachingThemesService;
-	socialTeachingThemeQuestions: SocialTeachingThemeQuestionsService;
-	commandments: CommandmentsService;
-	commandmentQuestions: CommandmentQuestionsService;
-	churchPrecepts: ChurchPreceptsService;
-	churchPreceptQuestions: ChurchPreceptQuestionsService;
+	stateOfLifeCategoriesService: StateOfLifeCategoriesService;
+	categoryStatesOfLifeService: CategoryStatesOfLifeService;
+	statesOfLifeService: StatesOfLifeService;
+	solExaminationService: SolExaminationService;
+	solDutiesService: SolDutiesService;
+	dutyQuestionsService: DutyQuestionsService;
+	oopPrepQuestionsService: OopPrepQuestionsService;
+	gospelSayingsService: GospelSayingsService;
+	gospelSayingQuestionsService: GospelSayingQuestionsService;
+	socialTeachingThemesService: SocialTeachingThemesService;
+	socialTeachingThemeQuestionsService: SocialTeachingThemeQuestionsService;
+	commandmentsService: CommandmentsService;
+	commandmentQuestionsService: CommandmentQuestionsService;
+	churchPreceptsService: ChurchPreceptsService;
+	churchPreceptQuestionsService: ChurchPreceptQuestionsService;
 }

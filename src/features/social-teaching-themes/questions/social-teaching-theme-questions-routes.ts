@@ -22,7 +22,7 @@ const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.socialTeachingThemeQuestions.listbyThemeId(
+				await opts.socialTeachingThemeQuestionsService.listbyThemeId(
 					request.params.socialTeachingThemeId,
 				),
 			),

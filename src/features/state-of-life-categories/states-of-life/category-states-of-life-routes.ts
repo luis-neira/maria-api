@@ -20,7 +20,9 @@ const categoryStatesOfLifeRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.categoryStatesOfLife.listByCategoryKey(request.params.key),
+				await opts.categoryStatesOfLifeService.listByCategoryKey(
+					request.params.key,
+				),
 			),
 	);
 };

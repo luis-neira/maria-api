@@ -28,20 +28,24 @@ describe("commandments/commandments-routes", () => {
 		app.register(commandmentsRoutes, {
 			responses: { success: successResponse },
 			prefix: "/commandments",
-			stateOfLifeCategories: unexpected("stateOfLifeCategories"),
-			categoryStatesOfLife: unexpected("categoryStatesOfLife"),
-			statesOfLife: unexpected("statesOfLife"),
-			solExamination: unexpected("solExamination"),
-			solDuties: unexpected("solDuties"),
-			dutyQuestions: unexpected("dutyQuestions"),
-			oopPrepQuestions: unexpected("oopPrepQuestions"),
-			gospelSayings: unexpected("gospelSayings"),
-			gospelSayingQuestions: unexpected("gospelSayingQuestions"),
-			socialTeachingThemes: unexpected("socialTeachingThemes"),
-			socialTeachingThemeQuestions: unexpected("socialTeachingThemeQuestions"),
-			churchPrecepts: unexpected("churchPrecepts"),
-			churchPreceptQuestions: unexpected("churchPreceptQuestions"),
-			commandments: {
+			stateOfLifeCategoriesService: unexpected("stateOfLifeCategoriesService"),
+			categoryStatesOfLifeService: unexpected("categoryStatesOfLifeService"),
+			statesOfLifeService: unexpected("statesOfLifeService"),
+			solExaminationService: unexpected("solExaminationService"),
+			solDutiesService: unexpected("solDutiesService"),
+			dutyQuestionsService: unexpected("dutyQuestionsService"),
+			oopPrepQuestionsService: unexpected("oopPrepQuestionsService"),
+			gospelSayingsService: unexpected("gospelSayingsService"),
+			gospelSayingQuestionsService: unexpected("gospelSayingQuestionsService"),
+			socialTeachingThemesService: unexpected("socialTeachingThemesService"),
+			socialTeachingThemeQuestionsService: unexpected(
+				"socialTeachingThemeQuestionsService",
+			),
+			churchPreceptsService: unexpected("churchPreceptsService"),
+			churchPreceptQuestionsService: unexpected(
+				"churchPreceptQuestionsService",
+			),
+			commandmentsService: {
 				async list() {
 					return [{ number: 1, text: "First" }];
 				},
@@ -49,7 +53,7 @@ describe("commandments/commandments-routes", () => {
 					throw new AppError("NOT_FOUND", `Commandment ${number} not found.`);
 				},
 			},
-			commandmentQuestions: {
+			commandmentQuestionsService: {
 				async listByCommandmentNumber(number) {
 					return [
 						{

@@ -18,7 +18,8 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async () => opts.responses.success(await opts.stateOfLifeCategories.list()),
+		async () =>
+			opts.responses.success(await opts.stateOfLifeCategoriesService.list()),
 	);
 
 	app.get(
@@ -33,7 +34,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.stateOfLifeCategories.getByKey(request.params.key),
+				await opts.stateOfLifeCategoriesService.getByKey(request.params.key),
 			),
 	);
 

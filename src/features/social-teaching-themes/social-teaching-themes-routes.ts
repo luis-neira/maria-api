@@ -18,7 +18,8 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				},
 			},
 		},
-		async () => opts.responses.success(await opts.socialTeachingThemes.list()),
+		async () =>
+			opts.responses.success(await opts.socialTeachingThemesService.list()),
 	);
 
 	app.get(
@@ -33,7 +34,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.socialTeachingThemes.getById(request.params.id),
+				await opts.socialTeachingThemesService.getById(request.params.id),
 			),
 	);
 

@@ -19,7 +19,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async () => opts.responses.success(await opts.statesOfLife.list()),
+		async () => opts.responses.success(await opts.statesOfLifeService.list()),
 	);
 
 	app.get(
@@ -34,7 +34,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.statesOfLife.getByKey(request.params.key),
+				await opts.statesOfLifeService.getByKey(request.params.key),
 			),
 	);
 

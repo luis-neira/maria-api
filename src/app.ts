@@ -122,35 +122,44 @@ export function buildApp({
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
 			responses: { success: successResponse },
-			stateOfLifeCategories: createStateOfLifeCategoriesService(
+			stateOfLifeCategoriesService: createStateOfLifeCategoriesService(
 				createStateOfLifeCategoriesDao(db),
 			),
-			categoryStatesOfLife: createCategoryStatesOfLifeService(
+			categoryStatesOfLifeService: createCategoryStatesOfLifeService(
 				createCategoryStatesOfLifeDao(db),
 			),
-			statesOfLife: createStatesOfLifeService(createStatesOfLifeDao(db)),
-			solExamination: createSolExaminationService(createSolExaminationDao(db)),
-			solDuties: createSolDutiesService(createSolDutiesDao(db)),
-			dutyQuestions: createDutyQuestionsService(createDutyQuestionsDao(db)),
-			gospelSayings: createGospelSayingsService(createGospelSayingsDao(db)),
-			gospelSayingQuestions: createGospelSayingQuestionsService(
+			statesOfLifeService: createStatesOfLifeService(createStatesOfLifeDao(db)),
+			solExaminationService: createSolExaminationService(
+				createSolExaminationDao(db),
+			),
+			solDutiesService: createSolDutiesService(createSolDutiesDao(db)),
+			dutyQuestionsService: createDutyQuestionsService(
+				createDutyQuestionsDao(db),
+			),
+			gospelSayingsService: createGospelSayingsService(
+				createGospelSayingsDao(db),
+			),
+			gospelSayingQuestionsService: createGospelSayingQuestionsService(
 				createGospelSayingQuestionsDao(db),
 			),
-			oopPrepQuestions: createOopPrepQuestionsService(
+			oopPrepQuestionsService: createOopPrepQuestionsService(
 				createOopPrepQuestionsDao(db),
 			),
-			socialTeachingThemes: createSocialTeachingThemesService(
+			socialTeachingThemesService: createSocialTeachingThemesService(
 				createSocialTeachingThemesDao(db),
 			),
-			socialTeachingThemeQuestions: createSocialTeachingThemeQuestionsService(
-				createSocialTeachingThemeQuestionsDao(db),
-			),
-			commandments: createCommandmentsService(createCommandmentsDao(db)),
-			commandmentQuestions: createCommandmentQuestionsService(
+			socialTeachingThemeQuestionsService:
+				createSocialTeachingThemeQuestionsService(
+					createSocialTeachingThemeQuestionsDao(db),
+				),
+			commandmentsService: createCommandmentsService(createCommandmentsDao(db)),
+			commandmentQuestionsService: createCommandmentQuestionsService(
 				createCommandmentQuestionsDao(db),
 			),
-			churchPrecepts: createChurchPreceptsService(createChurchPreceptsDao(db)),
-			churchPreceptQuestions: createChurchPreceptQuestionsService(
+			churchPreceptsService: createChurchPreceptsService(
+				createChurchPreceptsDao(db),
+			),
+			churchPreceptQuestionsService: createChurchPreceptQuestionsService(
 				createChurchPreceptQuestionsDao(db),
 			),
 		};

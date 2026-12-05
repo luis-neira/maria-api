@@ -19,7 +19,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				},
 			},
 		},
-		async () => opts.responses.success(await opts.churchPrecepts.list()),
+		async () => opts.responses.success(await opts.churchPreceptsService.list()),
 	);
 
 	app.get(
@@ -34,7 +34,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.churchPrecepts.getById(request.params.id),
+				await opts.churchPreceptsService.getById(request.params.id),
 			),
 	);
 
