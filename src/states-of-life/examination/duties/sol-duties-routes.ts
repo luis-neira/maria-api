@@ -13,7 +13,7 @@ const Duty = Type.Object({
 	title: Type.String(),
 });
 
-const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
@@ -34,7 +34,7 @@ const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.duties.listByStateOfLifeKey(request.params.key),
+				await opts.solDuties.listByStateOfLifeKey(request.params.key),
 			),
 	);
 
@@ -53,7 +53,7 @@ const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.duties.getByStateOfLifeKeyAndId(
+				await opts.solDuties.getByStateOfLifeKeyAndId(
 					request.params.key,
 					request.params.dutyId,
 				),
@@ -61,4 +61,4 @@ const dutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	);
 };
 
-export default dutiesRoutes;
+export default solDutiesRoutes;
