@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import socialTeachingThemeQuestionsRoutes from "./questions/social-teaching-theme-questions-routes.ts";
 import { SocialTeachingTheme } from "./social-teaching-themes-schemas.ts";
@@ -19,7 +19,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of all Social Teaching themes",
-						...createSuccessSchema(Type.Array(SocialTeachingTheme)),
+						...makeSuccessSchema(Type.Array(SocialTeachingTheme)).build(),
 					},
 				},
 			},
@@ -39,7 +39,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "The requested Social Teaching theme",
-						...createSuccessSchema(SocialTeachingTheme),
+						...makeSuccessSchema(SocialTeachingTheme).build(),
 					},
 				},
 			},

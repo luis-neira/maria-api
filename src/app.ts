@@ -46,7 +46,7 @@ import { createStatesOfLifeService } from "./features/states-of-life/states-of-l
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
 import {
-	createSuccessSchema,
+	makeSuccessSchema,
 	successResponse,
 } from "./shared/success-response.ts";
 
@@ -237,7 +237,9 @@ export function buildApp({
 		{
 			schema: {
 				response: {
-					200: createSuccessSchema(Type.Object({ status: Type.Literal("ok") })),
+					200: makeSuccessSchema(
+						Type.Object({ status: Type.Literal("ok") }),
+					).build(),
 				},
 			},
 		},

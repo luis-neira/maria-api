@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
 import prepQuestionsRoutes from "./prep-questions/oop-prep-questions-routes.ts";
@@ -20,7 +20,7 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 				response: {
 					200: {
 						description: "Links to the Prep questions and Gospel sayings",
-						...createSuccessSchema(),
+						...makeSuccessSchema().withLinks().build(),
 					},
 				},
 			},

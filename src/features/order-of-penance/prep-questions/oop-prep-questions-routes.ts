@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { OopPrepQuestion } from "./oop-prep-questions-schemas.ts";
 
@@ -20,7 +20,7 @@ const oopPrepQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Prep questions",
-						...createSuccessSchema(Type.Array(OopPrepQuestion)),
+						...makeSuccessSchema(Type.Array(OopPrepQuestion)).build(),
 					},
 				},
 			},

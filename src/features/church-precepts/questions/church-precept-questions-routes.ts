@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { ChurchPreceptQuestion } from "./church-precept-questions-schemas.ts";
 
@@ -20,7 +20,7 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of Examination questions for the Church precept",
-						...createSuccessSchema(Type.Array(ChurchPreceptQuestion)),
+						...makeSuccessSchema(Type.Array(ChurchPreceptQuestion)).build(),
 					},
 				},
 			},

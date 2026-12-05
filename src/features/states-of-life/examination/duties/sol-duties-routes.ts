@@ -2,7 +2,7 @@ import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
 import { PositiveInt32 } from "#shared/schemas.ts";
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import questionsRoutes from "./questions/duty-questions-routes.ts";
 
@@ -34,7 +34,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of Duties in the State of life examination",
-						...createSuccessSchema(Type.Array(Duty)),
+						...makeSuccessSchema(Type.Array(Duty)).build(),
 					},
 				},
 			},
@@ -60,7 +60,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Duty",
-						...createSuccessSchema(Duty),
+						...makeSuccessSchema(Duty).build(),
 					},
 				},
 			},

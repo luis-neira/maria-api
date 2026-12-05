@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { SocialTeachingThemeQuestion } from "./social-teaching-theme-questions-schemas.ts";
 
@@ -23,7 +23,9 @@ const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
 					200: {
 						description:
 							"List of Examination questions for the Social Teaching theme",
-						...createSuccessSchema(Type.Array(SocialTeachingThemeQuestion)),
+						...makeSuccessSchema(
+							Type.Array(SocialTeachingThemeQuestion),
+						).build(),
 					},
 				},
 			},

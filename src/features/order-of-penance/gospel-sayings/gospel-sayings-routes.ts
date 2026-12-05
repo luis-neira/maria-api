@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
 import gospelSayingQuestionsRoutes from "./questions/gospel-saying-questions-routes.ts";
@@ -21,7 +21,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Gospel sayings",
-						...createSuccessSchema(Type.Array(GospelSaying)),
+						...makeSuccessSchema(Type.Array(GospelSaying)).build(),
 					},
 				},
 			},
@@ -40,7 +40,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Gospel saying",
-						...createSuccessSchema(GospelSaying),
+						...makeSuccessSchema(GospelSaying).build(),
 					},
 				},
 			},

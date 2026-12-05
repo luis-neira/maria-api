@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import examinationRoutes from "./examination/sol-examination-routes.ts";
 import { StateOfLife } from "./states-of-life-schemas.ts";
@@ -20,7 +20,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all States of life",
-						...createSuccessSchema(Type.Array(StateOfLife)),
+						...makeSuccessSchema(Type.Array(StateOfLife)).build(),
 					},
 				},
 			},
@@ -39,7 +39,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested State of life",
-						...createSuccessSchema(StateOfLife),
+						...makeSuccessSchema(StateOfLife).build(),
 					},
 				},
 			},

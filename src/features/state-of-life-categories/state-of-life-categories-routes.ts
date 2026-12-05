@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
-import { createSuccessSchema } from "#shared/success-response.ts";
+import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { StateOfLifeCategory } from "./state-of-life-categories-schemas.ts";
 import categoryStatesOfLifeRoutes from "./states-of-life/category-states-of-life-routes.ts";
@@ -19,7 +19,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of all State of life categories",
-						...createSuccessSchema(Type.Array(StateOfLifeCategory)),
+						...makeSuccessSchema(Type.Array(StateOfLifeCategory)).build(),
 					},
 				},
 			},
@@ -39,7 +39,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "The requested State of life category",
-						...createSuccessSchema(StateOfLifeCategory),
+						...makeSuccessSchema(StateOfLifeCategory).build(),
 					},
 				},
 			},
