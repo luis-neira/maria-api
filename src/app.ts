@@ -39,8 +39,8 @@ import { createDutiesDao } from "./states-of-life/examination/duties/duties-dao.
 import { createDutiesService } from "./states-of-life/examination/duties/duties-service.ts";
 import { createDutyQuestionsDao } from "./states-of-life/examination/duties/questions/questions-dao.ts";
 import { createDutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
-import { createExaminationDao } from "./states-of-life/examination/examination-dao.ts";
-import { createExaminationService } from "./states-of-life/examination/examination-service.ts";
+import { createSolExaminationDao } from "./states-of-life/examination/sol-examination-dao.ts";
+import { createSolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import { createStatesOfLifeDao } from "./states-of-life/states-of-life-dao.ts";
 import { createStatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 import { createSuccessSchema, successResponse } from "./success-response.ts";
@@ -126,7 +126,7 @@ export function buildApp({
 				createCategoryStatesOfLifeDao(db),
 			),
 			statesOfLife: createStatesOfLifeService(createStatesOfLifeDao(db)),
-			examination: createExaminationService(createExaminationDao(db)),
+			solExamination: createSolExaminationService(createSolExaminationDao(db)),
 			duties: createDutiesService(createDutiesDao(db)),
 			dutyQuestions: createDutyQuestionsService(createDutyQuestionsDao(db)),
 			gospelSayings: createGospelSayingsService(createGospelSayingsDao(db)),

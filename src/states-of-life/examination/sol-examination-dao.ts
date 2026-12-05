@@ -1,6 +1,6 @@
 import type { Conn } from "#db/types.ts";
 
-export function createExaminationDao(db: Conn) {
+export function createSolExaminationDao(db: Conn) {
 	return {
 		getByStateOfLifeKey: (key: string) =>
 			db
@@ -11,4 +11,4 @@ export function createExaminationDao(db: Conn) {
 	};
 }
 
-export type ExaminationDao = ReturnType<typeof createExaminationDao>;
+export type SolExaminationDao = ReturnType<typeof createSolExaminationDao>;

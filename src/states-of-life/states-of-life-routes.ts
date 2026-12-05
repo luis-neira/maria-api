@@ -3,7 +3,7 @@ import { Type } from "typebox";
 
 import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
-import examinationRoutes from "./examination/examination-routes.ts";
+import examinationRoutes from "./examination/sol-examination-routes.ts";
 import { StateOfLife } from "./states-of-life-schemas.ts";
 
 const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (

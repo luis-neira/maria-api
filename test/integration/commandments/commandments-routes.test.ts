@@ -31,7 +31,7 @@ describe("commandments/commandments-routes", () => {
 			stateOfLifeCategories: unexpected("stateOfLifeCategories"),
 			categoryStatesOfLife: unexpected("categoryStatesOfLife"),
 			statesOfLife: unexpected("statesOfLife"),
-			examination: unexpected("examination"),
+			solExamination: unexpected("solExamination"),
 			duties: unexpected("duties"),
 			dutyQuestions: unexpected("dutyQuestions"),
 			oopPrepQuestions: unexpected("oopPrepQuestions"),

@@ -11,7 +11,7 @@ import type { StateOfLifeCategoriesService } from "./state-of-life-categories/st
 import type { CategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
 import type { DutiesService } from "./states-of-life/examination/duties/duties-service.ts";
 import type { DutyQuestionsService } from "./states-of-life/examination/duties/questions/questions-service.ts";
-import type { ExaminationService } from "./states-of-life/examination/examination-service.ts";
+import type { SolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import type { StatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 import type { successResponse } from "./success-response.ts";
 
@@ -20,7 +20,7 @@ export interface ApiOptions {
 	stateOfLifeCategories: StateOfLifeCategoriesService;
 	categoryStatesOfLife: CategoryStatesOfLifeService;
 	statesOfLife: StatesOfLifeService;
-	examination: ExaminationService;
+	solExamination: SolExaminationService;
 	duties: DutiesService;
 	dutyQuestions: DutyQuestionsService;
 	oopPrepQuestions: OopPrepQuestionsService;

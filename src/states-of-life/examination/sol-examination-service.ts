@@ -1,7 +1,7 @@
 import { AppError } from "../../errors.ts";
-import type { ExaminationDao } from "./examination-dao.ts";
+import type { SolExaminationDao } from "./sol-examination-dao.ts";
 
-export function createExaminationService(dao: ExaminationDao) {
+export function createSolExaminationService(dao: SolExaminationDao) {
 	return {
 		async getByStateOfLifeKey(key: string) {
 			const examination = await dao.getByStateOfLifeKey(key);
@@ -18,4 +18,6 @@ export function createExaminationService(dao: ExaminationDao) {
 	};
 }
 
-export type ExaminationService = ReturnType<typeof createExaminationService>;
+export type SolExaminationService = ReturnType<
+	typeof createSolExaminationService
+>;

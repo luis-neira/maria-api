@@ -5,7 +5,7 @@ import type { ApiOptions } from "#src/api-options.ts";
 import { createSuccessSchema } from "#src/success-response.ts";
 import dutiesRoutes from "./duties/duties-routes.ts";
 
-const examinationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+const solExaminationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
@@ -27,7 +27,7 @@ const examinationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 		},
 		async (request) =>
 			opts.responses.success(
-				await opts.examination.getByStateOfLifeKey(request.params.key),
+				await opts.solExamination.getByStateOfLifeKey(request.params.key),
 			),
 	);
 
@@ -37,4 +37,4 @@ const examinationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	});
 };
 
-export default examinationRoutes;
+export default solExaminationRoutes;
