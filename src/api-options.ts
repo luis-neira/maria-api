@@ -9,8 +9,8 @@ import type { SocialTeachingThemeQuestionsService } from "./social-teaching-them
 import type { SocialTeachingThemesService } from "./social-teaching-themes/social-teaching-themes-service.ts";
 import type { StateOfLifeCategoriesService } from "./state-of-life-categories/state-of-life-categories-service.ts";
 import type { CategoryStatesOfLifeService } from "./state-of-life-categories/states-of-life/category-states-of-life-service.ts";
-import type { DutiesService } from "./states-of-life/examination/duties/duties-service.ts";
 import type { DutyQuestionsService } from "./states-of-life/examination/duties/questions/duty-questions-service.ts";
+import type { SolDutiesService } from "./states-of-life/examination/duties/sol-duties-service.ts";
 import type { SolExaminationService } from "./states-of-life/examination/sol-examination-service.ts";
 import type { StatesOfLifeService } from "./states-of-life/states-of-life-service.ts";
 import type { successResponse } from "./success-response.ts";
@@ -21,7 +21,7 @@ export interface ApiOptions {
 	categoryStatesOfLife: CategoryStatesOfLifeService;
 	statesOfLife: StatesOfLifeService;
 	solExamination: SolExaminationService;
-	duties: DutiesService;
+	solDuties: SolDutiesService;
 	dutyQuestions: DutyQuestionsService;
 	oopPrepQuestions: OopPrepQuestionsService;
 	gospelSayings: GospelSayingsService;

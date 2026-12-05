@@ -1,7 +1,7 @@
 import { AppError } from "../../../errors.ts";
-import type { DutiesDao } from "./duties-dao.ts";
+import type { SolDutiesDao } from "./sol-duties-dao.ts";
 
-export function createDutiesService(dao: DutiesDao) {
+export function createSolDutiesService(dao: SolDutiesDao) {
 	return {
 		async getByStateOfLifeKeyAndId(key: string, id: number) {
 			const duty = await dao.getByStateOfLifeKeyAndId(key, id);
@@ -27,4 +27,4 @@ export function createDutiesService(dao: DutiesDao) {
 	};
 }
 
-export type DutiesService = ReturnType<typeof createDutiesService>;
+export type SolDutiesService = ReturnType<typeof createSolDutiesService>;
