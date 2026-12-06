@@ -1,88 +1,98 @@
-import { describe, it, before, after } from 'node:test';
-import assert from 'node:assert/strict';
-import { createServer, IncomingMessage, ServerResponse, Server } from 'node:http';
+import assert from "node:assert/strict";
+import {
+	createServer,
+	type IncomingMessage,
+	type Server,
+	type ServerResponse,
+} from "node:http";
+import { after, before, describe, it } from "node:test";
 
-describe('graceful server shutdown', () => {
-  let server: Server;
-  let isShuttingDown = false;
+describe("graceful server shutdown", () => {
+	let server: Server;
+	let isShuttingDown = false;
 
-  function createHandler() {
-    return (req: IncomingMessage, res: ServerResponse) => {
-      if (isShuttingDown) {
-        res.setHeader('Connection', 'close');
-      }
+	function createHandler() {
+		return (req: IncomingMessage, res: ServerResponse) => {
+			if (isShuttingDown) {
+				res.setHeader("Connection", "close");
+			}
 
-      if (req.url === '/health') {
-        if (isShuttingDown) {
-          res.writeHead(503, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ status: 'shutting_down' }));
-          return;
-        }
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'healthy' }));
-        return;
-      }
+			if (req.url === "/health") {
+				if (isShuttingDown) {
+					res.writeHead(503, { "Content-Type": "application/json" });
+					res.end(JSON.stringify({ status: "shutting_down" }));
 
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ message: 'Hello, World!' }));
-    };
-  }
+					return;
+				}
 
-  before(() => {
-    server = createServer(createHandler());
-    server.listen(0); // Random available port
-  });
+				res.writeHead(200, { "Content-Type": "application/json" });
+				res.end(JSON.stringify({ status: "healthy" }));
 
-  after(async () => {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  });
+				return;
+			}
 
-  function getPort(): number {
-    const address = server.address();
-    if (typeof address === 'object' && address !== null) {
-      return address.port;
-    }
-    throw new Error('Server not listening');
-  }
+			res.writeHead(200, { "Content-Type": "application/json" });
+			res.end(JSON.stringify({ message: "Hello, World!" }));
+		};
+	}
 
-  it('should return healthy status when not shutting down', async () => {
-    const port = getPort();
-    const response = await fetch(`http://localhost:${port}/health`);
+	before(() => {
+		server = createServer(createHandler());
+		server.listen(0); // Random available port
+	});
 
-    assert.equal(response.status, 200);
-    const body = await response.json();
-    assert.deepEqual(body, { status: 'healthy' });
-  });
+	after(async () => {
+		await new Promise<void>((resolve) => server.close(() => resolve()));
+	});
 
-  it('should return 503 and shutting_down status during shutdown', async () => {
-    isShuttingDown = true;
-    const port = getPort();
+	function getPort(): number {
+		const address = server.address();
 
-    const response = await fetch(`http://localhost:${port}/health`);
+		if (typeof address === "object" && address !== null) {
+			return address.port;
+		}
 
-    assert.equal(response.status, 503);
-    const body = await response.json();
-    assert.deepEqual(body, { status: 'shutting_down' });
+		throw new Error("Server not listening");
+	}
 
-    isShuttingDown = false; // Reset for other tests
-  });
+	it("should return healthy status when not shutting down", async () => {
+		const port = getPort();
+		const response = await fetch(`http://localhost:${port}/health`);
 
-  it('should set Connection: close header during shutdown', async () => {
-    isShuttingDown = true;
-    const port = getPort();
+		assert.equal(response.status, 200);
+		const body = await response.json();
+		assert.deepEqual(body, { status: "healthy" });
+	});
 
-    const response = await fetch(`http://localhost:${port}/`);
+	it("should return 503 and shutting_down status during shutdown", async () => {
+		isShuttingDown = true;
+		const port = getPort();
 
-    assert.equal(response.headers.get('connection'), 'close');
+		const response = await fetch(`http://localhost:${port}/health`);
 
-    isShuttingDown = false;
-  });
+		assert.equal(response.status, 503);
+		const body = await response.json();
+		assert.deepEqual(body, { status: "shutting_down" });
 
-  it('should not set Connection: close header when not shutting down', async () => {
-    const port = getPort();
+		isShuttingDown = false; // Reset for other tests
+	});
 
-    const response = await fetch(`http://localhost:${port}/`);
+	it("should set Connection: close header during shutdown", async () => {
+		isShuttingDown = true;
+		const port = getPort();
 
-    assert.notEqual(response.headers.get('connection'), 'close');
-  });
+		const response = await fetch(`http://localhost:${port}/`);
+
+		assert.equal(response.headers.get("connection"), "close");
+
+		isShuttingDown = false;
+	});
+
+	it("should not set Connection: close header when not shutting down", async () => {
+		const port = getPort();
+
+		const response = await fetch(`http://localhost:${port}/`);
+
+		assert.notEqual(response.headers.get("connection"), "close");
+	});
 });

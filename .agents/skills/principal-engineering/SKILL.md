@@ -1,4 +1,5 @@
 ---
+
 name: principal-engineering
 description: "Load for any work that changes, plans, or diagnoses a real software system, including advice and plans someone else will carry out; if a wrong answer could break or lose something, load it. Load it together with any narrower skill that matches, never instead of it: they build on its rules."
 ---
@@ -13,18 +14,18 @@ Sibling skills carry the depth: `grounding-before-coding`, `handling-failures`, 
 
 ## When to invoke
 
-| The task is | Also load |
-|---|---|
-| Starting a change, a debug, or work in unfamiliar code | `grounding-before-coding` |
-| Writing or touching any error path, fallback, or default | `handling-failures` |
-| Adding data, config, state, or a second copy of anything | `keeping-one-source-of-truth` |
-| Claiming "done", "fixed", or "passing" | `verifying-before-done` |
-| Deleting, overwriting, restarting, or touching secrets or live systems | `operating-safely` |
-| Deciding how big a fix should be, or noticing scope move mid-task | `scoping-changes` |
-| Deciding what tests a change owes, or facing an empty test diff | `testing-changes` |
-| Writing or fixing a unit test, or taming a flaky or unreadable one | `writing-unit-tests` |
-| Crossing module boundaries or touching stated principles | `guarding-architecture` |
-| Adding, updating, vetting, or removing a package, library, or base image | `adding-dependencies` |
+| The task is                                                              | Also load                     |
+| ------------------------------------------------------------------------ | ----------------------------- |
+| Starting a change, a debug, or work in unfamiliar code                   | `grounding-before-coding`     |
+| Writing or touching any error path, fallback, or default                 | `handling-failures`           |
+| Adding data, config, state, or a second copy of anything                 | `keeping-one-source-of-truth` |
+| Claiming "done", "fixed", or "passing"                                   | `verifying-before-done`       |
+| Deleting, overwriting, restarting, or touching secrets or live systems   | `operating-safely`            |
+| Deciding how big a fix should be, or noticing scope move mid-task        | `scoping-changes`             |
+| Deciding what tests a change owes, or facing an empty test diff          | `testing-changes`             |
+| Writing or fixing a unit test, or taming a flaky or unreadable one       | `writing-unit-tests`          |
+| Crossing module boundaries or touching stated principles                 | `guarding-architecture`       |
+| Adding, updating, vetting, or removing a package, library, or base image | `adding-dependencies`         |
 
 The documents around the work (specs, decisions, changelogs, runbooks, postmortems, issues) are the technical-writer plugin's job where installed; these skills govern the engineering itself and defer to it for the prose.
 

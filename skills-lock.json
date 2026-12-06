@@ -1,47 +1,47 @@
 {
-  "skills": {
-    "fastify-best-practices": {
-      "commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
-      "computedHash": "1e47aea2fa16ccb263e95202224d5d50cf7c782ddffa1fe1be40b98a2bd1e815",
-      "skillPath": "skills/fastify/SKILL.md",
-      "source": "mcollina/skills",
-      "sourceType": "github"
-    },
-    "integration-testing": {
-      "commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
-      "computedHash": "559c981018744849ff8ef94867c1770fcdd83908be35e8461454099a221ebc12",
-      "skillPath": "skills/integration-testing/SKILL.md",
-      "source": "aj-geddes/useful-ai-prompts",
-      "sourceType": "github"
-    },
-    "node": {
-      "commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
-      "computedHash": "00efdd7392ec937a8db0a33f5562a74af20e67504002ad18c83996b1726596e6",
-      "skillPath": "skills/node/SKILL.md",
-      "source": "mcollina/skills",
-      "sourceType": "github"
-    },
-    "principal-engineering": {
-      "commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
-      "computedHash": "a421a6618430d5685a16a9ba9c9fe8cfb5b69266818b95e4333580f257d50b89",
-      "skillPath": "plugins/principal-engineer/skills/principal-engineering/SKILL.md",
-      "source": "riekelt/principal-engineer",
-      "sourceType": "github"
-    },
-    "testing-changes": {
-      "commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
-      "computedHash": "13d7eaedba5c8ed9a66bf5d88e656a4c6d42306b176dd11c2cb78591a73fe000",
-      "skillPath": "plugins/principal-engineer/skills/testing-changes/SKILL.md",
-      "source": "riekelt/principal-engineer",
-      "sourceType": "github"
-    },
-    "writing-unit-tests": {
-      "commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
-      "computedHash": "bf8b6304ea5dfa143a4255e93d13ee289b3d80ce48e6a35c9b260130ead3f5e3",
-      "skillPath": "plugins/principal-engineer/skills/writing-unit-tests/SKILL.md",
-      "source": "riekelt/principal-engineer",
-      "sourceType": "github"
-    }
-  },
-  "version": 2
+	"skills": {
+		"fastify-best-practices": {
+			"commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+			"computedHash": "1e47aea2fa16ccb263e95202224d5d50cf7c782ddffa1fe1be40b98a2bd1e815",
+			"skillPath": "skills/fastify/SKILL.md",
+			"source": "mcollina/skills",
+			"sourceType": "github"
+		},
+		"integration-testing": {
+			"commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+			"computedHash": "559c981018744849ff8ef94867c1770fcdd83908be35e8461454099a221ebc12",
+			"skillPath": "skills/integration-testing/SKILL.md",
+			"source": "aj-geddes/useful-ai-prompts",
+			"sourceType": "github"
+		},
+		"node": {
+			"commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+			"computedHash": "00efdd7392ec937a8db0a33f5562a74af20e67504002ad18c83996b1726596e6",
+			"skillPath": "skills/node/SKILL.md",
+			"source": "mcollina/skills",
+			"sourceType": "github"
+		},
+		"principal-engineering": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "a421a6618430d5685a16a9ba9c9fe8cfb5b69266818b95e4333580f257d50b89",
+			"skillPath": "plugins/principal-engineer/skills/principal-engineering/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
+		"testing-changes": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "13d7eaedba5c8ed9a66bf5d88e656a4c6d42306b176dd11c2cb78591a73fe000",
+			"skillPath": "plugins/principal-engineer/skills/testing-changes/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
+		"writing-unit-tests": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "bf8b6304ea5dfa143a4255e93d13ee289b3d80ce48e6a35c9b260130ead3f5e3",
+			"skillPath": "plugins/principal-engineer/skills/writing-unit-tests/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		}
+	},
+	"version": 2
 }
