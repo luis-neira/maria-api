@@ -1,13 +1,14 @@
 import createDebug from "debug";
 import fp from "fastify-plugin";
 import { CamelCasePlugin, Kysely, PostgresDialect } from "kysely";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import type { DB } from "#db/types.ts";
 
 declare module "fastify" {
 	interface FastifyInstance {
 		db: Kysely<DB>;
+		checkDatabaseHealth: () => Promise<boolean>;
 	}
 }
 
@@ -21,8 +22,24 @@ const errorDebug = createDebug("maria:sql:error");
 const db = fp<DbOptions>(
 	async (app, opts) => {
 		const pool = new Pool({ connectionString: opts.connectionString });
+		pool.on("error", (err) =>
+			app.log.error({ err }, "idle database client error"),
+		);
 		try {
 			await pool.query("select 1"); // fail at boot, not on the first request
+
+			let inFlight: Promise<boolean> | undefined;
+			app.decorate("checkDatabaseHealth", () => {
+				if (!inFlight) {
+					inFlight = probePool(pool, (err) =>
+						app.log.error({ err }, "database health client error"),
+					).finally(() => {
+						inFlight = undefined;
+					});
+				}
+
+				return inFlight;
+			});
 
 			// CamelCasePlugin: display_order in SQL is displayOrder in TypeScript
 			app.decorate(
@@ -71,3 +88,53 @@ const db = fp<DbOptions>(
 );
 
 export default db;
+
+async function probePool(
+	pool: Pool,
+	onError: (err: Error) => void,
+): Promise<boolean> {
+	let expired = false;
+	let client: PoolClient | undefined;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	const probe = (async () => {
+		try {
+			client = await pool.connect();
+
+			if (expired) {
+				client.release();
+				client = undefined;
+
+				return false;
+			}
+
+			client.on("error", onError);
+			await client.query("SELECT 1");
+			client?.removeListener("error", onError);
+			client?.release();
+			client = undefined;
+
+			return true;
+		} catch {
+			client?.release(true);
+			client = undefined;
+
+			return false;
+		}
+	})();
+
+	const deadline = new Promise<false>((resolve) => {
+		timer = setTimeout(() => {
+			expired = true;
+			client?.release(true);
+			client = undefined;
+			resolve(false);
+		}, 1000);
+	});
+
+	try {
+		return await Promise.race([probe, deadline]);
+	} finally {
+		clearTimeout(timer);
+	}
+}

@@ -788,13 +788,53 @@ describe("app", () => {
 	}
 
 	describe("health", () => {
+		it("a timed-out queued probe does not query after acquisition and shares its deadline", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			await app.ready();
+			const acquired = Promise.withResolvers<import("pg").PoolClient>();
+			let acquisitions = 0;
+			let queries = 0;
+			let releases = 0;
+			const connect = (() => {
+				acquisitions++;
+
+				return acquired.promise;
+			}) as typeof Pool.prototype.connect;
+			t.mock.method(Pool.prototype, "connect", connect);
+
+			const [first, second] = await Promise.all([
+				app.inject({ url: "/health" }),
+				app.inject({ url: "/health" }),
+			]);
+			assert.equal(first.statusCode, 503);
+			assert.equal(second.statusCode, 503);
+			assert.equal(acquisitions, 1);
+			acquired.resolve({
+				query() {
+					queries++;
+				},
+				release() {
+					releases++;
+				},
+			} as unknown as import("pg").PoolClient);
+			await new Promise<void>((resolve) => setImmediate(resolve));
+			assert.equal(queries, 0);
+			assert.equal(releases, 1);
+		});
+
 		it("/health is public", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
 
 			const res = await app.inject({ method: "GET", url: "/health" });
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { status: "ok" });
+			assert.deepEqual(res.json(), {
+				status: "pass",
+				checks: { database: { status: "pass" } },
+			});
+			assert.match(String(res.headers["content-type"]), /^application\/json/);
+			assert.equal(res.headers["cache-control"], "no-store");
 		});
 	});
 
