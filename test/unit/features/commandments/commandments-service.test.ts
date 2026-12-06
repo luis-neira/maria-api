@@ -18,6 +18,22 @@ function serviceWithStoredCommandments(commandments: Commandment[]) {
 }
 
 describe("commandments service", () => {
+	describe("list", () => {
+		it("returns every stored Commandment", async () => {
+			const classUnderTest = serviceWithStoredCommandments([
+				{ number: 1, text: "First" },
+				{ number: 2, text: "Second" },
+			]);
+
+			const result = await classUnderTest.list();
+
+			assert.deepEqual(result, [
+				{ number: 1, text: "First" },
+				{ number: 2, text: "Second" },
+			]);
+		});
+	});
+
 	describe("getByNumber", () => {
 		it("returns the Commandment whose number matches", async () => {
 			const classUnderTest = serviceWithStoredCommandments([
