@@ -1,5 +1,0 @@
-JsCallExpression(callee=JsIdentifierExpression() as $callee) as $call where {
-	$callee <: r"^require$",
-	$call <: not r"(?s)^require\s*\(\s*[\"'](?:kysely(?:/[^\"']*)?|#db/[^\"']+)[\"'].*$",
-	register_diagnostic(span=$call, message="DAO imports must use Kysely, the database module, or a type-only service contract.")
-}

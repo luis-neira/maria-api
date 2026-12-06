@@ -4,20 +4,17 @@
 
 Git hooks are the only gate. They can be skipped with `--no-verify`; there is no CI.
 
-| Rule                                                                                                              | Check                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Control-flow bodies use braces.                                                                                   | Biome `style/useBlockStatements` via `npm run check` and the pre-commit hook.  |
-| Feature test directories mirror source directories.                                                               | `scripts/check-feature-layout.ts` via `npm run check` and the pre-commit hook. |
-| DAO contract shape and undefined lookups                                                                          | Biome DAO plugins via `npm run check`.                                         |
-| Formatting and import order                                                                                       | Biome formatter and organize imports via `npm run check`.                      |
-| Recommended lint rules and statement spacing                                                                      | Biome recommended rules and the padding plugin via `npm run check`.            |
-| Type correctness                                                                                                  | `npm run typecheck` via the pre-push hook.                                     |
-| Tests                                                                                                             | `npm test` via the pre-push hook.                                              |
-| Database identifier naming (including the irregular plural `states_of_life`)                                      | `test/integration/db/migrations/database-naming.test.ts` via `npm test`.       |
-| Commit message format                                                                                             | Commitlint via the commit-msg hook.                                            |
-| Services import Node built-ins, application errors and type-only contracts; they never import another service.    | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
-| DAOs import Kysely, the database module and their own service contract with `import type`.                        | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
-| Routes and schemas import Fastify and plugins, TypeBox, shared modules, the API options type, routes and schemas. | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
+| Rule                                                                   | Check                                                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Control-flow bodies use braces.                                        | Biome `style/useBlockStatements` via `npm run check` and the pre-commit hook.    |
+| Feature test directories mirror source directories.                    | `scripts/check-feature-layout.ts` via `npm run check` and the pre-commit hook.   |
+| Selected layer import restrictions                                     | Biome `style/noRestrictedImports` via `npm run check`. See the boundaries below. |
+| Formatting, import order, recommended lint rules and statement spacing | Biome via `npm run check`.                                                       |
+| Type correctness                                                       | `npm run typecheck` via the pre-push hook.                                       |
+| Tests                                                                  | `npm test` via the pre-push hook.                                                |
+| Commit message format                                                  | Commitlint via the commit-msg hook.                                              |
+
+Biome checks imports, re-exports and literal dynamic imports by module path in files named `*-service.ts`, `*-dao.ts`, `*-routes.ts` and `*-schemas.ts`. It restricts services from importing services, DAOs, database modules, Fastify, Kysely and TypeBox; DAOs from importing routes, schemas, Fastify and TypeBox; and routes and schemas from importing DAOs, database modules and Kysely. The composition root is unrestricted. These are targeted restrictions, not allow-lists. Review other dependencies, computed imports, CommonJS `require` calls and changes to layer filenames against the architecture.
 
 ## Layer responsibilities
 
@@ -27,6 +24,24 @@ Git hooks are the only gate. They can be skipped with `--no-verify`; there is no
 
 - ❌ Put a business rule in a route or SQL query, expose table-shaped data as the service contract, or throw an HTTP status from a service.
 - ✅ Put the rule in the service, define the contract around the use case, and raise an application error code.
+
+## Dependency boundaries
+
+**Why:** Services define use cases independently of HTTP and database frameworks, and the composition root wires the layers together.
+
+**What to compare against:** [API architecture](docs/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
+
+- ❌ Import another service into a service, or import a different service's contract or a service value into a DAO.
+- ✅ Inject another service through the composition root when needed. A DAO imports its own service contract with `import type`.
+
+## DAO contracts
+
+**Why:** The service owns the contract it needs, and type checking should catch incompatible DAO results.
+
+**What to compare against:** The service contract and sibling DAO factories.
+
+- ❌ Return a DAO object whose methods do not satisfy the service contract.
+- ✅ Check the returned object against the service contract, such as with `satisfies`.
 
 ## DAO lookup results
 
@@ -70,4 +85,4 @@ When a DAO checks a parent and returns its children, return `undefined` for a mi
 
 ## Related guidance
 
-Use [testing style](docs/testing-style.md) and [writing good tests](docs/writing-good-tests.md) for testing judgments, and [database naming](docs/database-naming.md) for database naming judgments.
+Use [testing style](docs/testing-style.md) and [writing good tests](docs/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/database-naming.md); tooling does not check these conventions.

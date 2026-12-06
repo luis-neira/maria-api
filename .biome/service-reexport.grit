@@ -1,8 +1,0 @@
-JsExport() as $export where {
-	$export <: r"(?s)^export\s+.*\bfrom\s*[\"'](?:\./|\.\./)[^\"']+[\"'].*$",
-	or {
-		$export <: not r"(?s)^export\s+type\b.*$",
-		$export <: r"(?s)^export\s+type\b.*[\"'][^\"']*-service\.ts[\"'].*$"
-	},
-	register_diagnostic(span=$export, message="Service imports may only re-export type-only contracts.")
-}

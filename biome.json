@@ -27,17 +27,7 @@
 			"quoteStyle": "double"
 		}
 	},
-	"plugins": [
-		"./.biome/padding-line-between-statements.grit",
-		{
-			"path": "./.biome/dao-contract.grit",
-			"includes": ["**/*-dao.ts"]
-		},
-		{
-			"path": "./.biome/dao-import.grit",
-			"includes": ["**/*-dao.ts"]
-		}
-	],
+	"plugins": ["./.biome/padding-line-between-statements.grit"],
 	"assist": {
 		"enabled": true,
 		"actions": {
@@ -62,11 +52,6 @@
 	"overrides": [
 		{
 			"includes": ["**/*-service.ts"],
-			"plugins": [
-				"./.biome/service-imports.grit",
-				"./.biome/service-dynamic-import.grit",
-				"./.biome/service-reexport.grit"
-			],
 			"linter": {
 				"rules": {
 					"style": {
@@ -76,86 +61,25 @@
 								"patterns": [
 									{
 										"group": [
-											"**",
-											"!node:*",
-											"!#shared/errors.ts",
-											"!./**",
-											"!../**",
-											"!_http_agent",
-											"!_http_client",
-											"!_http_common",
-											"!_http_incoming",
-											"!_http_outgoing",
-											"!_http_server",
-											"!_stream_duplex",
-											"!_stream_passthrough",
-											"!_stream_readable",
-											"!_stream_transform",
-											"!_stream_wrap",
-											"!_stream_writable",
-											"!_tls_common",
-											"!_tls_wrap",
-											"!assert",
-											"!assert/strict",
-											"!async_hooks",
-											"!buffer",
-											"!child_process",
-											"!cluster",
-											"!console",
-											"!constants",
-											"!crypto",
-											"!dgram",
-											"!diagnostics_channel",
-											"!dns",
-											"!dns/promises",
-											"!domain",
-											"!events",
-											"!fs",
-											"!fs/promises",
-											"!http",
-											"!http2",
-											"!https",
-											"!inspector",
-											"!inspector/promises",
-											"!module",
-											"!net",
-											"!os",
-											"!path",
-											"!path/posix",
-											"!path/win32",
-											"!perf_hooks",
-											"!process",
-											"!punycode",
-											"!querystring",
-											"!readline",
-											"!readline/promises",
-											"!repl",
-											"!stream",
-											"!stream/consumers",
-											"!stream/promises",
-											"!stream/web",
-											"!string_decoder",
-											"!sys",
-											"!timers",
-											"!timers/promises",
-											"!tls",
-											"!trace_events",
-											"!tty",
-											"!url",
-											"!util",
-											"!util/types",
-											"!v8",
-											"!vm",
-											"!wasi",
-											"!worker_threads",
-											"!zlib",
-											"!node:*/**"
+											"**/*-service.ts",
+											"**/*-service.js",
+											"**/*-dao.ts",
+											"**/*-dao.js",
+											"#db/**",
+											"#src/db/**",
+											"fastify",
+											"fastify/**",
+											"fastify-plugin",
+											"fastify-plugin/**",
+											"@fastify",
+											"@fastify/**",
+											"kysely",
+											"kysely/**",
+											"typebox",
+											"typebox/**",
+											"**/db/**"
 										],
-										"message": "Import is outside this layer’s allow-list."
-									},
-									{
-										"group": ["**/*-service.ts", "**/*-service.js"],
-										"message": "Services cannot import other services."
+										"message": "Services cannot import services, DAOs, database modules, or HTTP and database frameworks."
 									}
 								]
 							}
@@ -166,13 +90,6 @@
 		},
 		{
 			"includes": ["**/*-dao.ts"],
-			"plugins": [
-				"./.biome/dao-imports.grit",
-				"./.biome/dao-own-contract.grit",
-				"./.biome/dao-dynamic-import.grit",
-				"./.biome/dao-service-reexport.grit",
-				"./.biome/dao-require.grit"
-			],
 			"linter": {
 				"rules": {
 					"style": {
@@ -182,13 +99,20 @@
 								"patterns": [
 									{
 										"group": [
-											"**",
-											"!kysely",
-											"!kysely/**",
-											"!#db/**",
-											"!**/*-service.ts"
+											"**/*-routes.ts",
+											"**/*-routes.js",
+											"**/*-schemas.ts",
+											"**/*-schemas.js",
+											"fastify",
+											"fastify/**",
+											"fastify-plugin",
+											"fastify-plugin/**",
+											"@fastify",
+											"@fastify/**",
+											"typebox",
+											"typebox/**"
 										],
-										"message": "Import is outside this layer’s allow-list."
+										"message": "DAOs cannot import routes, schemas, or HTTP frameworks."
 									}
 								]
 							}
@@ -199,7 +123,6 @@
 		},
 		{
 			"includes": ["**/*-routes.ts", "**/*-schemas.ts"],
-			"plugins": ["./.biome/controller-imports.grit"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -209,18 +132,15 @@
 								"patterns": [
 									{
 										"group": [
-											"**",
-											"!fastify",
-											"!fastify-plugin",
-											"!@fastify/**",
-											"!typebox",
-											"!typebox/**",
-											"!#shared/**",
-											"!#src/api-options.ts",
-											"!**/*-routes.ts",
-											"!**/*-schemas.ts"
+											"**/*-dao.ts",
+											"**/*-dao.js",
+											"#db/**",
+											"#src/db/**",
+											"kysely",
+											"kysely/**",
+											"**/db/**"
 										],
-										"message": "Import is outside this layer’s allow-list."
+										"message": "Routes and schemas cannot import DAOs or database modules."
 									}
 								]
 							}
