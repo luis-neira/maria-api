@@ -20,6 +20,8 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 Follow `docs/references/writing-good-tests.md` when adding, moving, or changing tests, mocks, or test helpers.
 
+**Required:** Place every test inside a `describe` block, including when a file has only one test. A file may contain multiple top-level `describe` blocks.
+
 ### Test locations
 
 Keep unit tests under `test/unit` and integration tests under `test/integration`. Within each tree, mirror the directory structure of the source area the test primarily exercises. For example, tests for `src/commandments/questions/` belong under the corresponding `commandments/questions/` directory in the appropriate test tree. A test may cover multiple source files in that area.
