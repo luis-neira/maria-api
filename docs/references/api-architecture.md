@@ -7,8 +7,8 @@ Apply these conventions to new and changed code for database-backed API resource
 Give each resource separate routes, service, and DAO modules:
 
 - **Routes** handle HTTP concerns, including parameter validation, response schemas, and plugin registration. They call the service.
-- **Services** handle application behavior and translate DAO results into application outcomes. For example, a service raises a `NOT_FOUND` error when a requested resource is missing. Services do not depend on Fastify requests or replies and do not contain SQL or database queries.
-- **DAOs** handle database access. Follow the [DAO lookup results](#dao-lookup-results) rules.
+- **Services** handle application behavior and translate DAO results into application outcomes. Business rules belong here, not in routes or SQL queries. Services raise application error codes, not HTTP statuses. For example, a service raises a `NOT_FOUND` error when a requested resource is missing. Services do not depend on Fastify requests or replies and do not contain SQL or database queries. A service does not import other services or DAOs; the [composition root](../adr/0001-wire-services-in-build-app.md) injects the ones it needs.
+- **DAOs** handle database access. A DAO imports only its own service's contract, using `import type`. Follow the [DAO lookup results](#dao-lookup-results) rules.
 
 ## Nested collections
 

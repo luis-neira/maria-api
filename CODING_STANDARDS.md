@@ -20,7 +20,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** Keeping business rules independent of HTTP and storage makes them reusable and keeps the use case in charge of its data needs.
 
-**What to compare against:** [API architecture](docs/references/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
+**What to compare against:** [API architecture: Resource modules](docs/references/api-architecture.md#resource-modules) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
 
 - ❌ Put a business rule in a route or SQL query, expose table-shaped data as the service contract, or throw an HTTP status from a service.
 - ✅ Put the rule in the service, define the contract around the use case, and raise an application error code.
@@ -29,7 +29,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** Services define use cases independently of HTTP and database frameworks, and the composition root wires the layers together.
 
-**What to compare against:** [API architecture](docs/references/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
+**What to compare against:** [API architecture: Resource modules](docs/references/api-architecture.md#resource-modules), [ADR-0001](docs/adr/0001-wire-services-in-build-app.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
 
 - ❌ Import another service into a service, or import a different service's contract or a service value into a DAO.
 - ✅ Inject another service through the composition root when needed. A DAO imports its own service contract with `import type`.
