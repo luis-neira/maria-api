@@ -18,6 +18,7 @@ describe("db/migrations/audience-migration", () => {
 			]) {
 				await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 			}
+
 			// Responsibilities and questions are inserted out of position order.
 			await db.exec(`
 			INSERT INTO audience_examinations (audience_key, title) VALUES ('priest', 'Examination');

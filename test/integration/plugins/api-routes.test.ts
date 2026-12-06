@@ -15,6 +15,7 @@ describe("plugins/api-routes", () => {
 		const unused = async () => {
 			throw new Error("service must not run");
 		};
+
 		const app = Fastify();
 		app.register(apiRoutes, {
 			responses: { success: successResponse },
@@ -74,6 +75,7 @@ describe("plugins/api-routes", () => {
 			churchPreceptsService: { list: unused, getById: unused },
 			churchPreceptQuestionsService: { listByChurchPreceptId: unused },
 		});
+
 		return app;
 	}
 

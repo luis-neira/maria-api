@@ -67,6 +67,7 @@
 		"@tsconfig/node22": "^22.0.7",
 		"@types/node": "22.20.5",
 		"@types/pg": "8.23.1",
+		"biome-plugin-padding": "^0.4.2",
 		"borp": "1.0.1",
 		"fastify-overview": "^4.1.1",
 		"fastify-overview-ui": "^3.0.0",

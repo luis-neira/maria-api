@@ -1242,6 +1242,7 @@ describe("app", () => {
 			let closing: Promise<void> | undefined;
 			t.after(() => {
 				resumeRequest.resolve();
+
 				return closing ?? app.close();
 			});
 

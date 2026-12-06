@@ -26,6 +26,7 @@ export function createGospelSayingQuestionsService(
 		},
 	};
 }
+
 export type GospelSayingQuestionsService = ReturnType<
 	typeof createGospelSayingQuestionsService
 >;

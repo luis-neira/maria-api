@@ -28,10 +28,12 @@ export function createGospelSayingQuestionsDao(db: Conn) {
 				)
 				.where("id", "=", id)
 				.executeTakeFirst();
+
 			return saying?.questions;
 		},
 	} satisfies GospelSayingQuestionsDaoContract;
 }
+
 export type GospelSayingQuestionsDao = ReturnType<
 	typeof createGospelSayingQuestionsDao
 >;

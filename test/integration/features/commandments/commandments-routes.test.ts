@@ -66,6 +66,7 @@ describe("commandments/commandments-routes", () => {
 				},
 			},
 		});
+
 		return app;
 	}
 

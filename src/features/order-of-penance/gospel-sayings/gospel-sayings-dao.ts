@@ -19,4 +19,5 @@ export function createGospelSayingsDao(db: Conn) {
 		},
 	} satisfies GospelSayingsDaoContract;
 }
+
 export type GospelSayingsDao = ReturnType<typeof createGospelSayingsDao>;

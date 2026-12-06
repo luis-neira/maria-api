@@ -19,9 +19,11 @@ export function createCommandmentQuestionsService(
 	return {
 		async listByCommandmentNumber(number: number) {
 			const questions = await dao.findByCommandmentNumber(number);
+
 			if (questions === undefined) {
 				throw new AppError("NOT_FOUND", `Commandment ${number} not found.`);
 			}
+
 			return questions;
 		},
 	};

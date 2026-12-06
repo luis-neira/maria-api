@@ -17,9 +17,11 @@ export function createCommandmentsService(dao: CommandmentsDao) {
 		},
 		async getByNumber(number: number) {
 			const commandment = await dao.findByCommandmentNumber(number);
+
 			if (!commandment) {
 				throw new AppError("NOT_FOUND", `Commandment ${number} not found.`);
 			}
+
 			return commandment;
 		},
 	};

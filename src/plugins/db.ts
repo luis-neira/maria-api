@@ -63,6 +63,7 @@ const db = fp<DbOptions>(
 					"failed to close database pool after boot error",
 				);
 			}
+
 			throw err;
 		}
 	},

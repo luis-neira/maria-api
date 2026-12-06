@@ -28,6 +28,7 @@ export function createGospelSayingsService(dao: GospelSayingsDao) {
 		},
 	};
 }
+
 export type GospelSayingsService = ReturnType<
 	typeof createGospelSayingsService
 >;

@@ -23,6 +23,7 @@
 			"quoteStyle": "double"
 		}
 	},
+	"plugins": ["./.biome/padding-line-between-statements.grit"],
 	"assist": {
 		"enabled": true,
 		"actions": {

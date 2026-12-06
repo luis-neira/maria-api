@@ -33,6 +33,7 @@ export function successResponse<T>(data: T, options?: SuccessOptions) {
 }
 
 type MetaSchema = TSchema;
+
 type LinksSchema = TArray<typeof Link>;
 
 type SuccessSchemaProperties<

@@ -44,6 +44,7 @@ export function errorHandler(
 	if (statusCode < 400 || statusCode >= 500) {
 		// The real message goes to the log, never to the client
 		request.log.error({ err: error }, "unhandled error");
+
 		return sendProblem(reply, 500, "Something went wrong.");
 	}
 
@@ -52,7 +53,9 @@ export function errorHandler(
 	const { headers } = error as FastifyError & {
 		headers?: Record<string, string>;
 	};
+
 	if (headers) reply.headers(headers);
+
 	return sendProblem(reply, statusCode, error.message);
 }
 
@@ -64,6 +67,7 @@ export function notFoundHandler(app: FastifyInstance) {
 				? "GET, HEAD"
 				: "GET";
 			reply.header("Allow", allow);
+
 			return sendProblem(
 				reply,
 				405,

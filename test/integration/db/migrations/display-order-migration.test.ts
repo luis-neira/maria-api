@@ -13,6 +13,7 @@ describe("display order migration", () => {
 			.sort()) {
 			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 		}
+
 		await db.exec(`
 			INSERT INTO commandments (number, text) VALUES (1, 'Commandment');
 			INSERT INTO commandment_questions (commandment_id, question_position, text) VALUES (1, 4, 'Question');

@@ -5,7 +5,9 @@ import { buildApp } from "./app.ts";
 // The web server: read the environment, build the app, listen on a port
 function required(name: string): string {
 	const value = process.env[name];
+
 	if (!value) throw new Error(`${name} is not set`);
+
 	return value;
 }
 
@@ -52,5 +54,6 @@ try {
 			"failed to close server after startup error",
 		);
 	}
+
 	process.exit(1);
 }

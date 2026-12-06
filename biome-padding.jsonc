@@ -1,0 +1,21 @@
+[
+	// After imports
+	{ "blankLine": "always", "prev": "import", "next": "*" },
+	{ "blankLine": "any", "prev": "import", "next": "import" },
+
+	// Between declarations
+	{
+		"blankLine": "always",
+		"prev": ["type", "interface", "function", "class", "export"],
+		"next": "*"
+	},
+
+	// Before conditional statements
+	{ "blankLine": "always", "prev": "*", "next": "if" },
+
+	// After multiline blocks
+	{ "blankLine": "always", "prev": "multiline-block-like", "next": "*" },
+
+	// Before return statements
+	{ "blankLine": "always", "prev": "*", "next": "return" }
+]
