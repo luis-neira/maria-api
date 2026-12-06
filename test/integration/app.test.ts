@@ -833,55 +833,146 @@ describe("app", () => {
 			assert.equal(acquisitions, 2);
 		});
 
-		it("a timed-out queued probe does not query after acquisition and shares its deadline", async (t) => {
-			const app = createApp();
-			t.after(() => app.close());
-			await app.ready();
-			const acquired = Promise.withResolvers<import("pg").PoolClient>();
-			let acquisitions = 0;
-			let queries = 0;
-			let releases = 0;
-			const connect = (() => {
-				acquisitions++;
+		it("a saturated pool times out queued health checks and does not query after acquisition", async (t) => {
+			let pool: Pool | undefined;
+			const originalConnect = Pool.prototype.connect;
+			t.mock.method(Pool.prototype, "connect", function (
+				this: Pool,
+				...args: Parameters<typeof originalConnect>
+			) {
+				pool = this;
 
-				return acquired.promise;
-			}) as typeof Pool.prototype.connect;
-			t.mock.method(Pool.prototype, "connect", connect);
+				return originalConnect.apply(this, args);
+			} as typeof originalConnect);
+			const app = createApp();
+			const clients: import("pg").PoolClient[] = [];
+			t.after(async () => {
+				for (const client of clients.splice(0)) {
+					client.release();
+				}
+
+				await app.close();
+			});
+			await app.ready();
+			t.mock.restoreAll();
+			assert.ok(pool);
+			const healthPool = pool;
+			clients.push(
+				...(await Promise.all(
+					Array.from({ length: 10 }, () => healthPool.connect()),
+				)),
+			);
+			let queries = 0;
+			for (const client of clients) {
+				const query = client.query;
+				t.mock.method(client, "query", ((...args: Parameters<typeof query>) => {
+					queries++;
+
+					return query.apply(client, args);
+				}) as typeof query);
+			}
 
 			const firstRequest = app.inject({ url: "/health" });
 			await new Promise((resolve) => setTimeout(resolve, 600));
+			assert.equal(pool.waitingCount, 1);
 			const joinedAt = performance.now();
 			const [first, second] = await Promise.all([
 				firstRequest,
 				app.inject({ url: "/health" }),
 			]);
 			assert.ok(performance.now() - joinedAt < 800);
-			assert.equal(first.statusCode, 503);
-			assert.equal(second.statusCode, 503);
 			for (const response of [first, second]) {
+				assert.equal(response.statusCode, 503);
 				assert.deepEqual(response.json(), {
 					status: "fail",
 					checks: { database: { status: "fail" } },
 				});
-				assert.match(
-					String(response.headers["content-type"]),
-					/^application\/json/,
-				);
 				assert.equal(response.headers["cache-control"], "no-store");
 			}
 
-			assert.equal(acquisitions, 1);
-			acquired.resolve({
-				query() {
-					queries++;
-				},
-				release() {
-					releases++;
-				},
-			} as unknown as import("pg").PoolClient);
+			const released = clients.pop();
+			assert.ok(released);
+			released.release();
 			await new Promise<void>((resolve) => setImmediate(resolve));
+			assert.equal(pool.waitingCount, 0);
 			assert.equal(queries, 0);
-			assert.equal(releases, 1);
+			for (const client of clients.splice(0)) {
+				client.release();
+			}
+
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
+		});
+
+		it("a rejected health query returns failure and the next probe recovers", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			await app.ready();
+			const originalConnect = Pool.prototype.connect as () => Promise<
+				import("pg").PoolClient
+			>;
+			t.mock.method(Pool.prototype, "connect", async function (this: Pool) {
+				const client = await originalConnect.call(this);
+				const query = client.query.bind(client) as (
+					sql: string,
+				) => Promise<unknown>;
+				t.mock.method(client, "query", (() =>
+					query(
+						"SELECT * FROM missing_health_table",
+					)) as unknown as typeof client.query);
+
+				return client;
+			} as typeof Pool.prototype.connect);
+
+			const response = await app.inject({ url: "/health" });
+			assert.equal(response.statusCode, 503);
+			assert.deepEqual(response.json(), {
+				status: "fail",
+				checks: { database: { status: "fail" } },
+			});
+			t.mock.restoreAll();
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
+		});
+
+		it("acquisition and a stalled query share one deadline and discard the client", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			await app.ready();
+			const originalConnect = Pool.prototype.connect as () => Promise<
+				import("pg").PoolClient
+			>;
+			const queryStarted = Promise.withResolvers<void>();
+			const queryFinished = Promise.withResolvers<never>();
+			let pool: Pool | undefined;
+			t.mock.method(Pool.prototype, "connect", async function (this: Pool) {
+				pool = this;
+				const client = await originalConnect.call(this);
+				await new Promise((resolve) => setTimeout(resolve, 600));
+				t.mock.method(client, "query", (() => {
+					queryStarted.resolve();
+
+					return queryFinished.promise;
+				}) as typeof client.query);
+
+				return client;
+			} as typeof Pool.prototype.connect);
+
+			const started = performance.now();
+			const request = app.inject({ url: "/health" });
+			await queryStarted.promise;
+			const response = await request;
+			const elapsed = performance.now() - started;
+			assert.equal(response.statusCode, 503);
+			assert.deepEqual(response.json(), {
+				status: "fail",
+				checks: { database: { status: "fail" } },
+			});
+			assert.ok(
+				elapsed >= 900 && elapsed < 1450,
+				`health probe took ${elapsed}ms`,
+			);
+			assert.ok(pool);
+			assert.equal(pool.totalCount, 0);
+			queryFinished.reject(new Error("query ended after client destruction"));
 			t.mock.restoreAll();
 			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
 		});
