@@ -42,6 +42,7 @@ it("enforces DAO contracts and undefined lookup results", (t) => {
 	cpSync("test/fixtures/biome/dao", directory, { recursive: true });
 	for (const name of [
 		"missing-satisfies",
+		"async-missing-satisfies",
 		"value-import",
 		"return-null",
 		"coalesce-null",
@@ -91,6 +92,17 @@ it("enforces DAO contracts and undefined lookup results", (t) => {
 		{ encoding: "utf8" },
 	);
 	assert.equal(arrow.status, 0);
+	const asyncFactory = spawnSync(
+		"node_modules/.bin/biome",
+		[
+			"lint",
+			"--reporter=json",
+			`--config-path=${resolve("biome.json")}`,
+			join(directory, "async-valid-dao.ts"),
+		],
+		{ encoding: "utf8" },
+	);
+	assert.equal(asyncFactory.status, 0);
 	const multiple = spawnSync(
 		"node_modules/.bin/biome",
 		[
@@ -156,6 +168,9 @@ it("enforces each layer's import allow-list while leaving main unrestricted", (t
 	assert.match(lint("reexport-dao.ts").stdout, /DAO imports/);
 	assert.match(lint("require-service.ts").stdout, /Service imports/);
 	assert.match(lint("require-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("require-package-service.ts").stdout, /Service imports/);
+	assert.match(lint("require-package-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("require-routes.ts").stdout, /Controller imports/);
 	assert.match(lint("valid-foreign-dao.ts").stdout, /own service contract/);
 	assert.match(lint("invalid-routes.ts").stdout, /Controller imports/);
 	assert.equal(lint("valid-service.ts").status, 0);
@@ -163,5 +178,8 @@ it("enforces each layer's import allow-list while leaving main unrestricted", (t
 	assert.equal(lint("valid-dao.ts").status, 0);
 	assert.equal(lint("commented-dao.ts").status, 0);
 	assert.equal(lint("valid-routes.ts").status, 0);
+	assert.equal(lint("valid-require-service.ts").status, 0);
+	assert.equal(lint("valid-require-dao.ts").status, 0);
+	assert.equal(lint("valid-require-routes.ts").status, 0);
 	assert.equal(lint("app.ts").status, 0);
 });

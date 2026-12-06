@@ -65,8 +65,7 @@
 			"plugins": [
 				"./.biome/service-imports.grit",
 				"./.biome/service-dynamic-import.grit",
-				"./.biome/service-reexport.grit",
-				"./.biome/service-require.grit"
+				"./.biome/service-reexport.grit"
 			],
 			"linter": {
 				"rules": {

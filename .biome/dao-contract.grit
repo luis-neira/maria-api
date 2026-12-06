@@ -23,7 +23,7 @@ or {
 		register_diagnostic(span=$factory, message="DAO factories return an object literal checked with satisfies.")
 	},
 	JsExport(export_clause=JsFunctionDeclaration(body=$body) as $function) as $factory where {
-		$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$",
+		$function <: r"(?s)^(?:async\s+)?function\s+create\w*Dao\s*\(.*$",
 		$body <: not JsFunctionBody(statements=[
 			...,
 			JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression())),

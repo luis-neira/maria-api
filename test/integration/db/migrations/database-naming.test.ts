@@ -51,6 +51,21 @@ async function violations(
 	const identifiers = await db.query<{ name: string }>(`
 		SELECT relname AS name FROM pg_class WHERE relnamespace = 'public'::regnamespace
 		UNION ALL SELECT conname FROM pg_constraint WHERE connamespace = 'public'::regnamespace
+		UNION ALL SELECT typname FROM pg_type WHERE typnamespace = 'public'::regnamespace
+		UNION ALL SELECT proname FROM pg_proc WHERE pronamespace = 'public'::regnamespace
+		UNION ALL SELECT collname FROM pg_collation WHERE collnamespace = 'public'::regnamespace
+		UNION ALL SELECT conname FROM pg_conversion WHERE connamespace = 'public'::regnamespace
+		UNION ALL SELECT oprname FROM pg_operator WHERE oprnamespace = 'public'::regnamespace
+		UNION ALL SELECT opcname FROM pg_opclass WHERE opcnamespace = 'public'::regnamespace
+		UNION ALL SELECT opfname FROM pg_opfamily WHERE opfnamespace = 'public'::regnamespace
+		UNION ALL SELECT stxname FROM pg_statistic_ext WHERE stxnamespace = 'public'::regnamespace
+		UNION ALL SELECT cfgname FROM pg_ts_config WHERE cfgnamespace = 'public'::regnamespace
+		UNION ALL SELECT dictname FROM pg_ts_dict WHERE dictnamespace = 'public'::regnamespace
+		UNION ALL SELECT prsname FROM pg_ts_parser WHERE prsnamespace = 'public'::regnamespace
+		UNION ALL SELECT tmplname FROM pg_ts_template WHERE tmplnamespace = 'public'::regnamespace
+		UNION ALL SELECT tgname FROM pg_trigger WHERE tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace)
+		UNION ALL SELECT rulename FROM pg_rules WHERE schemaname = 'public'
+		UNION ALL SELECT polname FROM pg_policy WHERE polrelid IN (SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace)
 		UNION ALL SELECT a.attname FROM pg_attribute a JOIN pg_class t ON t.oid = a.attrelid WHERE t.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
 	`);
 	const names = new Set(identifiers.rows.map((row) => row.name));
@@ -89,6 +104,8 @@ describe("database naming conventions", () => {
 			CREATE SEQUENCE wrong_sequence;
 			ALTER SEQUENCE wrong_sequence OWNED BY children.id;
 			CREATE TABLE "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop" (id integer);
+			CREATE TYPE "enum_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop" AS ENUM ('one');
+			CREATE FUNCTION "function_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop"() RETURNS integer LANGUAGE sql AS 'SELECT 1';
 		`,
 			{ onNotice: (notice) => badNotices.push(notice.message ?? "") },
 		);
@@ -126,6 +143,20 @@ describe("database naming conventions", () => {
 		assert.ok(
 			(await violations(bad, badNotices)).includes(
 				"length:abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop",
+			),
+		);
+	});
+
+	it("reports truncated enum and function names", async () => {
+		const found = await violations(bad, badNotices);
+		assert.ok(
+			found.includes(
+				"length:enum_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop",
+			),
+		);
+		assert.ok(
+			found.includes(
+				"length:function_abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop",
 			),
 		);
 	});

@@ -1,5 +1,0 @@
-JsCallExpression(callee=JsIdentifierExpression() as $callee) as $call where {
-	$callee <: r"^require$",
-	$call <: r"(?s)^require\s*\(\s*[\"'](?:\./|\.\./).*$",
-	register_diagnostic(span=$call, message="Service imports of contracts must use import type.")
-}

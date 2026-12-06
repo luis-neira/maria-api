@@ -1,5 +1,5 @@
 JsCallExpression(callee=JsIdentifierExpression() as $callee) as $call where {
 	$callee <: r"^require$",
-	$call <: r"(?s)^require\s*\(\s*[\"'](?:\./|\.\./).*$",
-	register_diagnostic(span=$call, message="DAO imports of service contracts must use import type.")
+	$call <: not r"(?s)^require\s*\(\s*[\"'](?:kysely(?:/[^\"']*)?|#db/[^\"']+)[\"'].*$",
+	register_diagnostic(span=$call, message="DAO imports must use Kysely, the database module, or a type-only service contract.")
 }
