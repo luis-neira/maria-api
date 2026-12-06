@@ -13,3 +13,43 @@ Git hooks are the only gate. They can be skipped with `--no-verify`; there is no
 | Type correctness                                    | `npm run typecheck` via the pre-push hook.                                     |
 | Tests                                               | `npm test` via the pre-push hook.                                              |
 | Commit message format                               | Commitlint via the commit-msg hook.                                            |
+
+## Nested modules
+
+**Why:** A collection with its own behavior needs a clear place for that behavior; a field returned only with its parent does not.
+
+**What to compare against:** The [API architecture](docs/api-architecture.md#resource-modules) and sibling resources with similar endpoints, behavior, and queries.
+
+- ❌ Put a nested collection's endpoint and queries in the parent modules.
+- ✅ Give a nested collection its own routes, service, and DAO when it has its own endpoint, application behavior, or queries. Keep a nested field returned with its parent in the parent modules.
+
+## Names
+
+**Why:** Shared domain terms make code and API contracts recognizable across resources.
+
+**What to compare against:** [GLOSSARY.md](GLOSSARY.md). Existing `oop-` and `sol-` names may stay until someone changes them.
+
+- ❌ Name a new Church precept resource `precepts` or a State of life resource `audiences`.
+- ✅ Spell out domain terms in new names, such as `church-precepts` and `state-of-life`, without adding abbreviations.
+
+## Sibling resources
+
+**Why:** Consistent resources are easier for clients to discover and use.
+
+**What to compare against:** A sibling resource with the same kind of operation, including its error messages, OpenAPI summaries and descriptions, and contract shape.
+
+- ❌ Give a new sibling endpoint a different missing-resource message or response shape without a reason.
+- ✅ Match the sibling's wording and contract shape when the same behavior applies.
+
+## Departures
+
+**Why:** A concrete reason lets reviewers assess a departure and future contributors understand it.
+
+**What to compare against:** The applicable convention and the requirements of the change.
+
+- ❌ Depart from a convention without recording why.
+- ✅ Record the concrete reason for the departure in the change.
+
+## Related guidance
+
+Use [testing style](docs/testing-style.md) and [writing good tests](docs/writing-good-tests.md) for testing judgments, and [database naming](docs/database-naming.md) for database naming judgments.
