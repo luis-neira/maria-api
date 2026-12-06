@@ -11,11 +11,20 @@ Implement the work described by the user, or in the spec, or tickets.
 
 If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
-Call the Skill tool with `tdd` where possible, at pre-agreed seams.
+## Before writing any code
+
+Do these steps in order. They are required, not optional.
+
+1. Call the Skill tool with `testing-changes` and use it to decide which tests the change needs (unit, integration, both, or neither). Do not decide the test types yourself.
+2. Call the Skill tool with `node`. Read its `rules/testing.md` file to know how to write JavaScript tests in the "Node.js" application. Read its `rules/flaky-tests.md` file to handle tests that pass or fail intermittently without code changes.
+3. If the change needs unit tests, call the Skill tool with `writing-unit-tests`. If it needs integration tests, call the Skill tool with `fastify-best-practices` and read its `rules/testing.md` file.
+4. Call the Skill tool with `tdd` where possible, at pre-agreed seams.
+
+Do not skip step 1 because the test type looks obvious. Even when the user's request names a test type, `testing-changes` decides which tests are owed.
+
+## Implementing
 
 Prefer the smallest test that can reliably detect the intended failure. Test observable behavior, not implementation details. Cover meaningful success, failure, and edge cases. Avoid redundant tests.
-
-Call the Skill tool with `node` and read its `rules/testing.md` file to know how to write Javscript tests in the "Node.js" application. Read the skill's `rules/flaky-tests.md` file to handle tests that pass or fail intermittently without code changes.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
