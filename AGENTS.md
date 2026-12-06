@@ -4,7 +4,7 @@ Return `undefined` when a repository lookup finds no matching resource. When the
 
 ## Coding style
 
-Follow `docs/coding-style.md` when adding or changing code.
+Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing style
 

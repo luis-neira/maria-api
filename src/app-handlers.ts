@@ -54,7 +54,9 @@ export function errorHandler(
 		headers?: Record<string, string>;
 	};
 
-	if (headers) reply.headers(headers);
+	if (headers) {
+		reply.headers(headers);
+	}
 
 	return sendProblem(reply, statusCode, error.message);
 }
