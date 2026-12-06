@@ -20,7 +20,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** Keeping business rules independent of HTTP and storage makes them reusable and keeps the use case in charge of its data needs.
 
-**What to compare against:** [API architecture](docs/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
+**What to compare against:** [API architecture](docs/references/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
 
 - ❌ Put a business rule in a route or SQL query, expose table-shaped data as the service contract, or throw an HTTP status from a service.
 - ✅ Put the rule in the service, define the contract around the use case, and raise an application error code.
@@ -29,7 +29,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** Services define use cases independently of HTTP and database frameworks, and the composition root wires the layers together.
 
-**What to compare against:** [API architecture](docs/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
+**What to compare against:** [API architecture](docs/references/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
 
 - ❌ Import another service into a service, or import a different service's contract or a service value into a DAO.
 - ✅ Inject another service through the composition root when needed. A DAO imports its own service contract with `import type`.
@@ -47,7 +47,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** The service must tell a missing parent apart from an empty collection so it raises `NOT_FOUND` only when the parent is missing.
 
-**What to compare against:** [API architecture: DAO lookup results](docs/api-architecture.md#dao-lookup-results).
+**What to compare against:** [API architecture: DAO lookup results](docs/references/api-architecture.md#dao-lookup-results).
 
 - ❌ Return `[]` or `null` for a missing parent.
 - ✅ Return `undefined` for a missing parent and `[]` for an existing parent with no children.
@@ -56,7 +56,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 **Why:** A collection with its own behavior needs a clear place for that behavior; a field returned only with its parent does not.
 
-**What to compare against:** [API architecture: Nested collections](docs/api-architecture.md#nested-collections) and sibling resources with similar endpoints, behavior, and queries.
+**What to compare against:** [API architecture: Nested collections](docs/references/api-architecture.md#nested-collections) and sibling resources with similar endpoints, behavior, and queries.
 
 - ❌ Put a nested collection's endpoint and queries in the parent modules.
 - ✅ Give a nested collection its own routes, service, and DAO when it has its own endpoint, application behavior, or queries. Keep a nested field returned with its parent in the parent modules.
@@ -90,4 +90,4 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 ## Related guidance
 
-Use [writing good tests](docs/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/database-naming.md); tooling does not check these conventions.
+Use [writing good tests](docs/references/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/references/database-naming.md); tooling does not check these conventions.

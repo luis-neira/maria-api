@@ -4,7 +4,7 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing
 
-Follow `docs/writing-good-tests.md` when adding, moving, or changing tests, mocks, or test helpers.
+Follow `docs/references/writing-good-tests.md` when adding, moving, or changing tests, mocks, or test helpers.
 
 ### Test locations
 
@@ -20,8 +20,8 @@ Each database-backed integration test file sets up its own database and the reco
 
 ## Database naming
 
-Follow `docs/database-naming.md` when naming or renaming database tables, foreign keys, constraints, indexes, or sequences.
+Follow `docs/references/database-naming.md` when naming or renaming database tables, foreign keys, constraints, indexes, or sequences.
 
 ## API architecture
 
-Follow `docs/api-architecture.md` when adding or changing database-backed API resources or nested collections.
+Follow `docs/references/api-architecture.md` when adding or changing database-backed API resources or nested collections.
