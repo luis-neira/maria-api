@@ -45,10 +45,7 @@ import { createStatesOfLifeDao } from "./features/states-of-life/states-of-life-
 import { createStatesOfLifeService } from "./features/states-of-life/states-of-life-service.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin from "./plugins/db.ts";
-import {
-	makeSuccessSchema,
-	successResponse,
-} from "./shared/success-response.ts";
+import { successResponse } from "./shared/success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
@@ -237,13 +234,11 @@ export function buildApp({
 		{
 			schema: {
 				response: {
-					200: makeSuccessSchema(
-						Type.Object({ status: Type.Literal("ok") }),
-					).build(),
+					200: Type.Object({ status: Type.Literal("ok") }),
 				},
 			},
 		},
-		async () => ({ data: { status: "ok" } }),
+		async () => ({ status: "ok" }),
 	);
 
 	return app;

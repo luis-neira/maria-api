@@ -794,7 +794,7 @@ describe("app", () => {
 
 			const res = await app.inject({ method: "GET", url: "/health" });
 			assert.equal(res.statusCode, 200);
-			assert.deepEqual(res.json(), { data: { status: "ok" } });
+			assert.deepEqual(res.json(), { status: "ok" });
 		});
 	});
 
