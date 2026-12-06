@@ -20,6 +20,6 @@ When a DAO checks a parent and returns its children, it returns `undefined` for 
 
 ## Example: Church precepts
 
-The [Church precepts resource](../../src/features/church-precepts/) has routes, service, and DAO modules. Its [questions collection](../../src/features/church-precepts/questions/) has its own modules. The questions DAO returns an ordered collection or `undefined` when the parent is missing; the questions service turns a missing parent into a `NOT_FOUND` error.
+For a Church precept's questions, the [route](../../src/features/church-precepts/questions/church-precept-questions-routes.ts) calls the [service](../../src/features/church-precepts/questions/church-precept-questions-service.ts), which asks the [DAO](../../src/features/church-precepts/questions/church-precept-questions-dao.ts) for the ordered questions. If the precept is missing, the DAO returns `undefined` and the service raises `NOT_FOUND`.
 
-Use this resource to understand the boundaries, not as a requirement to copy every name or implementation detail. For example, another resource may use an ID rather than a number for lookups.
+Use this resource to understand the boundaries, not as a requirement to copy every name or implementation detail.
