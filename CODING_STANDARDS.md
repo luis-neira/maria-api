@@ -4,17 +4,29 @@
 
 Git hooks are the only gate. They can be skipped with `--no-verify`; there is no CI.
 
-| Rule                                                                         | Check                                                                          |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Control-flow bodies use braces.                                              | Biome `style/useBlockStatements` via `npm run check` and the pre-commit hook.  |
-| Feature test directories mirror source directories.                          | `scripts/check-feature-layout.ts` via `npm run check` and the pre-commit hook. |
-| DAO contract shape and undefined lookups                                     | Biome DAO plugins via `npm run check`.                                         |
-| Formatting and import order                                                  | Biome formatter and organize imports via `npm run check`.                      |
-| Recommended lint rules and statement spacing                                 | Biome recommended rules and the padding plugin via `npm run check`.            |
-| Type correctness                                                             | `npm run typecheck` via the pre-push hook.                                     |
-| Tests                                                                        | `npm test` via the pre-push hook.                                              |
-| Database identifier naming (including the irregular plural `states_of_life`) | `test/integration/db/migrations/database-naming.test.ts` via `npm test`.       |
-| Commit message format                                                        | Commitlint via the commit-msg hook.                                            |
+| Rule                                                                                                              | Check                                                                          |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Control-flow bodies use braces.                                                                                   | Biome `style/useBlockStatements` via `npm run check` and the pre-commit hook.  |
+| Feature test directories mirror source directories.                                                               | `scripts/check-feature-layout.ts` via `npm run check` and the pre-commit hook. |
+| DAO contract shape and undefined lookups                                                                          | Biome DAO plugins via `npm run check`.                                         |
+| Formatting and import order                                                                                       | Biome formatter and organize imports via `npm run check`.                      |
+| Recommended lint rules and statement spacing                                                                      | Biome recommended rules and the padding plugin via `npm run check`.            |
+| Type correctness                                                                                                  | `npm run typecheck` via the pre-push hook.                                     |
+| Tests                                                                                                             | `npm test` via the pre-push hook.                                              |
+| Database identifier naming (including the irregular plural `states_of_life`)                                      | `test/integration/db/migrations/database-naming.test.ts` via `npm test`.       |
+| Commit message format                                                                                             | Commitlint via the commit-msg hook.                                            |
+| Services import Node built-ins, application errors and type-only contracts; they never import another service.    | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
+| DAOs import Kysely, the database module and their own service contract with `import type`.                        | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
+| Routes and schemas import Fastify and plugins, TypeBox, shared modules, the API options type, routes and schemas. | Biome `noRestrictedImports` and dependency plugins via `npm run check`.        |
+
+## Layer responsibilities
+
+**Why:** Keeping business rules independent of HTTP and storage makes them reusable and keeps the use case in charge of its data needs.
+
+**What to compare against:** [API architecture](docs/api-architecture.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
+
+- ❌ Put a business rule in a route or SQL query, expose table-shaped data as the service contract, or throw an HTTP status from a service.
+- ✅ Put the rule in the service, define the contract around the use case, and raise an application error code.
 
 ## DAO lookup results
 

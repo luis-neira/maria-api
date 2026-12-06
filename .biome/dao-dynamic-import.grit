@@ -1,0 +1,4 @@
+JsImportCallExpression() as $call where {
+	$call <: not r"(?s)^import\s*\(\s*[\"'](?:kysely(?:/[^\"']*)?|#db/[^\"']+)[\"'].*$",
+	register_diagnostic(span=$call, message="DAO imports must use Kysely, the database module, or a type-only service contract.")
+}

@@ -1,0 +1,11 @@
+JsImport(import_clause=$clause) as $import where {
+	$clause <: contains JsModuleSource() as $source,
+	$source <: not r"^[\"'](?:fastify|fastify-plugin|@fastify/[^\"']+|typebox(?:/[^\"']*)?)[\"']$",
+	$source <: not r"^[\"']#shared/[^\"']+[\"']$",
+	or {
+		$source <: not r"^[\"']#src/api-options\.ts[\"']$",
+		$clause <: not r"(?s)^type\b.*$"
+	},
+	$source <: not r"^[\"'](?:\./|\.\./)[^\"']*-(?:routes|schemas)\.ts[\"']$",
+	register_diagnostic(span=$import, message="Controller imports must use Fastify, TypeBox, shared modules, API options, routes, or schemas.")
+}

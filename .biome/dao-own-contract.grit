@@ -1,0 +1,10 @@
+file(name=$name, body=$body) where {
+	$name <: r".*/([^/]+)-dao\.ts$"($dao),
+	$body <: contains JsImport(import_clause=$clause) as $import where {
+		$clause <: r"(?s)^type\b.*$",
+		$clause <: contains JsModuleSource() as $source,
+		$source <: r"^[\"']\./([^/\"']+)-service\.ts[\"']$"($service),
+		not $dao == $service,
+		register_diagnostic(span=$import, message="A DAO may import only its own service contract.")
+	}
+}

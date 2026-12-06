@@ -109,3 +109,59 @@ it("enforces DAO contracts and undefined lookup results", (t) => {
 		2,
 	);
 });
+
+it("rejects a service importing another service", (t) => {
+	const directory = mkdtempSync(join(tmpdir(), "biome-fixtures-"));
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	cpSync("test/fixtures/biome/dependencies", directory, { recursive: true });
+	const result = spawnSync(
+		"node_modules/.bin/biome",
+		[
+			"lint",
+			"--reporter=json",
+			`--config-path=${resolve("biome.json")}`,
+			join(directory, "invalid-service.ts"),
+		],
+		{ encoding: "utf8" },
+	);
+
+	assert.equal(result.status, 1);
+	assert.match(result.stdout, /Service imports/);
+});
+
+it("enforces each layer's import allow-list while leaving main unrestricted", (t) => {
+	const directory = mkdtempSync(join(tmpdir(), "biome-dependencies-"));
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	cpSync("test/fixtures/biome/dependencies", directory, { recursive: true });
+	const lint = (name: string) =>
+		spawnSync(
+			"node_modules/.bin/biome",
+			[
+				"lint",
+				"--reporter=json",
+				`--config-path=${resolve("biome.json")}`,
+				join(directory, name),
+			],
+			{ encoding: "utf8" },
+		);
+
+	assert.match(lint("invalid-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("foreign-type-service.ts").stdout, /Service imports/);
+	assert.match(lint("comment-spoof-service.ts").stdout, /Service imports/);
+	assert.match(lint("dynamic-service.ts").stdout, /noRestrictedImports/);
+	assert.match(lint("dynamic-relative-service.ts").stdout, /Service imports/);
+	assert.match(lint("foreign-dao.ts").stdout, /own service contract/);
+	assert.match(lint("dynamic-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("reexport-service.ts").stdout, /noRestrictedImports/);
+	assert.match(lint("reexport-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("require-service.ts").stdout, /Service imports/);
+	assert.match(lint("require-dao.ts").stdout, /DAO imports/);
+	assert.match(lint("valid-foreign-dao.ts").stdout, /own service contract/);
+	assert.match(lint("invalid-routes.ts").stdout, /Controller imports/);
+	assert.equal(lint("valid-service.ts").status, 0);
+	assert.equal(lint("commented-service.ts").status, 0);
+	assert.equal(lint("valid-dao.ts").status, 0);
+	assert.equal(lint("commented-dao.ts").status, 0);
+	assert.equal(lint("valid-routes.ts").status, 0);
+	assert.equal(lint("app.ts").status, 0);
+});

@@ -1,0 +1,4 @@
+JsExport() as $export where {
+	$export <: r"(?s)^export\s+.*\bfrom\s*[\"'][^\"']*-service\.ts[\"'].*$",
+	register_diagnostic(span=$export, message="DAO imports of service contracts must use import type.")
+}
