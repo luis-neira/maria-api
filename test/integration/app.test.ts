@@ -788,6 +788,51 @@ describe("app", () => {
 	}
 
 	describe("health", () => {
+		it("overlapping healthy requests share an acquisition and the next request probes again", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			await app.ready();
+			const gate = Promise.withResolvers<void>();
+			const started = Promise.withResolvers<void>();
+			const originalConnect = Pool.prototype.connect as () => Promise<
+				import("pg").PoolClient
+			>;
+			let acquisitions = 0;
+			const connect = async function (this: Pool) {
+				acquisitions++;
+
+				if (acquisitions === 1) {
+					started.resolve();
+					await gate.promise;
+				}
+
+				return originalConnect.call(this);
+			} as typeof Pool.prototype.connect;
+			t.mock.method(Pool.prototype, "connect", connect);
+
+			const first = app.inject({ url: "/health" });
+			await started.promise;
+			const second = app.inject({ url: "/health" });
+			await new Promise<void>((resolve) => setImmediate(resolve));
+			gate.resolve();
+			for (const response of await Promise.all([first, second])) {
+				assert.equal(response.statusCode, 200);
+				assert.deepEqual(response.json(), {
+					status: "pass",
+					checks: { database: { status: "pass" } },
+				});
+				assert.match(
+					String(response.headers["content-type"]),
+					/^application\/json/,
+				);
+				assert.equal(response.headers["cache-control"], "no-store");
+			}
+
+			assert.equal(acquisitions, 1);
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
+			assert.equal(acquisitions, 2);
+		});
+
 		it("a timed-out queued probe does not query after acquisition and shares its deadline", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
@@ -803,12 +848,28 @@ describe("app", () => {
 			}) as typeof Pool.prototype.connect;
 			t.mock.method(Pool.prototype, "connect", connect);
 
+			const firstRequest = app.inject({ url: "/health" });
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			const joinedAt = performance.now();
 			const [first, second] = await Promise.all([
-				app.inject({ url: "/health" }),
+				firstRequest,
 				app.inject({ url: "/health" }),
 			]);
+			assert.ok(performance.now() - joinedAt < 800);
 			assert.equal(first.statusCode, 503);
 			assert.equal(second.statusCode, 503);
+			for (const response of [first, second]) {
+				assert.deepEqual(response.json(), {
+					status: "fail",
+					checks: { database: { status: "fail" } },
+				});
+				assert.match(
+					String(response.headers["content-type"]),
+					/^application\/json/,
+				);
+				assert.equal(response.headers["cache-control"], "no-store");
+			}
+
 			assert.equal(acquisitions, 1);
 			acquired.resolve({
 				query() {
@@ -821,6 +882,44 @@ describe("app", () => {
 			await new Promise<void>((resolve) => setImmediate(resolve));
 			assert.equal(queries, 0);
 			assert.equal(releases, 1);
+			t.mock.restoreAll();
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
+		});
+
+		it("overlapping requests share an acquisition failure and the next request retries", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			await app.ready();
+			const acquired = Promise.withResolvers<import("pg").PoolClient>();
+			let acquisitions = 0;
+			const connect = (() => {
+				acquisitions++;
+
+				return acquired.promise;
+			}) as typeof Pool.prototype.connect;
+			t.mock.method(Pool.prototype, "connect", connect);
+			const requests = [
+				app.inject({ url: "/health" }),
+				app.inject({ url: "/health" }),
+			];
+			await new Promise<void>((resolve) => setImmediate(resolve));
+			acquired.reject(new Error("private database details"));
+			for (const response of await Promise.all(requests)) {
+				assert.equal(response.statusCode, 503);
+				assert.deepEqual(response.json(), {
+					status: "fail",
+					checks: { database: { status: "fail" } },
+				});
+				assert.match(
+					String(response.headers["content-type"]),
+					/^application\/json/,
+				);
+				assert.equal(response.headers["cache-control"], "no-store");
+			}
+
+			assert.equal(acquisitions, 1);
+			t.mock.restoreAll();
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
 		});
 
 		it("/health is public", async (t) => {
