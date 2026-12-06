@@ -1,8 +1,9 @@
 ---
+
 name: node
 description: Provides domain-specific best practices for Node.js development with TypeScript, covering type stripping, async patterns, error handling, streams, modules, testing, performance, caching, logging, and more. Use when setting up Node.js projects with native TypeScript support, configuring type stripping (--experimental-strip-types), writing Node 22+ TypeScript without a build step, or when the user mentions 'native TypeScript in Node', 'strip types', 'Node 22 TypeScript', '.ts files without compilation', 'ts-node alternative', or needs guidance on error handling, graceful shutdown, flaky tests, profiling, or environment configuration in Node.js. Helps configure tsconfig.json for type stripping, set up package.json scripts, handle module resolution and import extensions, and apply robust patterns across the full Node.js stack.
 metadata:
-  tags: node, nodejs, javascript, typescript, type-stripping, backend, server
+tags: node, nodejs, javascript, typescript, type-stripping, backend, server
 ---
 
 ## When to use
@@ -14,6 +15,7 @@ Use this skill whenever you are dealing with Node.js code to obtain domain-speci
 When writing TypeScript for Node.js, use **type stripping** (Node.js 22.6+) instead of build tools like ts-node or tsx. Type stripping runs TypeScript directly by removing type annotations at runtime without transpilation.
 
 Key requirements for type stripping compatibility:
+
 - Use `import type` for type-only imports
 - Use const objects instead of enums
 - Avoid namespaces and parameter properties
@@ -23,13 +25,14 @@ Key requirements for type stripping compatibility:
 
 ```ts
 // greet.ts
-import type { IncomingMessage } from 'node:http';
+import type { IncomingMessage } from "node:http";
 
 const greet = (name: string): string => `Hello, ${name}!`;
-console.log(greet('world'));
+console.log(greet("world"));
 ```
 
 Run directly with:
+
 ```bash
 node greet.ts
 ```
@@ -64,12 +67,14 @@ When the task mentions **CSV**, **ETL**, **ingestion pipelines**, **large file p
 ### Integrated example pattern (CSV/ETL)
 
 For CSV/ETL-style prompts, prefer an answer structure like:
+
 - `createReadStream(input)`
 - `async function*` parser/transform
 - optional cached enrichment lookup (`async-cache-dedupe` or `lru-cache`)
 - `await pipeline(...)` to a writable destination
 
 Link relevant rules directly in explanations so models can retrieve details:
+
 - [rules/streams.md](rules/streams.md)
 - [rules/caching.md](rules/caching.md)
 

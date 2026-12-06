@@ -1,8 +1,9 @@
 ---
+
 name: stuck-processes-and-tests
 description: Diagnosing Node.js processes that do not exit and tests that get stuck
 metadata:
-  tags: node, debugging, testing, hangs, open-handles, diagnostics
+tags: node, debugging, testing, hangs, open-handles, diagnostics
 ---
 
 # Diagnosing Stuck Node.js Processes and Hanging Tests
@@ -10,6 +11,7 @@ metadata:
 ## Activation triggers (apply this rule immediately)
 
 Use this rule when prompts/logs include any of:
+
 - "`node --test` hangs" / "test run never exits"
 - "CI timed out" after tests appear done
 - "process is still running" / "did not exit cleanly"
@@ -72,6 +74,7 @@ Use it for diagnostics only; gate noisy output behind an environment flag in CI.
 ### Step sequence
 
 1. Reproduce with:
+
    ```bash
    node --test --test-reporter=spec --test-timeout=15000
    ```
@@ -83,30 +86,30 @@ Use it for diagnostics only; gate noisy output behind an environment flag in CI.
 ### Bad (common leak)
 
 ```typescript
-it('serves requests', async () => {
-  const server = await startServer({ port: 0 });
-  const id = setInterval(() => {}, 1000);
-  // test body...
-  // ❌ no deterministic teardown
+it("serves requests", async () => {
+	const server = await startServer({ port: 0 });
+	const id = setInterval(() => {}, 1000);
+	// test body...
+	// ❌ no deterministic teardown
 });
 ```
 
 ### Good (deterministic teardown)
 
 ```typescript
-import { once } from 'node:events';
+import { once } from "node:events";
 
-it('serves requests', async (t) => {
-  const server = await startServer({ port: 0 });
-  const id = setInterval(() => {}, 1000);
+it("serves requests", async (t) => {
+	const server = await startServer({ port: 0 });
+	const id = setInterval(() => {}, 1000);
 
-  t.after(async () => {
-    clearInterval(id);
-    server.close();
-    await once(server, 'close');
-  });
+	t.after(async () => {
+		clearInterval(id);
+		server.close();
+		await once(server, "close");
+	});
 
-  // test body...
+	// test body...
 });
 ```
 

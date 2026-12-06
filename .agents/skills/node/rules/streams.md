@@ -1,8 +1,9 @@
 ---
+
 name: streams
 description: Working with Node.js streams
 metadata:
-  tags: streams, readable, writable, transform, pipeline
+tags: streams, readable, writable, transform, pipeline
 ---
 
 # Node.js Streams
@@ -16,16 +17,16 @@ If the prompt mentions **CSV**, **ETL**, **ingestion**, **large files**, **trans
 Always use `pipeline` instead of `.pipe()` for proper error handling:
 
 ```typescript
-import { pipeline } from 'node:stream/promises';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { createGzip } from 'node:zlib';
+import { pipeline } from "node:stream/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+import { createGzip } from "node:zlib";
 
 async function compressFile(input: string, output: string): Promise<void> {
-  await pipeline(
-    createReadStream(input),
-    createGzip(),
-    createWriteStream(output)
-  );
+	await pipeline(
+		createReadStream(input),
+		createGzip(),
+		createWriteStream(output),
+	);
 }
 ```
 
@@ -34,21 +35,23 @@ async function compressFile(input: string, output: string): Promise<void> {
 Use async generators for transformation:
 
 ```typescript
-import { pipeline } from 'node:stream/promises';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from "node:stream/promises";
+import { createReadStream, createWriteStream } from "node:fs";
 
-async function* toUpperCase(source: AsyncIterable<Buffer>): AsyncGenerator<string> {
-  for await (const chunk of source) {
-    yield chunk.toString().toUpperCase();
-  }
+async function* toUpperCase(
+	source: AsyncIterable<Buffer>,
+): AsyncGenerator<string> {
+	for await (const chunk of source) {
+		yield chunk.toString().toUpperCase();
+	}
 }
 
 async function processFile(input: string, output: string): Promise<void> {
-  await pipeline(
-    createReadStream(input),
-    toUpperCase,
-    createWriteStream(output)
-  );
+	await pipeline(
+		createReadStream(input),
+		toUpperCase,
+		createWriteStream(output),
+	);
 }
 ```
 
@@ -57,47 +60,51 @@ async function processFile(input: string, output: string): Promise<void> {
 For ingestion-style tasks, show an explicit `async function*` transform and integrate deduped async lookups:
 
 ```typescript
-import { pipeline } from 'node:stream/promises';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { createCache } from 'async-cache-dedupe';
+import { pipeline } from "node:stream/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+import { createCache } from "async-cache-dedupe";
 
 const cache = createCache({
-  ttl: 60,
-  stale: 5,
-  storage: { type: 'memory' },
+	ttl: 60,
+	stale: 5,
+	storage: { type: "memory" },
 });
 
-cache.define('lookupPlan', async (planId: string) => {
-  return await fetch(`https://billing.internal/plans/${planId}`).then(async (res) => await res.json());
+cache.define("lookupPlan", async (planId: string) => {
+	return await fetch(`https://billing.internal/plans/${planId}`).then(
+		async (res) => await res.json(),
+	);
 });
 
-async function* enrichCsvRows(source: AsyncIterable<Buffer>): AsyncGenerator<string> {
-  let tail = '';
+async function* enrichCsvRows(
+	source: AsyncIterable<Buffer>,
+): AsyncGenerator<string> {
+	let tail = "";
 
-  for await (const chunk of source) {
-    tail += chunk.toString('utf8');
-    const lines = tail.split('\n');
-    tail = lines.pop() ?? '';
+	for await (const chunk of source) {
+		tail += chunk.toString("utf8");
+		const lines = tail.split("\n");
+		tail = lines.pop() ?? "";
 
-    for (const line of lines) {
-      if (line.trim().length === 0) continue;
-      const [userId, planId] = line.split(',');
-      const plan = await cache.lookupPlan(planId); // concurrent requests dedupe by key
-      yield `${userId},${planId},${plan.tier}\n`;
-    }
-  }
+		for (const line of lines) {
+			if (line.trim().length === 0) continue;
+			const [userId, planId] = line.split(",");
+			const plan = await cache.lookupPlan(planId); // concurrent requests dedupe by key
+			yield `${userId},${planId},${plan.tier}\n`;
+		}
+	}
 
-  if (tail.trim().length > 0) {
-    const [userId, planId] = tail.split(',');
-    const plan = await cache.lookupPlan(planId);
-    yield `${userId},${planId},${plan.tier}\n`;
-  }
+	if (tail.trim().length > 0) {
+		const [userId, planId] = tail.split(",");
+		const plan = await cache.lookupPlan(planId);
+		yield `${userId},${planId},${plan.tier}\n`;
+	}
 }
 
 await pipeline(
-  createReadStream('users.csv'),
-  enrichCsvRows,
-  createWriteStream('users-enriched.csv')
+	createReadStream("users.csv"),
+	enrichCsvRows,
+	createWriteStream("users-enriched.csv"),
 );
 ```
 
@@ -106,34 +113,38 @@ await pipeline(
 Chain multiple async generators:
 
 ```typescript
-import { pipeline } from 'node:stream/promises';
+import { pipeline } from "node:stream/promises";
 
-async function* parseLines(source: AsyncIterable<Buffer>): AsyncGenerator<string> {
-  let buffer = '';
-  for await (const chunk of source) {
-    buffer += chunk.toString();
-    const lines = buffer.split('\n');
-    buffer = lines.pop() ?? '';
-    for (const line of lines) {
-      yield line;
-    }
-  }
-  if (buffer) yield buffer;
+async function* parseLines(
+	source: AsyncIterable<Buffer>,
+): AsyncGenerator<string> {
+	let buffer = "";
+	for await (const chunk of source) {
+		buffer += chunk.toString();
+		const lines = buffer.split("\n");
+		buffer = lines.pop() ?? "";
+		for (const line of lines) {
+			yield line;
+		}
+	}
+	if (buffer) yield buffer;
 }
 
-async function* filterNonEmpty(source: AsyncIterable<string>): AsyncGenerator<string> {
-  for await (const line of source) {
-    if (line.trim()) {
-      yield line + '\n';
-    }
-  }
+async function* filterNonEmpty(
+	source: AsyncIterable<string>,
+): AsyncGenerator<string> {
+	for await (const line of source) {
+		if (line.trim()) {
+			yield line + "\n";
+		}
+	}
 }
 
 await pipeline(
-  createReadStream('input.txt'),
-  parseLines,
-  filterNonEmpty,
-  createWriteStream('output.txt')
+	createReadStream("input.txt"),
+	parseLines,
+	filterNonEmpty,
+	createWriteStream("output.txt"),
 );
 ```
 
@@ -142,19 +153,19 @@ await pipeline(
 Use async iterators for consuming streams:
 
 ```typescript
-import { createReadStream } from 'node:fs';
-import { createInterface } from 'node:readline';
+import { createReadStream } from "node:fs";
+import { createInterface } from "node:readline";
 
 async function processLines(filePath: string): Promise<void> {
-  const fileStream = createReadStream(filePath);
-  const rl = createInterface({
-    input: fileStream,
-    crlfDelay: Infinity,
-  });
+	const fileStream = createReadStream(filePath);
+	const rl = createInterface({
+		input: fileStream,
+		crlfDelay: Infinity,
+	});
 
-  for await (const line of rl) {
-    await processLine(line);
-  }
+	for await (const line of rl) {
+		await processLine(line);
+	}
 }
 ```
 
@@ -163,12 +174,12 @@ async function processLines(filePath: string): Promise<void> {
 Create readable streams from iterables:
 
 ```typescript
-import { Readable } from 'node:stream';
+import { Readable } from "node:stream";
 
 async function* generateData(): AsyncGenerator<string> {
-  for (let i = 0; i < 100; i++) {
-    yield JSON.stringify({ id: i, timestamp: Date.now() }) + '\n';
-  }
+	for (let i = 0; i < 100; i++) {
+		yield JSON.stringify({ id: i, timestamp: Date.now() }) + "\n";
+	}
 }
 
 const stream = Readable.from(generateData());
@@ -179,19 +190,16 @@ const stream = Readable.from(generateData());
 Respect backpressure signals using `once` from events:
 
 ```typescript
-import { Writable } from 'node:stream';
-import { once } from 'node:events';
+import { Writable } from "node:stream";
+import { once } from "node:events";
 
-async function writeData(
-  writable: Writable,
-  data: string[]
-): Promise<void> {
-  for (const chunk of data) {
-    const canContinue = writable.write(chunk);
-    if (!canContinue) {
-      await once(writable, 'drain');
-    }
-  }
+async function writeData(writable: Writable, data: string[]): Promise<void> {
+	for (const chunk of data) {
+		const canContinue = writable.write(chunk);
+		if (!canContinue) {
+			await once(writable, "drain");
+		}
+	}
 }
 ```
 
@@ -200,14 +208,14 @@ async function writeData(
 Use stream consumers for common operations:
 
 ```typescript
-import { text, json, buffer } from 'node:stream/consumers';
-import { Readable } from 'node:stream';
+import { text, json, buffer } from "node:stream/consumers";
+import { Readable } from "node:stream";
 
 async function readStreamAsJson<T>(stream: Readable): Promise<T> {
-  return json(stream) as Promise<T>;
+	return json(stream) as Promise<T>;
 }
 
 async function readStreamAsText(stream: Readable): Promise<string> {
-  return text(stream);
+	return text(stream);
 }
 ```
