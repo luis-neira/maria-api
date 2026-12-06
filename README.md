@@ -32,6 +32,10 @@ curl http://localhost:3000/health
 
 The response is `{"data":{"status":"ok"}}`.
 
+## Architecture
+
+The [API architecture reference](docs/references/api-architecture.md) explains how routes, services, and database access fit together, with an example resource. The [architecture decision records](docs/adr/) describe decisions about service wiring, data modeling, and responses.
+
 ## Configuration
 
 - `.env` (committed) holds `DATABASE_URL` for the local database.
@@ -46,6 +50,20 @@ The response is `{"data":{"status":"ok"}}`.
 | `FASTIFY_OVERVIEW`     | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview). |
 | `FASTIFY_TREE`         | See [Route and plugin trees](#route-and-plugin-trees).                   |
 | `DEBUG`                | See [Database query logs](#database-query-logs).                         |
+
+## Security
+
+The API does not require authentication.
+
+### CORS
+
+`CORS_ALLOWED_ORIGINS` optionally lists browser origins separated by commas, for example `https://app.example.com,http://localhost:5173`. Entries must be exact serialized HTTP or HTTPS origins, without paths, trailing slashes, credentials, or wildcard hosts. Invalid entries fail startup. If unset or empty, no cross-origin browser access is allowed.
+
+The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exposes `Allow` and `WWW-Authenticate`, and caches preflight responses for 600 seconds. Browser credentials such as cookies are not enabled. CORS controls browser access and does not restrict other clients.
+
+### Security headers
+
+The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
 
 ## Diagnostics
 
@@ -79,17 +97,3 @@ DEBUG=maria:sql:* npm run dev
 ```
 
 `maria:sql:query` logs each query's SQL, parameter values and duration. `maria:sql:error` logs failed queries with their error. Set a single namespace to see only that log. Because query logs include parameter values, leave `DEBUG` unset outside local development.
-
-## Security
-
-The API does not require authentication.
-
-### CORS
-
-`CORS_ALLOWED_ORIGINS` optionally lists browser origins separated by commas, for example `https://app.example.com,http://localhost:5173`. Entries must be exact serialized HTTP or HTTPS origins, without paths, trailing slashes, credentials, or wildcard hosts. Invalid entries fail startup. If unset or empty, no cross-origin browser access is allowed.
-
-The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exposes `Allow` and `WWW-Authenticate`, and caches preflight responses for 600 seconds. Browser credentials such as cookies are not enabled. CORS controls browser access and does not restrict other clients.
-
-### Security headers
-
-The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
