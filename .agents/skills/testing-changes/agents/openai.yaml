@@ -1,0 +1,5 @@
+interface:
+  display_name: "Testing Changes"
+  short_description: "Principles for deciding what changes in a test"
+policy:
+  allow_implicit_invocation: true

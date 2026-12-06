@@ -1,77 +1,53 @@
 ---
-
 name: writing-unit-tests
-description: Use when writing unit tests for specific code — adding tests, improving coverage, or reproducing a proven bug before fixing it. Triggers on "add tests", "write tests for X", or when modifying code that needs tests.
+description: "Load when writing, fixing, or cleaning up unit tests: new tests, added cases, flaky or slow tests, mocks, unreadable tests. Builds on principal-engineering: load both."
 ---
 
-# Writing Unit Tests
+# Writing unit tests
 
-A unit test asserts **observable behavior**, never implementation. Given state + input, verify output + side effects the caller can observe. If you're asserting call counts, internal fields, or private methods, step back.
+**REQUIRED BACKGROUND:** the `principal-engineering` skill. `testing-changes` governs which tests a change owes; this skill is the craft of the tests themselves.
 
-For a detailed human-readable guide, see [docs/how-to-write-unit-tests.md](docs/how-to-write-unit-tests.md).
+## Overview
 
-## Steps
+A unit test is a behavioral claim with a name, read by the next engineer during a red build. Core principle: **test the contract, not the implementation.** The name carries the claim, and the test stays simple enough that it cannot itself be wrong.
 
-1. **Inspect existing tests** — if the project instructions (CLAUDE.md, CLAUDE.local.md) name reference test files, those _are_ the convention: read them first and follow them even when tests next to the code under test differ — neighbours may be legacy; mention the drift once. Without named references, read 2-3 nearby test files. Note naming, assertion library, mock framework, fixture patterns. Project conventions override the language reference.
-2. **List scenarios** — enumerate cases across the four quadrants. Present for confirmation before writing (skip if user says proceed).
-3. **Read the language reference** — pick the matching file from the dispatch table below.
-4. **Write tests** — one behavior per test. AAA structure. Run the full suite — never leave it red.
-5. **Prove the assertions bite** — for a test whose contract is a side effect on a mock (a rollback, a commit, a publish), break that side effect once in the code under test, confirm the test fails, restore it. A test that passes both ways asserts nothing.
+## Contract over implementation
 
-## Bug Fixes
+- Test through the public contract of the unit. A refactor that preserves behavior should not break tests; when it does, the tests were asserting the implementation.
+- Do not assert call sequences, internal state, or that method A called method B, unless the interaction IS the contract (a required side effect on a boundary).
+- Never derive the expected value from the production arithmetic, neither by reimplementing the formula nor by invoking the shared helper that computes it. Expected values are literals worked out independently (by hand, from a spec, from real data), with the derivation in a comment. Assert the rule the code must keep, never a capture of what it produced today.
 
-When a bug is proven, write a test that reproduces it before you fix it. Run it and watch it fail, then fix the bug and watch it pass. The test stays as a regression guard.
+## One behavior per test, named as the claim
 
-## Scenario Quadrants
+- One behavior per test; splitting is cheaper than archaeology on a multi-assert failure.
+- The name states subject, scenario, and expected outcome: `expired_token_is_rejected_with_401`, not `test_auth_3`. Test names describe behavior, state transitions, and invariants; never delivery order, ticket keys, or phases.
+- Arrange, act, assert, visibly and in that order. No branching, loops, or logic in a test: a test with logic needs its own test. Shared setup earns a builder or a role-named fixture; a mystery blob fixture hides which arranged fact the assertion depends on. Generation and iteration live in builders and helpers, not in the test body. Property-based tests are the accepted form for invariants and follow their framework's shape; example-based tests stay logic-free.
 
-| Quadrant                | What to verify                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| **Happy path**          | Valid inputs → expected successful output                                          |
-| **Negative inputs**     | Nulls, empty, out-of-range, malformed — expect explicit errors or sentinel returns |
-| **Boundary conditions** | 0, 1, off-by-one, max/min, overflow — bugs cluster here                            |
-| **Error paths**         | Dependency failures: DB down, network timeout, third-party error response          |
+## Determinism
 
-## FIRST-U
+- No real time, real randomness, real network, or real filesystem inside a unit test: inject every clock the code reads (the wall clock behind a timestamp as well as the simulation clock), seed or inject the randomness, mock the boundary.
+- No sleeps. Waiting for async work is condition-based (poll the observable outcome with a deadline), never duration-based.
+- A flaky test is red: fix it, or quarantine it under the exception in the red-test rule in `testing-changes`; re-running until green is silencing a detector.
 
-| Principle           | Rule                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Fast**            | Single-digit ms. No real I/O.                                                                                 |
-| **Isolated**        | No shared state. Tests run in any order.                                                                      |
-| **Repeatable**      | No real clock, RNG, network, or filesystem. Pin time, seed randomness.                                        |
-| **Self-validating** | Explicit assertions. No manual inspection.                                                                    |
-| **Timely**          | Write with the code, not months later.                                                                        |
-| **Understandable**  | Name reads like a spec; body is short. A reader understands what's tested without reading the implementation. |
+## Mocks are assumptions
 
-## Structure: Arrange–Act–Assert
+- Mock the boundaries you do not own (network, clock, filesystem, third-party services); prefer real collaborators for code you do own within the unit's reach. For owned wrappers around unowned resources (your repository class fronting the database), mock at the seam where owned code last touches the unowned resource, and keep the test data role-named and visible either way. Every mock hardcodes an assumption about a contract; a stale mock is how a suite stays green while the real integration is broken.
+- When a test is mostly mock wiring, it is testing the mocks. Either widen the unit to something with real behavior or accept that this seam needs an integration test instead (and say which).
+- **A double refuses what the real party refuses.** A fake that accepts more than the real thing hides exactly those defects, so list what each would reject in production (a shape, a precision, a missing field). Each external boundary gets at least one test fed real-shaped data, such as a captured sample, shown red against the defect it guards.
+- **Inject where production reads.** A fake the code under test never reads makes every assertion vacuous; confirm the production path consumes the injected object.
+- Fixtures are labeled snapshots of reality: minimal, role-named for their part in the scenario, updated deliberately when the contract changes, never regenerated blindly to make red go green. A fact the repository owns is read from its owner or pinned to it by a test (`keeping-one-source-of-truth`). A fixture that pauses time or starts past the interesting state gets a companion run from the real initial state, clocks moving.
 
-1. **Arrange** — create unit under test, prepare inputs, configure doubles
-2. **Act** — exactly one call. Multiple calls = multiple behaviors; split.
-3. **Assert** — verify observable result and side effects
+## Assertions and failure paths
 
-Use `// given` / `// when` / `// then` comments only if the existing codebase uses them.
+- Assert outcomes with values, not absence of exceptions. "It did not throw" claims almost nothing.
+- Failure paths are first-class test subjects: the typed failure surfaces, the degraded mode is entered loudly, the guard actually guards (see `handling-failures`).
+- Tests themselves follow the no-silent-swallows contract: no catch-and-ignore in test code, no conditional assertions that skip silently when a precondition is absent. A test that cannot run must fail or be visibly skipped with the reason.
 
-## Mock Rules
+## Common mistakes
 
-- **Mock at boundaries** — external APIs, databases, queues, filesystem, time, randomness
-- **Don't mock internals** — value objects, DTOs, pure functions use real instances
-- **Mock your own port, not the third-party SDK** — wrap external libraries behind an interface you control
-
-## Language References
-
-If no reference exists for the project's language, apply the principles above and mirror existing project conventions.
-
-| Reference                                                     | Stack                   |
-| ------------------------------------------------------------- | ----------------------- |
-| [javascript_unit_test.md](references/javascript_unit_test.md) | Jest / Vitest / Node.js |
-
-## Common Mistakes
-
-| Mistake                                                                    | Fix                                                                                                                                |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Asserting call counts when output would do                                 | Assert return value; mock only when the side effect IS the behavior                                                                |
-| `new Date()`, `Math.random()`, real clock                                  | Pin time, seed randomness — non-determinism breaks Repeatable                                                                      |
-| Mocking the third-party SDK directly                                       | Wrap in a port you own, mock the port                                                                                              |
-| Silently copying broken patterns from existing tests                       | Flag the anti-pattern to the user                                                                                                  |
-| `.Maybe()` / optional expectations on the calls that _are_ the contract    | Register every call explicitly; a test that passes whether or not the rollback happened verifies nothing                           |
-| Boolean flags in the table that the loop body turns into mock expectations | Put the expectations in the case (a `prepareMock` closure or equivalent) so the reader sees exactly which calls the scenario makes |
-| Following the neighbouring tests when the project names reference files    | The references win; neighbours may be legacy                                                                                       |
+- The mirror test: reimplementing the production logic to compute the expectation.
+- The mock echo chamber: mocking your own class and asserting the mock.
+- The mega-test: twelve assertions, one name, no way to know which claim broke.
+- Shared mutable fixtures that make test order matter; every test builds or receives its own state.
+- The sleep that "fixes" flakiness by making it rarer.
+- Green-checking the fixture: editing expected values to match actual output without deriving why the new value is right.
