@@ -14,6 +14,7 @@ async function applyMigrationFiles(db: PGlite, files: string[]) {
 
 async function readThemesSeed() {
 	const seed = await readFile("db/seed.sql", "utf8");
+
 	return seed.slice(
 		seed.indexOf("INSERT INTO social_teaching_themes"),
 		seed.indexOf("INSERT INTO social_teaching_questions"),

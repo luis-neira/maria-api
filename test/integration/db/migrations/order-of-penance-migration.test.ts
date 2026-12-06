@@ -18,6 +18,7 @@ describe("db/migrations/order-of-penance-migration", () => {
 			]) {
 				await db.exec(await readFile(`db/migrations/${name}`, "utf8"));
 			}
+
 			await db.exec(`
 			INSERT INTO preliminary_questions (question_position, text) VALUES (2, 'Second?'), (1, 'First?');
 			INSERT INTO gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation');

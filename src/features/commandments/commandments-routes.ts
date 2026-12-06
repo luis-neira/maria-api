@@ -1,0 +1,59 @@
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
+
+import { makeSuccessSchema } from "#shared/success-response.ts";
+import type { ApiOptions } from "#src/api-options.ts";
+import { Commandment } from "./commandments-schemas.ts";
+import commandmentQuestionsRoutes from "./questions/commandment-questions-routes.ts";
+
+const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
+	app,
+	opts,
+) => {
+	app.get(
+		"/",
+		{
+			schema: {
+				description: "Returns the full list of Commandments.",
+				tags: ["commandments"],
+				summary: "Get all Commandments",
+				response: {
+					200: {
+						description: "List of all Commandments",
+						...makeSuccessSchema(Type.Array(Commandment)).build(),
+					},
+				},
+			},
+		},
+		async () => opts.responses.success(await opts.commandmentsService.list()),
+	);
+
+	app.get(
+		"/:number",
+		{
+			schema: {
+				description: "Returns the Commandment with the given number.",
+				tags: ["commandments"],
+				summary: "Get a Commandment",
+				params: Type.Pick(Commandment, ["number"]),
+				response: {
+					200: {
+						description: "The requested Commandment",
+						...makeSuccessSchema(Commandment).build(),
+					},
+				},
+			},
+		},
+		async (request) =>
+			opts.responses.success(
+				await opts.commandmentsService.getByNumber(request.params.number),
+			),
+	);
+
+	app.register(commandmentQuestionsRoutes, {
+		...opts,
+		prefix: "/:number/questions",
+	});
+};
+
+export default commandmentsRoutes;

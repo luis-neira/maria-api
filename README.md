@@ -32,4 +32,64 @@ curl http://localhost:3000/health
 
 The response is `{"data":{"status":"ok"}}`.
 
-For configuration, API responses and diagnostics, see [API reference](docs/api-reference.md). Other commands are listed in `package.json`.
+## Configuration
+
+- `.env` (committed) holds `DATABASE_URL` for the local database.
+- `.env.local` (git-ignored) holds any local credentials. It overrides `.env` under `npm run dev`.
+- In a deployment, set the variables in the environment and run `npm start`.
+
+| Variable               | Purpose                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `DATABASE_URL`         | Postgres connection string. Required.                                    |
+| `PORT`                 | Port the API listens on. Defaults to `3000`.                             |
+| `CORS_ALLOWED_ORIGINS` | Browser origins allowed cross-origin access. See [CORS](#cors).          |
+| `FASTIFY_OVERVIEW`     | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview). |
+| `FASTIFY_TREE`         | See [Route and plugin trees](#route-and-plugin-trees).                   |
+| `DEBUG`                | See [Database query logs](#database-query-logs).                         |
+
+## Diagnostics
+
+### Swagger UI and Fastify overview
+
+To explore the API with Swagger UI or inspect Fastify routes and plugins, start the API with the overview enabled:
+
+```sh
+FASTIFY_OVERVIEW=enabled npm run dev
+```
+
+Open [Swagger UI](http://localhost:3000/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. The Fastify overview packages are development dependencies.
+
+### Route and plugin trees
+
+To print Fastify's route tree or plugin tree when the server starts, run one of:
+
+```sh
+FASTIFY_TREE=routes npm run dev
+FASTIFY_TREE=plugins npm run dev
+```
+
+The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`.
+
+### Database query logs
+
+To log database queries, set `DEBUG` when starting the API with `npm run dev` or `npm run dev:watch`:
+
+```sh
+DEBUG=maria:sql:* npm run dev
+```
+
+`maria:sql:query` logs each query's SQL, parameter values and duration. `maria:sql:error` logs failed queries with their error. Set a single namespace to see only that log. Because query logs include parameter values, leave `DEBUG` unset outside local development.
+
+## Security
+
+The API does not require authentication.
+
+### CORS
+
+`CORS_ALLOWED_ORIGINS` optionally lists browser origins separated by commas, for example `https://app.example.com,http://localhost:5173`. Entries must be exact serialized HTTP or HTTPS origins, without paths, trailing slashes, credentials, or wildcard hosts. Invalid entries fail startup. If unset or empty, no cross-origin browser access is allowed.
+
+The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exposes `Allow` and `WWW-Authenticate`, and caches preflight responses for 600 seconds. Browser credentials such as cookies are not enabled. CORS controls browser access and does not restrict other clients.
+
+### Security headers
+
+The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.

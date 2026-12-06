@@ -6,7 +6,8 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"ignoreUnknown": false
+		"ignoreUnknown": false,
+		"includes": ["**", "!test/fixtures/biome"]
 	},
 	"formatter": {
 		"enabled": true,
@@ -15,7 +16,10 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"style": {
+				"useBlockStatements": "error"
+			}
 		}
 	},
 	"javascript": {
@@ -23,6 +27,7 @@
 			"quoteStyle": "double"
 		}
 	},
+	"plugins": ["./.biome/padding-line-between-statements.grit"],
 	"assist": {
 		"enabled": true,
 		"actions": {
@@ -43,5 +48,106 @@
 				}
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["**/*-service.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/*-service.ts",
+											"**/*-service.js",
+											"**/*-dao.ts",
+											"**/*-dao.js",
+											"#db/**",
+											"#src/db/**",
+											"fastify",
+											"fastify/**",
+											"fastify-plugin",
+											"fastify-plugin/**",
+											"@fastify",
+											"@fastify/**",
+											"kysely",
+											"kysely/**",
+											"typebox",
+											"typebox/**",
+											"**/db/**"
+										],
+										"message": "Services cannot import services, DAOs, database modules, or HTTP and database frameworks."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*-dao.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/*-routes.ts",
+											"**/*-routes.js",
+											"**/*-schemas.ts",
+											"**/*-schemas.js",
+											"fastify",
+											"fastify/**",
+											"fastify-plugin",
+											"fastify-plugin/**",
+											"@fastify",
+											"@fastify/**",
+											"typebox",
+											"typebox/**"
+										],
+										"message": "DAOs cannot import routes, schemas, or HTTP frameworks."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*-routes.ts", "**/*-schemas.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/*-dao.ts",
+											"**/*-dao.js",
+											"#db/**",
+											"#src/db/**",
+											"kysely",
+											"kysely/**",
+											"**/db/**"
+										],
+										"message": "Routes and schemas cannot import DAOs or database modules."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }

@@ -7,8 +7,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { Pool } from "pg";
 
+import { AppError, type ErrorCode } from "#shared/errors.ts";
 import { type AppOptions, buildApp } from "#src/app.ts";
-import { AppError, type ErrorCode } from "#src/errors.ts";
 
 function pickHeaders(headers: OutgoingHttpHeaders, names: string[]) {
 	return Object.fromEntries(names.map((name) => [name, headers[name]]));
@@ -1242,6 +1242,7 @@ describe("app", () => {
 			let closing: Promise<void> | undefined;
 			t.after(() => {
 				resumeRequest.resolve();
+
 				return closing ?? app.close();
 			});
 

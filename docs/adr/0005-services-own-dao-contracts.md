@@ -1,0 +1,5 @@
+# Services own DAO contracts
+
+Services declare the DAO operations and plain TypeScript result shapes they need. Each DAO imports its service's contract as a type and checks its implementation with `satisfies`; the composition root continues to inject the DAO into the service. This keeps service contracts independent of DAO factories and generated database types while making incompatible query results visible in the DAO during type checking. The dependency points from the DAO to the service contract, following the [Dependency Rule](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). [Issue #73](https://github.com/luis-neira/maria-api/issues/73)
+
+The contracts duplicate some fields also described by database and HTTP schemas. This maintenance cost makes the service's needs explicit without tying them to either mechanism. `satisfies` preserves the DAO's inferred type, so a mismatch can also be reported where the DAO is injected. These checks run at type-check time and do not validate database results at runtime.

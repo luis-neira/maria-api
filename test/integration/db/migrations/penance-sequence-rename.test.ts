@@ -13,6 +13,7 @@ describe("Order of Penance sequence rename", () => {
 			.sort()) {
 			await db.exec(await readFile(`db/migrations/${file}`, "utf8"));
 		}
+
 		await db.exec(`
 			INSERT INTO order_of_penance_gospel_sayings (number, text, citation) VALUES (1, 'Saying', 'Citation');
 			INSERT INTO order_of_penance_prep_questions (display_order, text) VALUES (1, 'Prep');

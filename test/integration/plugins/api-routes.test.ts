@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 
 import Fastify from "fastify";
 
+import { successResponse } from "#shared/success-response.ts";
 import apiRoutes from "#src/plugins/api.ts";
-import { successResponse } from "#src/success-response.ts";
 
 const maxInt4 = 2147483647; // PostgreSQL int4 maximum, 2^31 - 1
 
@@ -15,11 +15,12 @@ describe("plugins/api-routes", () => {
 		const unused = async () => {
 			throw new Error("service must not run");
 		};
+
 		const app = Fastify();
 		app.register(apiRoutes, {
 			responses: { success: successResponse },
 			prefix: "/api",
-			gospelSayings: {
+			gospelSayingsService: {
 				list: unused,
 				async getById(id: number) {
 					if (id !== maxInt4) {
@@ -34,7 +35,7 @@ describe("plugins/api-routes", () => {
 					};
 				},
 			},
-			gospelSayingQuestions: {
+			gospelSayingQuestionsService: {
 				async listByGospelSayingId(id: number) {
 					if (id !== maxInt4) {
 						return unused();
@@ -43,11 +44,14 @@ describe("plugins/api-routes", () => {
 					return [];
 				},
 			},
-			stateOfLifeCategories: { list: unused, getByKey: unused },
-			categoryStatesOfLife: { listByCategoryKey: unused },
-			statesOfLife: { list: unused, getByKey: unused },
-			prepQuestions: { list: unused },
-			socialTeachingThemes: {
+			stateOfLifeCategoriesService: { list: unused, getByKey: unused },
+			categoryStatesOfLifeService: { listByCategoryKey: unused },
+			statesOfLifeService: { list: unused, getByKey: unused },
+			solExaminationService: undefined as never,
+			solDutiesService: undefined as never,
+			dutyQuestionsService: undefined as never,
+			oopPrepQuestionsService: { list: unused },
+			socialTeachingThemesService: {
 				list: unused,
 				async getById(id: number) {
 					if (id !== maxInt4) {
@@ -57,7 +61,7 @@ describe("plugins/api-routes", () => {
 					return { id: maxInt4, title: "title", displayOrder: 1 };
 				},
 			},
-			socialTeachingThemeQuestions: {
+			socialTeachingThemeQuestionsService: {
 				async listbyThemeId(id: number) {
 					if (id !== maxInt4) {
 						return unused();
@@ -66,11 +70,12 @@ describe("plugins/api-routes", () => {
 					return [];
 				},
 			},
-			commandments: { list: unused, getByNumber: unused },
-			commandmentQuestions: { listByCommandmentNumber: unused },
-			churchPrecepts: { list: unused, getById: unused },
-			churchPreceptQuestions: { listByChurchPreceptId: unused },
-		} as never);
+			commandmentsService: { list: unused, getByNumber: unused },
+			commandmentQuestionsService: { listByCommandmentNumber: unused },
+			churchPreceptsService: { list: unused, getById: unused },
+			churchPreceptQuestionsService: { listByChurchPreceptId: unused },
+		});
+
 		return app;
 	}
 

@@ -15,6 +15,7 @@ describe("server", () => {
 	function portOf(server: Server) {
 		const address = server.address();
 		assert.ok(address && typeof address !== "string");
+
 		return address.port;
 	}
 
