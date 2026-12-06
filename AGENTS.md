@@ -1,7 +1,3 @@
-## Repository lookups
-
-Return `undefined` when a repository lookup finds no matching resource. When the lookup also checks a parent and returns its children, return `undefined` for a missing parent and `[]` for an existing parent with no children. Use `null` for explicitly nullable fields on existing records.
-
 ## Coding style
 
 Follow `CODING_STANDARDS.md` when adding or changing code.

@@ -1,0 +1,18 @@
+file(body=$root) where {
+	$root <: contains JsExport(export_clause=JsFunctionDeclaration(body=JsFunctionBody(statements=[
+		...,
+		JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract)),
+	])) as $function) where {
+		$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$"
+	},
+	$name = text(string=$contract),
+	not $root <: contains JsImport() as $import where {
+		$import <: r"(?s)^import\s+type\b.*$",
+		$source = text(string=$import),
+		$parts = split(string=$source, separator=$name),
+		$parts <: [$first, $second, ...],
+		$first <: r"(?s).*(?:\bimport|\bas|\{|,)\s*$",
+		$second <: r"(?s)^\s*(?:,|\}).*$"
+	},
+	register_diagnostic(span=$contract, message="Import the DAO contract with import type.")
+}

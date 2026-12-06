@@ -35,3 +35,45 @@ it("reports unbraced control flow and accepts braced control flow", (t) => {
 	assert.equal(valid.status, 0);
 	assert.deepEqual(JSON.parse(valid.stdout).diagnostics, []);
 });
+
+it("enforces DAO contracts and undefined lookup results", (t) => {
+	const directory = mkdtempSync(join(tmpdir(), "biome-dao-"));
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	cpSync("test/fixtures/biome/dao", directory, { recursive: true });
+	for (const name of [
+		"missing-satisfies",
+		"value-import",
+		"return-null",
+		"coalesce-null",
+	]) {
+		const result = spawnSync(
+			"node_modules/.bin/biome",
+			[
+				"lint",
+				"--reporter=json",
+				`--config-path=${resolve("biome.json")}`,
+				join(directory, `${name}-dao.ts`),
+			],
+			{ encoding: "utf8" },
+		);
+		assert.equal(result.status, 1, name);
+		assert.ok(
+			JSON.parse(result.stdout).diagnostics.some(
+				(diagnostic: { category: string }) => diagnostic.category === "plugin",
+			),
+			name,
+		);
+	}
+
+	const valid = spawnSync(
+		"node_modules/.bin/biome",
+		[
+			"lint",
+			"--reporter=json",
+			`--config-path=${resolve("biome.json")}`,
+			join(directory, "valid-dao.ts"),
+		],
+		{ encoding: "utf8" },
+	);
+	assert.equal(valid.status, 0);
+});

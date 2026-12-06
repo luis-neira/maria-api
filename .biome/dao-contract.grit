@@ -1,0 +1,17 @@
+or {
+	JsReturnStatement(argument=JsNullLiteralExpression()) as $return where {
+		register_diagnostic(span=$return, message="DAO lookups return undefined instead of null.")
+	},
+	JsLogicalExpression(right=JsNullLiteralExpression()) as $expression where {
+		$expression <: r"(?s).*\?\?\s*null$",
+		register_diagnostic(span=$expression, message="DAO lookups return undefined instead of null.")
+	},
+	JsExport(export_clause=JsFunctionDeclaration(body=$body) as $function) as $factory where {
+		$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$",
+		$body <: not JsFunctionBody(statements=[
+			...,
+			JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression())),
+		]),
+		register_diagnostic(span=$factory, message="DAO factories return an object literal checked with satisfies.")
+	}
+}

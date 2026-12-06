@@ -27,7 +27,11 @@
 			"quoteStyle": "double"
 		}
 	},
-	"plugins": ["./.biome/padding-line-between-statements.grit"],
+	"plugins": [
+		"./.biome/padding-line-between-statements.grit",
+		{ "path": "./.biome/dao-contract.grit", "includes": ["**/*-dao.ts"] },
+		{ "path": "./.biome/dao-import.grit", "includes": ["**/*-dao.ts"] }
+	],
 	"assist": {
 		"enabled": true,
 		"actions": {
