@@ -45,13 +45,18 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 ## DAO lookup results
 
-When a DAO checks a parent and returns its children, return `undefined` for a missing parent and `[]` for an existing parent with no children. Use `null` for explicitly nullable fields on existing records.
+**Why:** The service must tell a missing parent apart from an empty collection so it raises `NOT_FOUND` only when the parent is missing.
+
+**What to compare against:** [API architecture: DAO lookup results](docs/api-architecture.md#dao-lookup-results).
+
+- ❌ Return `[]` or `null` for a missing parent.
+- ✅ Return `undefined` for a missing parent and `[]` for an existing parent with no children.
 
 ## Nested modules
 
 **Why:** A collection with its own behavior needs a clear place for that behavior; a field returned only with its parent does not.
 
-**What to compare against:** The [API architecture](docs/api-architecture.md#resource-modules) and sibling resources with similar endpoints, behavior, and queries.
+**What to compare against:** [API architecture: Nested collections](docs/api-architecture.md#nested-collections) and sibling resources with similar endpoints, behavior, and queries.
 
 - ❌ Put a nested collection's endpoint and queries in the parent modules.
 - ✅ Give a nested collection its own routes, service, and DAO when it has its own endpoint, application behavior, or queries. Keep a nested field returned with its parent in the parent modules.
@@ -85,4 +90,4 @@ When a DAO checks a parent and returns its children, return `undefined` for a mi
 
 ## Related guidance
 
-Use [testing style](docs/testing-style.md) and [writing good tests](docs/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/database-naming.md); tooling does not check these conventions.
+Use [writing good tests](docs/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/database-naming.md); tooling does not check these conventions.
