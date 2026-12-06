@@ -18,8 +18,6 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing
 
-Follow `docs/references/writing-good-tests.md` when adding, moving, or changing tests, mocks, or test helpers.
-
 **Required:** Place every test inside a `describe` block, including when a file has only one test. A file may contain multiple top-level `describe` blocks.
 
 ### Test locations
