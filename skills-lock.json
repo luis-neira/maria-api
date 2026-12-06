@@ -1,0 +1,12 @@
+{
+	"skills": {
+		"integration-testing": {
+			"commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+			"computedHash": "559c981018744849ff8ef94867c1770fcdd83908be35e8461454099a221ebc12",
+			"skillPath": "skills/integration-testing/SKILL.md",
+			"source": "aj-geddes/useful-ai-prompts",
+			"sourceType": "github"
+		}
+	},
+	"version": 2
+}

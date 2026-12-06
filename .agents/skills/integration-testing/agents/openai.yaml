@@ -1,0 +1,5 @@
+interface:
+  display_name: "Integration Testing"
+  short_description: "Principles for writing effective integration tests"
+policy:
+  allow_implicit_invocation: true
