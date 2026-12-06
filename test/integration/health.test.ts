@@ -53,6 +53,14 @@ it("health reports an interrupted database and recovers on the same instance", a
 	});
 	t.after(() => app.close());
 
+	async function waitForDisconnected() {
+		const deadline = performance.now() + 5000;
+		while (postgres.getStats().activeConnections > 0) {
+			assert.ok(performance.now() < deadline, "database socket did not close");
+			await new Promise<void>((resolve) => setImmediate(resolve));
+		}
+	}
+
 	assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
 	available = false;
 	for (const socket of sockets) {
@@ -68,6 +76,7 @@ it("health reports an interrupted database and recovers on the same instance", a
 	assert.match(String(failed.headers["content-type"]), /^application\/json/);
 	assert.equal(failed.headers["cache-control"], "no-store");
 
+	await waitForDisconnected();
 	available = true;
 	const recovered = await app.inject({ url: "/health" });
 	assert.equal(recovered.statusCode, 200);
@@ -82,6 +91,7 @@ it("health reports an interrupted database and recovers on the same instance", a
 		status: "fail",
 		checks: { database: { status: "fail" } },
 	});
+	await waitForDisconnected();
 	stalled = false;
 	assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
 });
