@@ -18,6 +18,8 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing
 
+Every test file must organize its tests inside one or more `describe()` blocks. Name each block for the public behavior or component under test. Do not place `test()` or `it()` calls at the top level.
+
 ### Test locations
 
 Keep unit tests under `test/unit` and integration tests under `test/integration`. Within each tree, mirror the directory structure of the source area the test primarily exercises. For example, tests for `src/commandments/questions/` belong under the corresponding `commandments/questions/` directory in the appropriate test tree. A test may cover multiple source files in that area.
