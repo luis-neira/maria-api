@@ -1,18 +1,37 @@
-file(body=$root) where {
-	$root <: contains JsExport(export_clause=JsFunctionDeclaration(body=JsFunctionBody(statements=[
-		...,
-		JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract)),
-	])) as $function) where {
-		$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$"
-	},
-	$name = text(string=$contract),
-	not $root <: contains JsImport() as $import where {
-		$import <: r"(?s)^import\s+type\b.*$",
-		$source = text(string=$import),
-		$parts = split(string=$source, separator=$name),
-		$parts <: [$first, $second, ...],
-		$first <: r"(?s).*(?:\bimport|\bas|\{|,)\s*$",
-		$second <: r"(?s)^\s*(?:,|\}).*$"
-	},
-	register_diagnostic(span=$contract, message="Import the DAO contract with import type.")
+pattern checkContract($root) {
+	or {
+		JsExport(export_clause=JsFunctionDeclaration(body=JsFunctionBody(statements=[
+			...,
+			JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract)),
+		])) as $function) where {
+			$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$"
+		},
+		JsExport(export_clause=JsVariableDeclarationClause(declaration=JsVariableDeclaration(declarators=[
+			...,
+			JsVariableDeclarator(initializer=JsInitializerClause(expression=JsArrowFunctionExpression(body=or {
+				JsParenthesizedExpression(expression=TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract)),
+				TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract),
+				JsFunctionBody(statements=[
+					...,
+					JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression(), ty=$contract)),
+				])
+			}))) as $declaration,
+			...
+		]))) where { $declaration <: r"(?s)^create\w*Dao\s*=.*$" }
+	} where {
+		$name = text(string=$contract),
+		not $root <: contains JsImport() as $import where {
+			$import <: r"(?s)^import\s+type\b.*$",
+			$source = text(string=$import),
+			$parts = split(string=$source, separator=$name),
+			$parts <: [$first, $second, ...],
+			$first <: r"(?s).*(?:\bimport|\bas|\{|,)\s*$",
+			$second <: r"(?s)^\s*(?:,|\}).*$"
+		},
+		register_diagnostic(span=$contract, message="Import the DAO contract with import type.")
+	}
+}
+
+file(body=JsModule(items=$items) as $root) where {
+	$items <: some checkContract(root=$root)
 }

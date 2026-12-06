@@ -6,6 +6,22 @@ or {
 		$expression <: r"(?s).*\?\?\s*null$",
 		register_diagnostic(span=$expression, message="DAO lookups return undefined instead of null.")
 	},
+	JsExport(export_clause=JsVariableDeclarationClause(declaration=JsVariableDeclaration(declarators=[
+		...,
+		JsVariableDeclarator(initializer=JsInitializerClause(expression=JsArrowFunctionExpression(body=$body))) as $declaration,
+		...
+	]))) as $factory where {
+		$declaration <: r"(?s)^create\w*Dao\s*=.*$",
+		$body <: not or {
+			JsParenthesizedExpression(expression=TsSatisfiesExpression(expression=JsObjectExpression())),
+			TsSatisfiesExpression(expression=JsObjectExpression()),
+			JsFunctionBody(statements=[
+				...,
+				JsReturnStatement(argument=TsSatisfiesExpression(expression=JsObjectExpression())),
+			])
+		},
+		register_diagnostic(span=$factory, message="DAO factories return an object literal checked with satisfies.")
+	},
 	JsExport(export_clause=JsFunctionDeclaration(body=$body) as $function) as $factory where {
 		$function <: r"(?s)^function\s+create\w*Dao\s*\(.*$",
 		$body <: not JsFunctionBody(statements=[

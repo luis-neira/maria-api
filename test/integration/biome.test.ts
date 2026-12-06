@@ -45,6 +45,10 @@ it("enforces DAO contracts and undefined lookup results", (t) => {
 		"value-import",
 		"return-null",
 		"coalesce-null",
+		"arrow-missing-satisfies",
+		"multiple-imports",
+		"arrow-value-import",
+		"similar-import",
 	]) {
 		const result = spawnSync(
 			"node_modules/.bin/biome",
@@ -76,4 +80,32 @@ it("enforces DAO contracts and undefined lookup results", (t) => {
 		{ encoding: "utf8" },
 	);
 	assert.equal(valid.status, 0);
+	const arrow = spawnSync(
+		"node_modules/.bin/biome",
+		[
+			"lint",
+			"--reporter=json",
+			`--config-path=${resolve("biome.json")}`,
+			join(directory, "arrow-valid-dao.ts"),
+		],
+		{ encoding: "utf8" },
+	);
+	assert.equal(arrow.status, 0);
+	const multiple = spawnSync(
+		"node_modules/.bin/biome",
+		[
+			"lint",
+			"--reporter=json",
+			`--config-path=${resolve("biome.json")}`,
+			join(directory, "two-invalid-dao.ts"),
+		],
+		{ encoding: "utf8" },
+	);
+	assert.equal(
+		JSON.parse(multiple.stdout).diagnostics.filter(
+			(diagnostic: { message: string }) =>
+				diagnostic.message === "Import the DAO contract with import type.",
+		).length,
+		2,
+	);
 });
