@@ -1,10 +1,24 @@
 {
 	"skills": {
+		"adding-dependencies": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "762200bf750d0c18e6421d8d22d6623de6b2ee65afb9bd14af1c3ea00b53570a",
+			"skillPath": "plugins/principal-engineer/skills/adding-dependencies/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
 		"fastify-best-practices": {
 			"commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
 			"computedHash": "1e47aea2fa16ccb263e95202224d5d50cf7c782ddffa1fe1be40b98a2bd1e815",
 			"skillPath": "skills/fastify/SKILL.md",
 			"source": "mcollina/skills",
+			"sourceType": "github"
+		},
+		"handling-failures": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "6bb925368fb3e01b772842a985b2f9c9bf25163d020cad9ef6b31db8b1f46258",
+			"skillPath": "plugins/principal-engineer/skills/handling-failures/SKILL.md",
+			"source": "riekelt/principal-engineer",
 			"sourceType": "github"
 		},
 		"integration-testing": {
@@ -21,6 +35,13 @@
 			"source": "mcollina/skills",
 			"sourceType": "github"
 		},
+		"operating-safely": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "a9459f3c9ab6faab2368ddf2951255a063317ea57f6a6999793dbdfe47acc25c",
+			"skillPath": "plugins/principal-engineer/skills/operating-safely/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
 		"principal-engineering": {
 			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
 			"computedHash": "a421a6618430d5685a16a9ba9c9fe8cfb5b69266818b95e4333580f257d50b89",
@@ -28,10 +49,24 @@
 			"source": "riekelt/principal-engineer",
 			"sourceType": "github"
 		},
+		"scoping-changes": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "08861d97b75cbbbdd952ff995c10bf3b221d9366a2bb946f35f6814fca168323",
+			"skillPath": "plugins/principal-engineer/skills/scoping-changes/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
 		"testing-changes": {
 			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
 			"computedHash": "13d7eaedba5c8ed9a66bf5d88e656a4c6d42306b176dd11c2cb78591a73fe000",
 			"skillPath": "plugins/principal-engineer/skills/testing-changes/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
+		"verifying-before-done": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "696e207f3d40d68ff88f07a1684a1e9979adc6868d49a91fa900fb2d71071e15",
+			"skillPath": "plugins/principal-engineer/skills/verifying-before-done/SKILL.md",
 			"source": "riekelt/principal-engineer",
 			"sourceType": "github"
 		},
