@@ -2,6 +2,7 @@
 
 name: integration-testing
 description: Design and implement integration tests that verify component interactions, API endpoints, database operations, and external service communication. Use for integration test, API test, end-to-end component testing, and service layer validation.
+disable-model-invocation: true
 ---
 
 # Integration Testing
