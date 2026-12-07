@@ -24,7 +24,7 @@ Do these steps in order. They are required, not optional.
 
 Do not skip step 1 because the test types appear obvious or the user requests a particular test type.
 
-Use testing-changes to determine the appropriate test granularity for each behavior, not for the change as a whole. Test at the lowest level that can establish correctness. Write integration tests where correctness depends on the interaction between components.
+Use `testing-changes` to determine the appropriate test granularity for each behavior, not for the change as a whole. Test at the lowest level that can establish correctness. Write integration tests where correctness depends on the interaction between components.
 
 ## Implementing
 
