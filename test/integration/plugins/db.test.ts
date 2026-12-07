@@ -6,6 +6,26 @@ import { buildApp } from "#src/app.ts";
 import { startTestDatabase } from "../helpers/test-database.ts";
 
 describe("db plugin", () => {
+	for (const [name, value] of [
+		["missing", undefined],
+		["null", null],
+		["non-string", 42],
+		["empty", ""],
+		["whitespace-only", " \t\n"],
+	] as const) {
+		it(`rejects a ${name} connection string at boot`, async (t) => {
+			const app = buildApp({
+				databaseUrl: value as string,
+				enableOverview: false,
+			});
+			t.after(() => app.close());
+
+			await assert.rejects(async () => app.ready(), {
+				message: "Database connectionString must be a non-empty string",
+			});
+		});
+	}
+
 	it("fails app boot when the database cannot be reached", async () => {
 		const database = await startTestDatabase();
 		const { databaseUrl } = database;

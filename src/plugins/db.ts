@@ -21,6 +21,13 @@ const errorDebug = createDebug("maria:sql:error");
 
 const db = fp<DbOptions>(
 	async (app, opts) => {
+		if (
+			typeof opts.connectionString !== "string" ||
+			!opts.connectionString.trim()
+		) {
+			throw new Error("Database connectionString must be a non-empty string");
+		}
+
 		const pool = new Pool({ connectionString: opts.connectionString });
 		pool.on("error", (err) =>
 			app.log.error({ err }, "idle database client error"),
