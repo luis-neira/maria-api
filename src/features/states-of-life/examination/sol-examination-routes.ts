@@ -26,7 +26,7 @@ const solExaminationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 							"application/json": {
 								schema: makeSuccessSchema(
 									Type.Object({
-										id: Type.Number(),
+										id: Type.Integer(),
 										stateOfLifeKey: Type.String(),
 										title: Type.String(),
 									}),
