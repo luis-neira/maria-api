@@ -10,7 +10,7 @@ A Commandment is identified by its number: "the Fifth Commandment" always means 
 ## Consequences
 
 - The keys differ between similar resources, so a reader of the schema or the API must know which kind of key each resource has. This ADR is where the difference is explained.
-- A Commandment number outside 1 to 10 is rejected, both by the database check and by the API with a 400.
+- The database constrains Commandment numbers to 1 through 10. API lookups accept positive 32-bit integers and return 404 when no Commandment exists; invalid lookup identifiers return 400. This API behavior supersedes the original decision to return 400 for numbers outside 1 through 10 (issue #89).
 - Display order has no upper bound and must be unique within its resource, so reordering means updating `display_order` and never the key.
 - This change broke the API for clients. Routes and response fields were renamed to follow the keys, and the old routes and field names do not work during a transition. The breaking commits name the exact routes and fields.
 - Constraint names appear in database errors, so external consumers should be checked before deploying, as `docs/database-naming.md` advises.

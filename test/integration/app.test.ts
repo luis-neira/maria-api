@@ -174,6 +174,27 @@ describe("app", () => {
 	});
 
 	describe("overview", () => {
+		it("documents lookup errors for Commandments and Church precepts", async (t) => {
+			const app = createApp({ enableOverview: true });
+			t.after(() => app.close());
+
+			const response = await app.inject({ url: "/documentation/json" });
+			const paths = response.json().paths;
+
+			for (const path of [
+				"/api/commandments/{number}",
+				"/api/commandments/{number}/questions/",
+				"/api/church-precepts/{id}",
+				"/api/church-precepts/{churchPreceptId}/questions/",
+			]) {
+				for (const status of ["400", "404"]) {
+					const error = paths[path].get.responses[status];
+					assert.ok(error.description);
+					assert.ok(error.content["application/problem+json"].schema);
+				}
+			}
+		});
+
 		it("serves the API documentation when enabled", async (t) => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());

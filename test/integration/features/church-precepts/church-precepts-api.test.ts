@@ -51,4 +51,29 @@ describe("church precepts API", () => {
 
 		assert.equal(status, 404);
 	});
+
+	it("rejects invalid Church precept IDs on both routes", async () => {
+		for (const id of ["abc", "0", "-1", "2147483648"]) {
+			for (const suffix of ["", "/questions"]) {
+				const { status } = await api.get(`/api/church-precepts/${id}${suffix}`);
+
+				assert.equal(status, 400, `${id}${suffix}`);
+			}
+		}
+	});
+});
+
+describe("Church precept Examination questions with no questions", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(
+			"DELETE FROM church_precept_questions WHERE church_precept_id = 1",
+		);
+	});
+
+	it("returns an empty list for an existing Church precept", async () => {
+		const { status, body } = await api.get("/api/church-precepts/1/questions");
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
 });

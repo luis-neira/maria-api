@@ -23,10 +23,30 @@ describe("commandments API", () => {
 		assert.deepEqual(body.data, { number: 7, text: "You shall not steal" });
 	});
 
-	it("rejects a Commandment number above ten with 400", async () => {
-		const { status } = await api.get("/api/commandments/11");
+	it("returns 404 for a Commandment number above ten", async () => {
+		const { status, body } = await api.get("/api/commandments/11");
 
-		assert.equal(status, 400);
+		assert.equal(status, 404);
+		assert.equal(body.detail, "Commandment 11 not found.");
+	});
+
+	it("returns 404 for questions of a missing Commandment", async () => {
+		const { status, body } = await api.get("/api/commandments/11/questions");
+
+		assert.equal(status, 404);
+		assert.equal(body.detail, "Commandment 11 not found.");
+	});
+
+	it("rejects invalid Commandment numbers on both routes", async () => {
+		for (const number of ["abc", "0", "-1", "2147483648"]) {
+			for (const suffix of ["", "/questions"]) {
+				const { status } = await api.get(
+					`/api/commandments/${number}${suffix}`,
+				);
+
+				assert.equal(status, 400, `${number}${suffix}`);
+			}
+		}
 	});
 
 	it("lists a Commandment's questions in display order", async () => {
@@ -41,5 +61,20 @@ describe("commandments API", () => {
 			body.data[0].text,
 			"Do I go to Mass every Sunday (or Saturday Vigil) and on Holy Days of Obligation?",
 		);
+	});
+});
+
+describe("Commandment Examination questions with no questions", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(
+			"DELETE FROM commandment_questions WHERE commandment_number = 3",
+		);
+	});
+
+	it("returns an empty list for an existing Commandment", async () => {
+		const { status, body } = await api.get("/api/commandments/3/questions");
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
 	});
 });
