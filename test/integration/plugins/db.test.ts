@@ -1,11 +1,47 @@
 import assert from "node:assert/strict";
 import { createServer, type Socket } from "node:net";
 import { describe, it } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { buildApp } from "#src/app.ts";
 import { startTestDatabase } from "../helpers/test-database.ts";
 
 describe("db plugin", () => {
+	it("closes the connection opened at startup when the app closes", async (t) => {
+		const database = await startTestDatabase();
+		const app = buildApp({
+			databaseUrl: database.databaseUrl,
+			enableOverview: false,
+		});
+		t.after(async () => {
+			try {
+				await app.close();
+			} finally {
+				await database.stop();
+			}
+		});
+		const waitForConnections = async (expected: number) => {
+			const deadline = Date.now() + 2000;
+			while (
+				database.activeConnections() !== expected &&
+				Date.now() < deadline
+			) {
+				await delay(10);
+			}
+
+			assert.equal(database.activeConnections(), expected);
+		};
+
+		await waitForConnections(0);
+		const baseline = database.activeConnections();
+
+		await app.ready();
+		assert.equal(database.activeConnections(), baseline + 1);
+		await app.close();
+
+		await waitForConnections(baseline);
+	});
+
 	for (const [name, value] of [
 		["missing", undefined],
 		["null", null],

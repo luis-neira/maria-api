@@ -7,6 +7,7 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 export type TestDatabase = {
 	databaseUrl: string;
 	pglite: PGlite;
+	activeConnections(): number;
 	stop(): Promise<void>;
 };
 
@@ -40,6 +41,7 @@ export async function startTestDatabase(
 	return {
 		databaseUrl,
 		pglite,
+		activeConnections: () => server.getStats().activeConnections,
 		async stop() {
 			await server.stop();
 			await pglite.close();
