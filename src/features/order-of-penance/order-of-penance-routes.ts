@@ -20,7 +20,11 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 				response: {
 					200: {
 						description: "Links to the Prep questions and Gospel sayings",
-						...makeSuccessSchema().withLinks().build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema().withLinks().build(),
+							},
+						},
 					},
 				},
 			},

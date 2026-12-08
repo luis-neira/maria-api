@@ -21,7 +21,11 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Church precepts",
-						...makeSuccessSchema(Type.Array(ChurchPrecept)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(ChurchPrecept)).build(),
+							},
+						},
 					},
 				},
 			},
@@ -40,7 +44,11 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Church precept",
-						...makeSuccessSchema(ChurchPrecept).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(ChurchPrecept).build(),
+							},
+						},
 					},
 					400: {
 						description: "Invalid Church precept ID",

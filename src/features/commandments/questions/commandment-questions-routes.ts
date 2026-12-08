@@ -22,7 +22,13 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of Examination questions for the Commandment",
-						...makeSuccessSchema(Type.Array(CommandmentQuestion)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(
+									Type.Array(CommandmentQuestion),
+								).build(),
+							},
+						},
 					},
 					400: {
 						description: "Invalid Commandment number",
