@@ -51,3 +51,20 @@ describe("state of life categories API", () => {
 		assert.equal(status, 404);
 	});
 });
+
+describe("State of life category with no States of life", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(
+			"INSERT INTO state_of_life_categories (key, title) VALUES ('empty', 'Empty category')",
+		);
+	});
+
+	it("returns an empty list for an existing category", async () => {
+		const { status, body } = await api.get(
+			"/api/state-of-life-categories/empty/states-of-life",
+		);
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
+});

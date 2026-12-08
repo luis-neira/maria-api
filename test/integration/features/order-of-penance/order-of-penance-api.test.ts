@@ -98,3 +98,20 @@ describe("order of penance API", () => {
 		assert.equal(status, 404);
 	});
 });
+
+describe("Gospel saying with no questions", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(
+			"DELETE FROM order_of_penance_questions WHERE order_of_penance_gospel_saying_id = 1",
+		);
+	});
+
+	it("returns an empty list for an existing Gospel saying", async () => {
+		const { status, body } = await api.get(
+			"/api/order-of-penance/gospel-sayings/1/questions",
+		);
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
+});

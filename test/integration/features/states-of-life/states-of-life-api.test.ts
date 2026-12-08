@@ -157,3 +157,45 @@ describe("states of life API", () => {
 		assert.equal(status, 404);
 	});
 });
+
+describe("State of life collections with no children", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(`
+			DELETE FROM state_of_life_examination_duties
+			WHERE state_of_life_examination_id = (
+				SELECT id FROM state_of_life_examinations WHERE state_of_life_key = 'married'
+			);
+			DELETE FROM state_of_life_examination_questions
+			WHERE state_of_life_examination_duty_id IN (
+				SELECT d.id FROM state_of_life_examination_duties d
+				JOIN state_of_life_examinations e ON e.id = d.state_of_life_examination_id
+				WHERE e.state_of_life_key = 'single'
+			);
+		`);
+	});
+
+	it("returns an empty list for an examination with no Duties", async () => {
+		const { status, body } = await api.get(
+			"/api/states-of-life/married/examination/duties",
+		);
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
+
+	it("returns an empty list for a Duty with no questions", async () => {
+		const duties = await api.get(
+			"/api/states-of-life/single/examination/duties",
+		);
+		assert.equal(duties.status, 200);
+		const duty: Duty | undefined = duties.body.data[0];
+		assert.ok(duty);
+
+		const { status, body } = await api.get(
+			`/api/states-of-life/single/examination/duties/${duty.id}/questions`,
+		);
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
+});

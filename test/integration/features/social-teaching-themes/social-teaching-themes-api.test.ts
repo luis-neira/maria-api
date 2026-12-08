@@ -62,3 +62,20 @@ describe("social teaching themes API", () => {
 		assert.equal(status, 404);
 	});
 });
+
+describe("Social Teaching theme with no questions", () => {
+	const api = useSeededApi(async (database) => {
+		await database.pglite.exec(
+			"DELETE FROM social_teaching_questions WHERE social_teaching_theme_id = 1",
+		);
+	});
+
+	it("returns an empty list for an existing Social Teaching theme", async () => {
+		const { status, body } = await api.get(
+			"/api/social-teaching-themes/1/questions",
+		);
+
+		assert.equal(status, 200);
+		assert.deepEqual(body.data, []);
+	});
+});
