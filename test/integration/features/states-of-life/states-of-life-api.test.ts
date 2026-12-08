@@ -113,6 +113,31 @@ describe("states of life API", () => {
 		assert.equal(status, 404);
 	});
 
+	for (const [description, suffix] of [
+		["a Duty", ""],
+		["a Duty's questions", "/questions"],
+	] as const) {
+		it(`answers 404 for ${description} belonging to another State of life`, async () => {
+			const list = await api.get(
+				"/api/states-of-life/married/examination/duties",
+			);
+			assert.equal(list.status, 200);
+			const duty: Duty | undefined = list.body.data.find(
+				(d: Duty) => d.title === "Responsibilities to society:",
+			);
+			assert.ok(duty);
+			const existing = await api.get(
+				`/api/states-of-life/married/examination/duties/${duty.id}${suffix}`,
+			);
+			assert.equal(existing.status, 200);
+
+			const other = await api.get(
+				`/api/states-of-life/single/examination/duties/${duty.id}${suffix}`,
+			);
+			assert.equal(other.status, 404);
+		});
+	}
+
 	it("answers 404 for the questions of a Duty that does not exist", async () => {
 		const { status } = await api.get(
 			"/api/states-of-life/married/examination/duties/999/questions",
