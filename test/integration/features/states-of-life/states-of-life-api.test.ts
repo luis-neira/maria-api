@@ -113,6 +113,17 @@ describe("states of life API", () => {
 		assert.equal(status, 404);
 	});
 
+	it("rejects invalid Duty IDs on both routes", async () => {
+		for (const id of ["abc", "2147483648"]) {
+			for (const suffix of ["", "/questions"]) {
+				const { status } = await api.get(
+					`/api/states-of-life/married/examination/duties/${id}${suffix}`,
+				);
+				assert.equal(status, 400, `${id}${suffix}`);
+			}
+		}
+	});
+
 	for (const [description, suffix] of [
 		["a Duty", ""],
 		["a Duty's questions", "/questions"],

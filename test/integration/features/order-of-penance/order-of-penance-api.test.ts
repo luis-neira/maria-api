@@ -69,6 +69,17 @@ describe("order of penance API", () => {
 		assert.equal(status, 404);
 	});
 
+	it("rejects invalid Gospel saying IDs on both routes", async () => {
+		for (const id of ["abc", "2147483648"]) {
+			for (const suffix of ["", "/questions"]) {
+				const { status } = await api.get(
+					`/api/order-of-penance/gospel-sayings/${id}${suffix}`,
+				);
+				assert.equal(status, 400, `${id}${suffix}`);
+			}
+		}
+	});
+
 	it("lists a Gospel saying's questions in display order", async () => {
 		const { status, body } = await api.get(
 			"/api/order-of-penance/gospel-sayings/1/questions",

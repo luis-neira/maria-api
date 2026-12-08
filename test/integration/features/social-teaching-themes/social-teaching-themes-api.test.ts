@@ -30,6 +30,17 @@ describe("social teaching themes API", () => {
 		assert.equal(status, 404);
 	});
 
+	it("rejects invalid Social Teaching theme IDs on both routes", async () => {
+		for (const id of ["abc", "2147483648"]) {
+			for (const suffix of ["", "/questions"]) {
+				const { status } = await api.get(
+					`/api/social-teaching-themes/${id}${suffix}`,
+				);
+				assert.equal(status, 400, `${id}${suffix}`);
+			}
+		}
+	});
+
 	it("lists a theme's questions in display order", async () => {
 		const { status, body } = await api.get(
 			"/api/social-teaching-themes/1/questions",
