@@ -138,10 +138,10 @@ describe("errorHandler", () => {
 
 		errorHandler(error, request, reply);
 
-		assert.equal(sent.status, 500);
+		assert.equal(sent.status, 503);
 		assert.deepEqual(sent.body, {
-			title: "Internal Server Error",
-			status: 500,
+			title: "Service Unavailable",
+			status: 503,
 			detail: "Something went wrong.",
 		});
 		assert.deepEqual(logged, [{ obj: { err: error }, msg: "unhandled error" }]);

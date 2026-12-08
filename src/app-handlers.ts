@@ -22,7 +22,9 @@ function sendProblem(reply: FastifyReply, status: number, detail: string) {
 		.code(status)
 		.type("application/problem+json; charset=utf-8")
 		.send({
-			title: STATUS_CODES[status] ?? "Client Error",
+			title:
+				STATUS_CODES[status] ??
+				(status >= 500 ? "Server Error" : "Client Error"),
 			status,
 			detail,
 		});
@@ -38,24 +40,31 @@ export function errorHandler(
 	}
 
 	// Fastify's default handler reads statusCode, then status (http-errors and some libraries set only status)
-	const { statusCode = (error as { status?: number }).status ?? 500 } = error;
+	const { statusCode = (error as { status?: number }).status } = error;
 
-	// Only a 4xx is a recognized client error. Anything else (5xx, a stray 302, none) is unexpected.
-	if (statusCode < 400 || statusCode >= 500) {
-		// The real message goes to the log, never to the client
-		request.log.error({ err: error }, "unhandled error");
+	const validStatus =
+		typeof statusCode === "number" &&
+		Number.isInteger(statusCode) &&
+		statusCode >= 400 &&
+		statusCode <= 599;
 
-		return sendProblem(reply, 500, "Something went wrong.");
-	}
-
-	// Fastify's own 4xx errors (validation, bad JSON, body too large...) and plugin errors:
-	// keep their status, message and headers, as Fastify's default handler does
+	// Copy headers only for valid error statuses supplied by trusted code.
 	const { headers } = error as FastifyError & {
 		headers?: Record<string, string>;
 	};
 
-	if (headers) {
+	if (validStatus && headers) {
 		reply.headers(headers);
+	}
+
+	if (!validStatus || statusCode >= 500) {
+		request.log.error({ err: error }, "unhandled error");
+
+		return sendProblem(
+			reply,
+			validStatus ? statusCode : 500,
+			"Something went wrong.",
+		);
 	}
 
 	return sendProblem(reply, statusCode, error.message);

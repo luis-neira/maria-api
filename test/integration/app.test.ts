@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
+import { AppError } from "#shared/errors.ts";
 import { type AppOptions, buildApp } from "#src/app.ts";
 import {
 	startTestDatabase,
@@ -25,6 +26,123 @@ describe("app", () => {
 			...opts,
 		});
 	}
+
+	describe("error responses", () => {
+		for (const scenario of [
+			{
+				name: "service unavailable",
+				props: { statusCode: 503 },
+				status: 503,
+				title: "Service Unavailable",
+				detail: "Something went wrong.",
+				copyHeaders: true,
+			},
+			{
+				name: "another server error",
+				props: { statusCode: 502 },
+				status: 502,
+				title: "Bad Gateway",
+				detail: "Something went wrong.",
+				copyHeaders: true,
+			},
+			{
+				name: "unknown server error",
+				props: { statusCode: 599 },
+				status: 599,
+				title: "Server Error",
+				detail: "Something went wrong.",
+				copyHeaders: true,
+			},
+			{
+				name: "status fallback",
+				props: { status: 503 },
+				status: 503,
+				title: "Service Unavailable",
+				detail: "Something went wrong.",
+				copyHeaders: true,
+			},
+			{
+				name: "invalid preferred status",
+				props: { statusCode: 503.5, status: 503 },
+				status: 500,
+				title: "Internal Server Error",
+				detail: "Something went wrong.",
+				copyHeaders: false,
+			},
+			{
+				name: "non-error status",
+				props: { statusCode: 302 },
+				status: 500,
+				title: "Internal Server Error",
+				detail: "Something went wrong.",
+				copyHeaders: false,
+			},
+			{
+				name: "missing status",
+				props: {},
+				status: 500,
+				title: "Internal Server Error",
+				detail: "Something went wrong.",
+				copyHeaders: false,
+			},
+			{
+				name: "client error",
+				props: { statusCode: 429 },
+				status: 429,
+				title: "Too Many Requests",
+				detail: "private failure",
+				copyHeaders: true,
+			},
+		] as const) {
+			it(`returns a problem for ${scenario.name}`, async (t) => {
+				const app = createApp();
+				t.after(() => app.close());
+				app.get("/test-error", async () => {
+					throw Object.assign(new Error("private failure"), scenario.props, {
+						headers: { "retry-after": "30", "x-error-info": "available" },
+					});
+				});
+
+				const response = await app.inject({ url: "/test-error" });
+
+				assert.equal(response.statusCode, scenario.status);
+				assert.equal(
+					response.headers["content-type"],
+					"application/problem+json; charset=utf-8",
+				);
+				assert.deepEqual(response.json(), {
+					title: scenario.title,
+					status: scenario.status,
+					detail: scenario.detail,
+				});
+				assert.equal(
+					response.headers["retry-after"],
+					scenario.copyHeaders ? "30" : undefined,
+				);
+				assert.equal(
+					response.headers["x-error-info"],
+					scenario.copyHeaders ? "available" : undefined,
+				);
+			});
+		}
+
+		it("retains application error responses", async (t) => {
+			const app = createApp();
+			t.after(() => app.close());
+			app.get("/test-error", async () => {
+				throw new AppError("NOT_FOUND", "missing item");
+			});
+
+			const response = await app.inject({ url: "/test-error" });
+
+			assert.equal(response.statusCode, 404);
+			assert.deepEqual(response.json(), {
+				title: "Not Found",
+				status: 404,
+				detail: "missing item",
+			});
+		});
+	});
 
 	describe("security headers", () => {
 		it("sends a locked-down content security policy and no HSTS", async (t) => {
