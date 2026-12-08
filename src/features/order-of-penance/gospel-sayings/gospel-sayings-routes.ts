@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { BadRequest, NotFound } from "#shared/problem-schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { GospelSaying } from "./gospel-sayings-schemas.ts";
@@ -21,7 +22,11 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Gospel sayings",
-						...makeSuccessSchema(Type.Array(GospelSaying)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(GospelSaying)).build(),
+							},
+						},
 					},
 				},
 			},
@@ -40,7 +45,19 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Gospel saying",
-						...makeSuccessSchema(GospelSaying).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(GospelSaying).build(),
+							},
+						},
+					},
+					400: {
+						description: "Invalid Gospel saying ID",
+						content: { "application/problem+json": { schema: BadRequest } },
+					},
+					404: {
+						description: "Gospel saying not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

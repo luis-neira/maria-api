@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { NotFound } from "#shared/problem-schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import examinationRoutes from "./examination/sol-examination-routes.ts";
@@ -20,7 +21,11 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all States of life",
-						...makeSuccessSchema(Type.Array(StateOfLife)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(StateOfLife)).build(),
+							},
+						},
 					},
 				},
 			},
@@ -39,7 +44,15 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested State of life",
-						...makeSuccessSchema(StateOfLife).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(StateOfLife).build(),
+							},
+						},
+					},
+					404: {
+						description: "State of life not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

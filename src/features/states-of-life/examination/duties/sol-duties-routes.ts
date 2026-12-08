@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { BadRequest, NotFound } from "#shared/problem-schemas.ts";
 import { PositiveInt32 } from "#shared/schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
@@ -34,7 +35,15 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of Duties in the State of life examination",
-						...makeSuccessSchema(Type.Array(Duty)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(Duty)).build(),
+							},
+						},
+					},
+					404: {
+						description: "State of life not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},
@@ -60,7 +69,19 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Duty",
-						...makeSuccessSchema(Duty).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Duty).build(),
+							},
+						},
+					},
+					400: {
+						description: "Invalid State of life duty ID",
+						content: { "application/problem+json": { schema: BadRequest } },
+					},
+					404: {
+						description: "State of life duty not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},
