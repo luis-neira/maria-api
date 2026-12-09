@@ -32,60 +32,88 @@ export function successResponse<T>(data: T, options?: SuccessOptions) {
 	return { data, ...options };
 }
 
-type MetaSchema = TSchema;
+type WithProperty<P, K extends string, V> = Omit<P, K> & Record<K, V>;
 
-type LinksSchema = TArray<typeof Link>;
+type WithDefault<N, Default> =
+	| Exclude<N, undefined>
+	| (undefined extends N ? Default : never);
 
-type SuccessSchemaProperties<
-	D extends TSchema,
-	M extends MetaSchema | undefined,
-	L extends boolean,
-> = { data: D } & (M extends MetaSchema
-	? { meta: TOptional<M> }
-	: Record<never, never>) &
-	(L extends true ? { links: TOptional<LinksSchema> } : Record<never, never>);
+type Builder<P extends TProperties> = {
+	withMeta(
+		metaSchema?: undefined,
+	): Builder<
+		WithProperty<P, "meta", ReturnType<typeof Type.Optional<typeof Meta>>>
+	>;
+	withMeta<N extends TSchema>(
+		metaSchema: N,
+	): Builder<WithProperty<P, "meta", ReturnType<typeof Type.Optional<N>>>>;
+	withMeta<N extends TSchema | undefined>(
+		metaSchema: N,
+	): Builder<WithProperty<P, "meta", TOptional<WithDefault<N, typeof Meta>>>>;
+	withLinks(): Builder<
+		WithProperty<
+			P,
+			"links",
+			ReturnType<typeof Type.Optional<TArray<typeof Link>>>
+		>
+	>;
+	build(): TObject<P>;
+};
 
 export type SuccessSchemaBuilder<
 	D extends TSchema = TNull,
-	M extends MetaSchema | undefined = undefined,
+	M extends TSchema | undefined = undefined,
 	L extends boolean = false,
-> = {
-	withMeta<N extends MetaSchema = typeof Meta>(
-		metaSchema?: N,
-	): SuccessSchemaBuilder<D, N, L>;
-	withLinks(): SuccessSchemaBuilder<D, M, true>;
-	build(): TObject<SuccessSchemaProperties<D, M, L>>;
-};
+> = Builder<
+	{ data: D } & (M extends TSchema
+		? { meta: TOptional<M> }
+		: Record<never, never>) &
+		(L extends true
+			? { links: TOptional<TArray<typeof Link>> }
+			: Record<never, never>)
+>;
 
-function createBuilder<
-	D extends TSchema,
-	M extends MetaSchema | undefined,
-	L extends boolean,
->(data: D, meta: M, links: L): SuccessSchemaBuilder<D, M, L> {
+function createBuilder<P extends TProperties>(properties: P): Builder<P> {
+	function withMeta(
+		metaSchema?: undefined,
+	): Builder<
+		WithProperty<P, "meta", ReturnType<typeof Type.Optional<typeof Meta>>>
+	>;
+	function withMeta<N extends TSchema>(
+		metaSchema: N,
+	): Builder<WithProperty<P, "meta", ReturnType<typeof Type.Optional<N>>>>;
+	function withMeta<N extends TSchema | undefined>(
+		metaSchema: N,
+	): Builder<WithProperty<P, "meta", TOptional<WithDefault<N, typeof Meta>>>>;
+	function withMeta(metaSchema?: TSchema | null) {
+		const { meta: _meta, ...rest } = properties;
+
+		return createBuilder({ ...rest, meta: Type.Optional(metaSchema ?? Meta) });
+	}
+
 	return {
-		withMeta: <N extends MetaSchema = typeof Meta>(metaSchema?: N) =>
-			createBuilder(data, (metaSchema ?? Meta) as N, links),
-		withLinks: () => createBuilder(data, meta, true as const),
-		build: () => {
-			const properties: TProperties = { data };
+		withMeta,
+		withLinks: () => {
+			const { links: _links, ...rest } = properties;
 
-			if (meta) {
-				properties.meta = Type.Optional(meta);
-			}
-
-			if (links) {
-				properties.links = Type.Optional(Type.Array(Link));
-			}
-
-			return Type.Object(properties) as unknown as TObject<
-				SuccessSchemaProperties<D, M, L>
-			>;
+			return createBuilder({ ...rest, links: Type.Optional(Type.Array(Link)) });
 		},
+		build: () => Type.Object(properties),
 	};
 }
 
-export function makeSuccessSchema<D extends TSchema = TNull>(
-	data?: D,
-): SuccessSchemaBuilder<D> {
-	return createBuilder((data ?? Type.Null()) as D, undefined, false);
+export function makeSuccessSchema(
+	data?: undefined,
+): Builder<{ data: ReturnType<typeof Type.Null> }>;
+
+export function makeSuccessSchema<D extends TSchema>(
+	data: D,
+): Builder<{ data: D }>;
+
+export function makeSuccessSchema<D extends TSchema | undefined>(
+	data: D,
+): Builder<{ data: WithDefault<D, TNull> }>;
+
+export function makeSuccessSchema(data?: TSchema | null) {
+	return createBuilder({ data: data ?? Type.Null() });
 }
