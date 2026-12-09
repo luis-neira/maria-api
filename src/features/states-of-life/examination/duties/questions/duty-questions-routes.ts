@@ -36,7 +36,7 @@ const dutyQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 											text: Type.String(),
 										}),
 									),
-								).build(),
+								),
 							},
 						},
 					},

@@ -24,7 +24,7 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "List of all Commandments",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(Commandment)).build(),
+								schema: makeSuccessSchema(Type.Array(Commandment)),
 							},
 						},
 					},
@@ -47,7 +47,7 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "The requested Commandment",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Commandment).build(),
+								schema: makeSuccessSchema(Commandment),
 							},
 						},
 					},

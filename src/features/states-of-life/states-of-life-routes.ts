@@ -23,7 +23,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "List of all States of life",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(StateOfLife)).build(),
+								schema: makeSuccessSchema(Type.Array(StateOfLife)),
 							},
 						},
 					},
@@ -46,7 +46,7 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "The requested State of life",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(StateOfLife).build(),
+								schema: makeSuccessSchema(StateOfLife),
 							},
 						},
 					},

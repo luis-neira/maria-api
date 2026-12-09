@@ -23,7 +23,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "List of all Church precepts",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(ChurchPrecept)).build(),
+								schema: makeSuccessSchema(Type.Array(ChurchPrecept)),
 							},
 						},
 					},
@@ -46,7 +46,7 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "The requested Church precept",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(ChurchPrecept).build(),
+								schema: makeSuccessSchema(ChurchPrecept),
 							},
 						},
 					},

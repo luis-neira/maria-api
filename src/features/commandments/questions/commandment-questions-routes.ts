@@ -24,9 +24,7 @@ const commandmentQuestionsRoutes: FastifyPluginAsyncTypebox<
 						description: "List of Examination questions for the Commandment",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(
-									Type.Array(CommandmentQuestion),
-								).build(),
+								schema: makeSuccessSchema(Type.Array(CommandmentQuestion)),
 							},
 						},
 					},

@@ -22,9 +22,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 						description: "List of all Social Teaching themes",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(
-									Type.Array(SocialTeachingTheme),
-								).build(),
+								schema: makeSuccessSchema(Type.Array(SocialTeachingTheme)),
 							},
 						},
 					},
@@ -48,7 +46,7 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 						description: "The requested Social Teaching theme",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(SocialTeachingTheme).build(),
+								schema: makeSuccessSchema(SocialTeachingTheme),
 							},
 						},
 					},

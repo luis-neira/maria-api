@@ -22,9 +22,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 						description: "List of all State of life categories",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(
-									Type.Array(StateOfLifeCategory),
-								).build(),
+								schema: makeSuccessSchema(Type.Array(StateOfLifeCategory)),
 							},
 						},
 					},
@@ -48,7 +46,7 @@ const stateOfLifeCategoriesRoutes: FastifyPluginAsyncTypebox<
 						description: "The requested State of life category",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(StateOfLifeCategory).build(),
+								schema: makeSuccessSchema(StateOfLifeCategory),
 							},
 						},
 					},

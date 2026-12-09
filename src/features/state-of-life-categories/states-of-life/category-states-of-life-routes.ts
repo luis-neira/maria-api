@@ -23,7 +23,7 @@ const categoryStatesOfLifeRoutes: FastifyPluginAsyncTypebox<
 						description: "List of States of life in the State of life category",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(StateOfLife)).build(),
+								schema: makeSuccessSchema(Type.Array(StateOfLife)),
 							},
 						},
 					},

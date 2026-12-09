@@ -23,9 +23,7 @@ const churchPreceptQuestionsRoutes: FastifyPluginAsyncTypebox<
 						description: "List of Examination questions for the Church precept",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(
-									Type.Array(ChurchPreceptQuestion),
-								).build(),
+								schema: makeSuccessSchema(Type.Array(ChurchPreceptQuestion)),
 							},
 						},
 					},

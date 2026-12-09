@@ -24,7 +24,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "List of all Gospel sayings",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(GospelSaying)).build(),
+								schema: makeSuccessSchema(Type.Array(GospelSaying)),
 							},
 						},
 					},
@@ -47,7 +47,7 @@ const gospelSayingsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "The requested Gospel saying",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(GospelSaying).build(),
+								schema: makeSuccessSchema(GospelSaying),
 							},
 						},
 					},

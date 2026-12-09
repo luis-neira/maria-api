@@ -28,7 +28,7 @@ const socialTeachingThemeQuestionsRoutes: FastifyPluginAsyncTypebox<
 							"application/json": {
 								schema: makeSuccessSchema(
 									Type.Array(SocialTeachingThemeQuestion),
-								).build(),
+								),
 							},
 						},
 					},

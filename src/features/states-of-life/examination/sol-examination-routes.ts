@@ -30,7 +30,7 @@ const solExaminationRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 										stateOfLifeKey: Type.String(),
 										title: Type.String(),
 									}),
-								).build(),
+								),
 							},
 						},
 					},

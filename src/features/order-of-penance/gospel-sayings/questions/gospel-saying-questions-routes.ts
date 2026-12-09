@@ -25,9 +25,7 @@ const gospelSayingQuestionsRoutes: FastifyPluginAsyncTypebox<
 						description: "List of Examination questions for the Gospel saying",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(
-									Type.Array(GospelSayingQuestion),
-								).build(),
+								schema: makeSuccessSchema(Type.Array(GospelSayingQuestion)),
 							},
 						},
 					},

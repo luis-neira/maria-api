@@ -37,7 +37,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "List of Duties in the State of life examination",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Type.Array(Duty)).build(),
+								schema: makeSuccessSchema(Type.Array(Duty)),
 							},
 						},
 					},
@@ -71,7 +71,7 @@ const solDutiesRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 						description: "The requested Duty",
 						content: {
 							"application/json": {
-								schema: makeSuccessSchema(Duty).build(),
+								schema: makeSuccessSchema(Duty),
 							},
 						},
 					},
