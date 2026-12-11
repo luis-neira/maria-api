@@ -32,6 +32,10 @@ curl http://localhost:3000/health
 
 The response is `{"data":{"status":"ok"}}`.
 
+## Response formats
+
+API resource responses use `application/json` for successful responses and `application/problem+json` for errors. The API does not negotiate response formats using the `Accept` header; it returns these formats even when a client requests a different one.
+
 ## Architecture
 
 The [API architecture reference](docs/references/api-architecture.md) explains how routes, services, and database access fit together, with an example resource. The [architecture decision records](docs/adr/) describe decisions about service wiring, data modeling, and responses.
