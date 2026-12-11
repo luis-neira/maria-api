@@ -266,6 +266,8 @@ describe("app", () => {
 			"ftp://a.example",
 			"https://a.example/path",
 			"https://a.example/",
+			"https://*.example.com",
+			"https://api*.example.com",
 		]) {
 			it(`refuses to build with the invalid origin "${entry}"`, () => {
 				assert.throws(() => createApp({ corsAllowedOrigins: entry }), {
