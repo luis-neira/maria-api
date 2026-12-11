@@ -12,13 +12,13 @@ The baseline is one successful run on Node.js v22.23.0 with Borp 1.0.1 at its de
 
 The original overview logging test launched six server processes. The first revision reduced that to four. The current version exercises the four host and overview scenarios in a unit test of the production startup function. The existing CLI test also checks that both URLs appear after the server starts listening and that neither appears when startup fails. [Overview unit tests](../../test/unit/listen-with-overview.test.ts) · [Server integration test](../../test/integration/server.test.ts)
 
-| Measurement                                   | Original rerun | Four-launch version | Current |
-| --------------------------------------------- | -------------: | ------------------: | ------: |
-| Overview CLI test in the focused server run   |        3.216 s |             2.357 s | 1.713 s |
-| Overview CLI test in the full integration run |        8.406 s |             7.583 s | 6.399 s |
-| Full integration run, wall time               |        16.87 s |             16.52 s | 16.13 s |
+| Measurement                                   | Original rerun | Four-launch version | Unit coverage added |
+| --------------------------------------------- | -------------: | ------------------: | ------------------: |
+| Overview CLI test in the focused server run   |        3.216 s |             2.357 s |             1.713 s |
+| Overview CLI test in the full integration run |        8.406 s |             7.583 s |             6.399 s |
+| Full integration run, wall time               |        16.87 s |             16.52 s |             16.13 s |
 
-Each column uses one focused run and one full integration run. The original rerun used the same code as the 17.60 s baseline above. The current CLI test also covers a successful `/health` request and a rejected listen host, so its duration covers more behavior than the earlier overview test. All 111 integration tests passed in the current run.
+Each column uses one focused run and one full integration run. The original rerun used the same code as the 17.60 s baseline above. The revision that added unit coverage also added CLI checks for a successful `/health` request and a rejected listen host. All 111 integration tests passed in that run.
 
 The four overview unit scenarios took **15.3 ms combined** in the full `npm test -- --reporter tap` run, below the one-second target. All 209 tests passed. The focused unit command took **0.25 s** wall time.
 
@@ -26,6 +26,27 @@ The four overview unit scenarios took **15.3 ms combined** in the full `npm test
 /usr/bin/time -p ./node_modules/.bin/borp test/integration/server.test.ts --reporter tap
 /usr/bin/time -p ./node_modules/.bin/borp test/unit/listen-with-overview.test.ts --reporter tap
 ```
+
+An intermediate revision started PGlite without applying migrations. Startup and the `/health` probe only run `SELECT 1`, so an empty database preserved the CLI assertions.
+
+| Measurement                                   | With migrations | Without migrations |
+| --------------------------------------------- | --------------: | -----------------: |
+| Overview CLI test in the focused server run   |         2.191 s |            1.458 s |
+| Overview CLI test in the full integration run |         7.134 s |            6.074 s |
+| Full integration run, wall time               |         18.62 s |            18.73 s |
+
+Each column uses one fresh focused server run and one full integration run. All 111 integration tests passed in both full runs. The CLI test ran faster in both comparisons, while this pair of runs showed no reduction in full-suite wall time.
+
+The current CLI test runs both launches concurrently against a loopback PostgreSQL protocol fixture that answers `SELECT 1`. It still checks log order, the HTTP health response, and the invalid-host exit. The database integration tests continue to exercise PGlite.
+
+| Measurement                                   | Initial measurements | Latest rerun |
+| --------------------------------------------- | -------------------: | -----------: |
+| Overview CLI test in the focused server run   |        0.444–0.644 s |      0.452 s |
+| Focused server run, wall time                 |          0.66–0.96 s |       0.72 s |
+| Overview CLI test in the full integration run |              3.346 s |      1.375 s |
+| Full integration run, wall time               |              21.12 s |      15.28 s |
+
+The initial focused timings span three runs. The latest column uses one focused run and one full integration run. The focused command finished within one second in all four runs. All 111 tests passed in both full integration runs.
 
 ## Where baseline test time was spent
 

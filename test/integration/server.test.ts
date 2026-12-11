@@ -5,13 +5,13 @@ import { createServer } from "node:net";
 import { createInterface } from "node:readline";
 import { describe, it } from "node:test";
 
-import { startTestDatabase } from "./helpers/test-database.ts";
+import { startHealthProbeFixture } from "./helpers/health-probe-fixture.ts";
 
 describe("server listen address", () => {
 	it("logs overview URLs after listening, serves health, and rejects an unresolvable host", {
 		timeout: 15000,
 	}, async (t) => {
-		const database = await startTestDatabase();
+		const database = await startHealthProbeFixture();
 		t.after(() => database.stop());
 
 		const reservation = createServer();
@@ -63,16 +63,42 @@ describe("server listen address", () => {
 
 			throw new Error("Server exited before logging the overview URLs");
 		})();
-		const [listenMessage, ...overviewMessages] = await Promise.race([
-			startup,
-			new Promise<never>((_, reject) => {
-				const timer = setTimeout(
-					() => reject(new Error("Server startup timed out")),
-					10000,
-				);
-				t.after(() => clearTimeout(timer));
-			}),
-		]);
+		const invalid = spawn(process.execPath, ["src/server.ts"], {
+			env: {
+				...process.env,
+				DATABASE_URL: database.databaseUrl,
+				HOST: "256.256.256.256",
+				PORT: String(address.port),
+				API_OVERVIEW: "*",
+			},
+			stdio: ["ignore", "pipe", "pipe"],
+		});
+		t.after(async () => {
+			if (invalid.exitCode === null && invalid.signalCode === null) {
+				invalid.kill("SIGTERM");
+				await invalidClosed;
+			}
+		});
+		let output = "";
+		invalid.stdout.setEncoding("utf8");
+		invalid.stdout.on("data", (chunk: string) => {
+			output += chunk;
+		});
+		const invalidClosed = once(invalid, "close");
+		const [[listenMessage, ...overviewMessages], invalidResult] =
+			await Promise.all([
+				Promise.race([
+					startup,
+					new Promise<never>((_, reject) => {
+						const timer = setTimeout(
+							() => reject(new Error("Server startup timed out")),
+							10000,
+						);
+						t.after(() => clearTimeout(timer));
+					}),
+				]),
+				invalidClosed,
+			]);
 
 		assert.match(listenMessage, /^Server listening at http:\/\//);
 		assert.deepEqual(overviewMessages, [
@@ -86,27 +112,7 @@ describe("server listen address", () => {
 			checks: { database: { status: "pass" } },
 		});
 
-		const invalid = spawn(process.execPath, ["src/server.ts"], {
-			env: {
-				...process.env,
-				DATABASE_URL: database.databaseUrl,
-				HOST: "256.256.256.256",
-				PORT: String(address.port),
-				API_OVERVIEW: "*",
-			},
-			stdio: ["ignore", "pipe", "pipe"],
-		});
-		t.after(() => {
-			if (invalid.exitCode === null && invalid.signalCode === null) {
-				invalid.kill("SIGTERM");
-			}
-		});
-		let output = "";
-		invalid.stdout.setEncoding("utf8");
-		invalid.stdout.on("data", (chunk: string) => {
-			output += chunk;
-		});
-		const [code] = await once(invalid, "exit");
+		const [code] = invalidResult;
 		assert.equal(code, 1);
 		assert.match(output, /ENOTFOUND/);
 		assert.doesNotMatch(output, /Swagger UI:/);
