@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { createServer, type Socket } from "node:net";
+import { connect, createServer, type Socket } from "node:net";
 import { describe, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
+
+import { sql } from "kysely";
 
 import { buildApp } from "#src/app.ts";
 import { startTestDatabase } from "../helpers/test-database.ts";
@@ -148,4 +150,225 @@ describe("db plugin", () => {
 		assert.equal(healthy, false);
 		assert.ok(Date.now() - startedAt < 3000);
 	});
+});
+
+describe("database startup deadline", () => {
+	it("fails startup when a server accepts a connection but does not answer", async (t) => {
+		const sockets: Socket[] = [];
+		const server = createServer((socket) => {
+			sockets.push(socket);
+			socket.resume();
+		});
+		await new Promise<void>((resolve) =>
+			server.listen(0, "127.0.0.1", resolve),
+		);
+		t.after(() => {
+			for (const socket of sockets) {
+				socket.destroy();
+			}
+
+			server.close();
+		});
+		const address = server.address();
+		assert.ok(address && typeof address !== "string");
+		const app = buildApp({
+			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
+			enableOverview: false,
+		});
+		t.after(() => app.close());
+		const result = await Promise.race([
+			app.ready().then(
+				() => "ready",
+				() => "failed",
+			),
+			delay(2500).then(() => "timed out"),
+		]);
+		assert.equal(result, "failed");
+	});
+});
+
+describe("database deadlines", () => {
+	it("bounds pool acquisition and shares a pending health probe until it settles", async (t) => {
+		const database = await startTestDatabase();
+		const app = buildApp({
+			databaseUrl: database.databaseUrl,
+			enableOverview: false,
+			databaseOptions: { poolMax: "1", connectionTimeoutMs: "1600" },
+		});
+		let release: (() => void) | undefined;
+		let task: Promise<void> | undefined;
+		t.after(async () => {
+			release?.();
+			await task;
+			await app.close();
+			await database.stop();
+		});
+		await app.ready();
+		let acquired!: () => void;
+		const holding = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const ready = new Promise<void>((resolve) => {
+			acquired = resolve;
+		});
+		task = app.db.connection().execute(async () => {
+			acquired();
+			await holding;
+		});
+		await ready;
+		const first = app.checkDatabaseHealth();
+		assert.equal(await first, false);
+		assert.equal(app.checkDatabaseHealth(), first);
+		await assert.rejects(
+			sql`select 1`.execute(app.db),
+			/timeout exceeded when trying to connect/,
+		);
+		release?.();
+		await task;
+		assert.equal(await app.checkDatabaseHealth(), true);
+	});
+
+	it("fails startup when the connected server stops answering the startup query", async (t) => {
+		const database = await startTestDatabase();
+		const sockets = new Set<Socket>();
+		let silent = false;
+		const proxy = createServer((client) => {
+			const upstream = connect(
+				Number(new URL(database.databaseUrl).port),
+				"127.0.0.1",
+			);
+			sockets.add(client);
+			sockets.add(upstream);
+			client.on("data", (data) => {
+				if (data[0] === 81) {
+					silent = true;
+				}
+
+				upstream.write(data);
+			});
+			upstream.on("data", (data) => {
+				if (!silent) {
+					client.write(data);
+				}
+			});
+			client.on("close", () => {
+				sockets.delete(client);
+				upstream.destroy();
+			});
+			upstream.on("close", () => {
+				sockets.delete(upstream);
+				client.destroy();
+			});
+		});
+		await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+		const address = proxy.address();
+		assert.ok(address && typeof address !== "string");
+		const app = buildApp({
+			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
+			enableOverview: false,
+			databaseOptions: { statementTimeoutMs: "100", queryTimeoutMs: "250" },
+		});
+		t.after(async () => {
+			for (const socket of sockets) {
+				socket.destroy();
+			}
+
+			proxy.close();
+			await app.close();
+			await database.stop();
+		});
+		await assert.rejects(async () => app.ready(), /Query read timeout/);
+	});
+
+	it("discards a connection after a silent query and recovers with a new connection", async (t) => {
+		const database = await startTestDatabase();
+		t.after(() => database.stop());
+		let silent = false;
+		const sockets = new Set<Socket>();
+		const proxy = createServer((client) => {
+			const upstream = connect(
+				Number(new URL(database.databaseUrl).port),
+				"127.0.0.1",
+			);
+			sockets.add(client);
+			sockets.add(upstream);
+			client.on("close", () => {
+				sockets.delete(client);
+				upstream.destroy();
+			});
+			upstream.on("close", () => {
+				sockets.delete(upstream);
+				client.destroy();
+			});
+			client.pipe(upstream);
+			upstream.on("data", (data) => {
+				if (!silent) {
+					client.write(data);
+				}
+			});
+		});
+		await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+		t.after(() => {
+			for (const socket of sockets) {
+				socket.destroy();
+			}
+
+			proxy.close();
+		});
+		const address = proxy.address();
+		assert.ok(address && typeof address !== "string");
+		const app = buildApp({
+			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
+			enableOverview: false,
+			databaseOptions: {
+				poolMax: "1",
+				statementTimeoutMs: "100",
+				queryTimeoutMs: "250",
+			},
+		});
+		t.after(() => app.close());
+		await app.ready();
+		silent = true;
+		await assert.rejects(sql`select 1`.execute(app.db), /Query read timeout/);
+		silent = false;
+		assert.equal(
+			(await sql<{ value: number }>`select 1 as value`.execute(app.db)).rows[0]
+				?.value,
+			1,
+		);
+	});
+
+	for (const [name, options] of [
+		["zero pool size", { poolMax: "0" }],
+		["invalid acquisition timeout", { connectionTimeoutMs: "1.5" }],
+		["invalid statement timeout", { statementTimeoutMs: "-1" }],
+		["invalid query deadline", { queryTimeoutMs: "" }],
+		[
+			"statement timeout not shorter than query deadline",
+			{ statementTimeoutMs: "5000" },
+		],
+	] as const) {
+		it(`rejects ${name} at startup`, async (t) => {
+			const app = buildApp({
+				databaseUrl: "postgres://localhost/test",
+				enableOverview: false,
+				databaseOptions: options,
+			});
+			t.after(() => app.close());
+			await assert.rejects(async () => app.ready(), /DATABASE_/);
+		});
+	}
+});
+
+describe("database URL timeout settings", () => {
+	for (const parameter of ["statement_timeout", "query_timeout"]) {
+		it(`rejects ${parameter} in the connection URL`, async (t) => {
+			const app = buildApp({
+				databaseUrl: `postgres://localhost/test?${parameter}=0`,
+				enableOverview: false,
+			});
+			t.after(() => app.close());
+			await assert.rejects(async () => app.ready(), /not DATABASE_URL/);
+		});
+	}
 });

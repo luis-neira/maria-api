@@ -44,12 +44,13 @@ import { createSolExaminationService } from "./features/states-of-life/examinati
 import { createStatesOfLifeDao } from "./features/states-of-life/states-of-life-dao.ts";
 import { createStatesOfLifeService } from "./features/states-of-life/states-of-life-service.ts";
 import apiRoutes from "./plugins/api.ts";
-import dbPlugin from "./plugins/db.ts";
+import dbPlugin, { type DbOptions } from "./plugins/db.ts";
 import { successResponse } from "./shared/success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
+	databaseOptions?: Omit<DbOptions, "connectionString">;
 	corsAllowedOrigins?: string;
 	enableOverview: boolean;
 }
@@ -62,6 +63,7 @@ const pkg: { name: string; description: string; version: string } =
 
 export function buildApp({
 	databaseUrl,
+	databaseOptions,
 	corsAllowedOrigins,
 	...fastifyOpts
 }: AppOptions) {
@@ -171,7 +173,7 @@ export function buildApp({
 		},
 	});
 
-	app.register(dbPlugin, { connectionString: databaseUrl });
+	app.register(dbPlugin, { ...databaseOptions, connectionString: databaseUrl });
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {

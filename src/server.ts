@@ -15,6 +15,12 @@ function required(name: string): string {
 
 const app = buildApp({
 	databaseUrl: required("DATABASE_URL"),
+	databaseOptions: {
+		poolMax: process.env.DATABASE_POOL_MAX,
+		connectionTimeoutMs: process.env.DATABASE_CONNECTION_TIMEOUT_MS,
+		statementTimeoutMs: process.env.DATABASE_STATEMENT_TIMEOUT_MS,
+		queryTimeoutMs: process.env.DATABASE_QUERY_TIMEOUT_MS,
+	},
 	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
 	logger: true,
 	enableOverview: process.env.FASTIFY_OVERVIEW === "enabled",

@@ -46,14 +46,22 @@ The [API architecture reference](docs/references/api-architecture.md) explains h
 - `.env.local` (git-ignored) holds any local credentials. It overrides `.env` under `npm run dev`.
 - In a deployment, set the variables in the environment and run `npm start`.
 
-| Variable               | Purpose                                                                  |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `DATABASE_URL`         | Postgres connection string. Required.                                    |
-| `PORT`                 | Port the API listens on. Defaults to `3000`.                             |
-| `CORS_ALLOWED_ORIGINS` | Browser origins allowed cross-origin access. See [CORS](#cors).          |
-| `FASTIFY_OVERVIEW`     | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview). |
-| `FASTIFY_TREE`         | See [Route and plugin trees](#route-and-plugin-trees).                   |
-| `DEBUG`                | See [Database query logs](#database-query-logs).                         |
+| Variable                         | Purpose                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                   | Postgres connection string. Required.                                                      |
+| `PORT`                           | Port the API listens on. Defaults to `3000`.                                               |
+| `DATABASE_POOL_MAX`              | Maximum database connections per API instance. Defaults to `5`.                            |
+| `DATABASE_CONNECTION_TIMEOUT_MS` | Connection establishment and pool acquisition timeout in milliseconds. Defaults to `1000`. |
+| `DATABASE_STATEMENT_TIMEOUT_MS`  | PostgreSQL statement timeout in milliseconds. Defaults to `4000`.                          |
+| `DATABASE_QUERY_TIMEOUT_MS`      | Client query deadline in milliseconds. Defaults to `5000`.                                 |
+| `CORS_ALLOWED_ORIGINS`           | Browser origins allowed cross-origin access. See [CORS](#cors).                            |
+| `FASTIFY_OVERVIEW`               | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview).                   |
+| `FASTIFY_TREE`                   | See [Route and plugin trees](#route-and-plugin-trees).                                     |
+| `DEBUG`                          | See [Database query logs](#database-query-logs).                                           |
+
+Database settings must be positive integers. Set timeouts with the variables above; `statement_timeout` and `query_timeout` are rejected in `DATABASE_URL`. The statement timeout must be shorter than the query deadline. Acquisition and query deadlines apply in sequence, so a database operation may take up to roughly their combined duration. A client query deadline discards the connection; a responsive PostgreSQL server also stops statements at its statement timeout. `/health` has a separate one-second response deadline.
+
+Size `DATABASE_POOL_MAX` for the deployment: multiply it by the maximum number of API instances, including instances present during scaling or deployments, and leave enough database connections for migrations, administration, and other clients. The local database allows 10 connections; the default pool of 5 is per API instance, not a deployment-wide limit.
 
 ## Security
 
