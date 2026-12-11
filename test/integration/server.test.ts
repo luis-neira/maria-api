@@ -8,134 +8,7 @@ import { describe, it } from "node:test";
 import { startTestDatabase } from "./helpers/test-database.ts";
 
 describe("server listen address", () => {
-	it("logs the overview URLs only after an enabled startup", {
-		timeout: 20000,
-	}, async (t) => {
-		const database = await startTestDatabase();
-		t.after(() => database.stop());
-
-		for (const scenario of [
-			{
-				host: "localhost",
-				overview: "*",
-				expectedHost: "localhost",
-				swagger: true,
-				fastify: true,
-			},
-			{
-				host: "0.0.0.0",
-				overview: "*",
-				expectedHost: "localhost",
-				swagger: true,
-				fastify: true,
-			},
-			{
-				host: "127.0.0.1",
-				overview: "*",
-				expectedHost: "127.0.0.1",
-				swagger: true,
-				fastify: true,
-			},
-			{
-				host: "127.0.0.1",
-				overview: "swagger",
-				expectedHost: "127.0.0.1",
-				swagger: true,
-				fastify: false,
-			},
-			{
-				host: "127.0.0.1",
-				overview: "fastify",
-				expectedHost: "127.0.0.1",
-				swagger: false,
-				fastify: true,
-			},
-			{
-				host: "127.0.0.1",
-				overview: "",
-				expectedHost: undefined,
-				swagger: false,
-				fastify: false,
-			},
-		]) {
-			const reservation = createServer();
-			reservation.listen(0, "127.0.0.1");
-			await once(reservation, "listening");
-			const address = reservation.address();
-			assert.ok(address && typeof address !== "string");
-			await new Promise<void>((resolve, reject) =>
-				reservation.close((err) => (err ? reject(err) : resolve())),
-			);
-			const server = spawn(process.execPath, ["src/server.ts"], {
-				env: {
-					...process.env,
-					DATABASE_URL: database.databaseUrl,
-					HOST: scenario.host,
-					PORT: String(address.port),
-					API_OVERVIEW: scenario.overview,
-				},
-				stdio: ["ignore", "pipe", "pipe"],
-			});
-			let output = "";
-			server.stdout.setEncoding("utf8");
-			server.stdout.on("data", (chunk: string) => {
-				output += chunk;
-			});
-			t.after(() => {
-				if (server.exitCode === null && server.signalCode === null) {
-					server.kill("SIGTERM");
-				}
-			});
-			const lines = createInterface({ input: server.stdout });
-			for await (const line of lines) {
-				const entry = JSON.parse(line);
-
-				if (
-					entry.msg?.startsWith(
-						scenario.fastify
-							? "Fastify overview:"
-							: scenario.swagger
-								? "Swagger UI:"
-								: "Server listening at",
-					)
-				) {
-					break;
-				}
-			}
-
-			const exit = once(server, "exit");
-			server.kill("SIGTERM");
-			await exit;
-			const docs = output
-				.trim()
-				.split("\n")
-				.map((line) => JSON.parse(line).msg)
-				.filter((message) => message?.startsWith("Swagger UI:"));
-			assert.deepEqual(
-				docs,
-				scenario.swagger
-					? [
-							`Swagger UI: http://${scenario.expectedHost}:${address.port}/api/documentation/`,
-						]
-					: [],
-			);
-			const overview = output
-				.trim()
-				.split("\n")
-				.map((line) => JSON.parse(line).msg)
-				.filter((message) => message?.startsWith("Fastify overview:"));
-			assert.deepEqual(
-				overview,
-				scenario.fastify
-					? [
-							`Fastify overview: http://${scenario.expectedHost}:${address.port}/fastify-overview-ui/`,
-						]
-					: [],
-			);
-		}
-	});
-
-	it("serves health and rejects an unresolvable listen host", {
+	it("logs overview URLs after listening, serves health, and rejects an unresolvable host", {
 		timeout: 15000,
 	}, async (t) => {
 		const database = await startTestDatabase();
@@ -156,6 +29,8 @@ describe("server listen address", () => {
 				DATABASE_URL: database.databaseUrl,
 				HOST: "0.0.0.0",
 				PORT: String(address.port),
+				API_OVERVIEW: "*",
+				FASTIFY_TREE: "",
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -167,17 +42,28 @@ describe("server listen address", () => {
 		});
 		const lines = createInterface({ input: server.stdout });
 		const startup = (async () => {
+			const messages: string[] = [];
+
 			for await (const line of lines) {
 				const entry = JSON.parse(line);
 
-				if (entry.msg?.startsWith("Server listening at")) {
-					return entry.msg;
+				if (
+					(messages.length === 0 &&
+						entry.msg?.startsWith("Server listening at")) ||
+					entry.msg?.startsWith("Swagger UI:") ||
+					entry.msg?.startsWith("Fastify overview:")
+				) {
+					messages.push(entry.msg);
+				}
+
+				if (entry.msg?.startsWith("Fastify overview:")) {
+					return messages;
 				}
 			}
 
-			throw new Error("Server exited before listening");
+			throw new Error("Server exited before logging the overview URLs");
 		})();
-		const message = await Promise.race([
+		const [listenMessage, ...overviewMessages] = await Promise.race([
 			startup,
 			new Promise<never>((_, reject) => {
 				const timer = setTimeout(
@@ -188,7 +74,11 @@ describe("server listen address", () => {
 			}),
 		]);
 
-		assert.match(message, /^Server listening at http:\/\//);
+		assert.match(listenMessage, /^Server listening at http:\/\//);
+		assert.deepEqual(overviewMessages, [
+			`Swagger UI: http://localhost:${address.port}/api/documentation/`,
+			`Fastify overview: http://localhost:${address.port}/fastify-overview-ui/`,
+		]);
 		const response = await fetch(`http://127.0.0.1:${address.port}/health`);
 		assert.equal(response.status, 200);
 		assert.deepEqual(await response.json(), {

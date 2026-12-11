@@ -8,7 +8,26 @@ The baseline is one successful run on Node.js v22.23.0 with Borp 1.0.1 at its de
 /usr/bin/time -p npm run test:integration -- --reporter tap
 ```
 
-## Where test time was spent
+## Overview startup follow-up
+
+The original overview logging test launched six server processes. The first revision reduced that to four. The current version exercises the four host and overview scenarios in a unit test of the production startup function. The existing CLI test also checks that both URLs appear after the server starts listening and that neither appears when startup fails. [Overview unit tests](../../test/unit/listen-with-overview.test.ts) · [Server integration test](../../test/integration/server.test.ts)
+
+| Measurement                                   | Original rerun | Four-launch version | Current |
+| --------------------------------------------- | -------------: | ------------------: | ------: |
+| Overview CLI test in the focused server run   |        3.216 s |             2.357 s | 1.713 s |
+| Overview CLI test in the full integration run |        8.406 s |             7.583 s | 6.399 s |
+| Full integration run, wall time               |        16.87 s |             16.52 s | 16.13 s |
+
+Each column uses one focused run and one full integration run. The original rerun used the same code as the 17.60 s baseline above. The current CLI test also covers a successful `/health` request and a rejected listen host, so its duration covers more behavior than the earlier overview test. All 111 integration tests passed in the current run.
+
+The four overview unit scenarios took **15.3 ms combined** in the full `npm test -- --reporter tap` run, below the one-second target. All 209 tests passed. The focused unit command took **0.25 s** wall time.
+
+```sh
+/usr/bin/time -p ./node_modules/.bin/borp test/integration/server.test.ts --reporter tap
+/usr/bin/time -p ./node_modules/.bin/borp test/unit/listen-with-overview.test.ts --reporter tap
+```
+
+## Where baseline test time was spent
 
 The 112 individual test durations add up to **30.478 s**. The slowest test, “logs the overview URLs only after an enabled startup,” took **8.850 s** and accounted for **29.0%** of that total. The five slowest tests accounted for **69.9%** and the ten slowest for **86.1%**. Twelve tests took at least 500 ms.
 
@@ -27,7 +46,7 @@ About **98.5%** of the measured time in the seeded API suites fell outside indiv
 
 Individual test durations include setup performed inside the test and cleanup registered with `t.after()`. Both appear in the two slowest tests, so their reported durations include fixture work as well as the behavior under test. [Server tests](../../test/integration/server.test.ts) · [Database plugin tests](../../test/integration/plugins/db.test.ts)
 
-## Ranked individual tests
+## Ranked individual tests in the baseline
 
 Paths are relative to `test/integration/`. Times are Borp’s TAP `duration_ms` values rounded to three decimal places. Ranks use the original values.
 

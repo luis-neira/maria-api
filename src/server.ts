@@ -2,6 +2,7 @@ import closeWithGrace from "close-with-grace";
 
 import { buildApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
+import { listenWithOverview } from "./listen-with-overview.ts";
 
 const config = loadConfig(process.env);
 const app = buildApp({
@@ -24,27 +25,7 @@ closeWithGrace(async ({ signal, err }) => {
 });
 
 try {
-	await app.listen({ port: config.port, host: config.host });
-
-	if (config.overview.swagger || config.overview.fastify) {
-		const host = ["0.0.0.0", "::"].includes(config.host)
-			? "localhost"
-			: config.host.includes(":")
-				? `[${config.host}]`
-				: config.host;
-
-		if (config.overview.swagger) {
-			app.log.info(
-				`Swagger UI: http://${host}:${config.port}/api/documentation/`,
-			);
-		}
-
-		if (config.overview.fastify) {
-			app.log.info(
-				`Fastify overview: http://${host}:${config.port}/fastify-overview-ui/`,
-			);
-		}
-	}
+	await listenWithOverview(app, config);
 
 	app.ready(() => {
 		const printerMap = {
