@@ -72,7 +72,7 @@ describe("server listen address", () => {
 					DATABASE_URL: database.databaseUrl,
 					HOST: scenario.host,
 					PORT: String(address.port),
-					FASTIFY_OVERVIEW: scenario.overview,
+					API_OVERVIEW: scenario.overview,
 				},
 				stdio: ["ignore", "pipe", "pipe"],
 			});
@@ -202,7 +202,7 @@ describe("server listen address", () => {
 				DATABASE_URL: database.databaseUrl,
 				HOST: "256.256.256.256",
 				PORT: String(address.port),
-				FASTIFY_OVERVIEW: "*",
+				API_OVERVIEW: "*",
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});

@@ -56,7 +56,7 @@ The [API architecture reference](docs/references/api-architecture.md) explains h
 | `DATABASE_STATEMENT_TIMEOUT_MS`  | PostgreSQL statement timeout in milliseconds. Defaults to `4000`.                          |
 | `DATABASE_QUERY_TIMEOUT_MS`      | Client query deadline in milliseconds. Defaults to `5000`.                                 |
 | `CORS_ALLOWED_ORIGINS`           | Browser origins allowed cross-origin access. See [CORS](#cors).                            |
-| `FASTIFY_OVERVIEW`               | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview).                   |
+| `API_OVERVIEW`                   | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview).                   |
 | `FASTIFY_TREE`                   | See [Route and plugin trees](#route-and-plugin-trees).                                     |
 | `DEBUG`                          | See [Database query logs](#database-query-logs).                                           |
 
@@ -87,10 +87,12 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 To explore the API with Swagger UI or inspect Fastify routes and plugins, select the overview features when starting the API:
 
 ```sh
-FASTIFY_OVERVIEW=* npm run dev
+API_OVERVIEW=* npm run dev
 ```
 
-Set `FASTIFY_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `FASTIFY_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `FASTIFY_OVERVIEW=swagger,fastify` for both. Selectors can be separated by commas or whitespace. `FASTIFY_OVERVIEW=*` enables all overview features; `*` must appear alone. Unset or empty values disable both, and unknown selectors fail startup. The former value `enabled` is no longer supported.
+Set `API_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `API_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `API_OVERVIEW=swagger,fastify` for both. Selectors can be separated by commas or whitespace. `API_OVERVIEW=*` enables all overview features; `*` must appear alone. Unset or empty values disable both, and unknown selectors fail startup. The former value `enabled` is no longer supported.
+
+The former variable `FASTIFY_OVERVIEW` is ignored. Replace it with `API_OVERVIEW` in existing configurations.
 
 If you set `PORT`, use that port in the URLs instead. Enabled URLs are logged after startup. Neither UI requires authentication. Overview features are also available in deployments started with `npm start`; enabling a UI exposes it to clients that can reach the server.
 
@@ -103,7 +105,7 @@ FASTIFY_TREE=routes npm run dev
 FASTIFY_TREE=plugins npm run dev
 ```
 
-The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup.
+The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `API_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup.
 
 ### Database query logs
 

@@ -31,7 +31,7 @@ describe("application configuration", () => {
 		const config = loadConfig({
 			DATABASE_URL: "postgres://localhost/test",
 			PORT: "8080",
-			FASTIFY_OVERVIEW: "*",
+			API_OVERVIEW: "*",
 			FASTIFY_TREE: "routes",
 			DATABASE_POOL_MAX: "7",
 			CORS_ALLOWED_ORIGINS: "https://example.com",
@@ -57,7 +57,7 @@ describe("application configuration", () => {
 		it(`selects overview features for ${String(value)}`, () => {
 			const config = loadConfig({
 				DATABASE_URL: "postgres://localhost/test",
-				FASTIFY_OVERVIEW: value,
+				API_OVERVIEW: value,
 			});
 			assert.deepEqual(config.overview, expected);
 		});
@@ -75,9 +75,9 @@ describe("application configuration", () => {
 				() =>
 					loadConfig({
 						DATABASE_URL: "postgres://localhost/test",
-						FASTIFY_OVERVIEW: value,
+						API_OVERVIEW: value,
 					}),
-				/FASTIFY_OVERVIEW/,
+				/API_OVERVIEW/,
 			);
 		});
 	}
@@ -90,7 +90,7 @@ describe("application configuration", () => {
 		["empty host", { HOST: "" }, /HOST/],
 		["blank host", { HOST: "  " }, /HOST/],
 		["host with whitespace", { HOST: " localhost" }, /HOST/],
-		["invalid overview", { FASTIFY_OVERVIEW: "enable" }, /FASTIFY_OVERVIEW/],
+		["invalid overview", { API_OVERVIEW: "enable" }, /API_OVERVIEW/],
 		["invalid tree", { FASTIFY_TREE: "route" }, /FASTIFY_TREE/],
 		[
 			"invalid database setting",
