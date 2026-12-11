@@ -77,13 +77,20 @@ export async function startHealthProbeFixture() {
 			}
 		});
 	});
+	const listening = once(server, "listening");
 	server.listen(0, "127.0.0.1");
-	await once(server, "listening");
+	await listening;
 	const address = server.address();
 	assert.ok(address && typeof address !== "string");
 
 	return {
 		databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
+		async waitForConnectionClose() {
+			assert.equal(sockets.size, 1, "Expected one open PostgreSQL connection");
+			const [socket] = sockets;
+
+			await once(socket, "close", { signal: AbortSignal.timeout(2000) });
+		},
 		async stop() {
 			for (const socket of sockets) {
 				socket.destroy();

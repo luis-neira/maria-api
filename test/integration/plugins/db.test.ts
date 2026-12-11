@@ -6,11 +6,12 @@ import { setTimeout as delay } from "node:timers/promises";
 import { sql } from "kysely";
 
 import { buildApp } from "#src/app.ts";
+import { startHealthProbeFixture } from "../helpers/health-probe-fixture.ts";
 import { startTestDatabase } from "../helpers/test-database.ts";
 
 describe("db plugin", () => {
 	it("closes the connection opened at startup when the app closes", async (t) => {
-		const database = await startTestDatabase();
+		const database = await startHealthProbeFixture();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
 			overview: { swagger: false, fastify: false },
@@ -22,26 +23,10 @@ describe("db plugin", () => {
 				await database.stop();
 			}
 		});
-		const waitForConnections = async (expected: number) => {
-			const deadline = Date.now() + 2000;
-			while (
-				database.activeConnections() !== expected &&
-				Date.now() < deadline
-			) {
-				await delay(10);
-			}
-
-			assert.equal(database.activeConnections(), expected);
-		};
-
-		await waitForConnections(0);
-		const baseline = database.activeConnections();
-
 		await app.ready();
-		assert.equal(database.activeConnections(), baseline + 1);
-		await app.close();
+		const connectionClosed = database.waitForConnectionClose();
 
-		await waitForConnections(baseline);
+		await Promise.all([connectionClosed, app.close()]);
 	});
 
 	for (const [name, value] of [
@@ -64,17 +49,17 @@ describe("db plugin", () => {
 		});
 	}
 
-	it("fails app boot when the database cannot be reached", async () => {
-		const database = await startTestDatabase();
+	it("fails app boot when the database cannot be reached", async (t) => {
+		const database = await startHealthProbeFixture();
 		const { databaseUrl } = database;
 		await database.stop();
 		const app = buildApp({
 			databaseUrl,
 			overview: { swagger: false, fastify: false },
 		});
+		t.after(() => app.close());
 
 		await assert.rejects(async () => app.ready(), { code: "ECONNREFUSED" });
-		await app.close();
 	});
 
 	it("reports the database unhealthy once it stops answering", async (t) => {
@@ -192,19 +177,25 @@ describe("database startup deadline", () => {
 
 describe("database deadlines", () => {
 	it("bounds pool acquisition and shares a pending health probe until it settles", async (t) => {
-		const database = await startTestDatabase();
+		const database = await startHealthProbeFixture();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
 			overview: { swagger: false, fastify: false },
-			databaseOptions: { poolMax: "1", connectionTimeoutMs: "1600" },
+			databaseOptions: { poolMax: "1", connectionTimeoutMs: "1200" },
 		});
 		let release: (() => void) | undefined;
 		let task: Promise<void> | undefined;
 		t.after(async () => {
-			release?.();
-			await task;
-			await app.close();
-			await database.stop();
+			try {
+				release?.();
+				await task;
+			} finally {
+				try {
+					await app.close();
+				} finally {
+					await database.stop();
+				}
+			}
 		});
 		await app.ready();
 		let acquired!: () => void;
@@ -218,14 +209,18 @@ describe("database deadlines", () => {
 			acquired();
 			await holding;
 		});
-		await ready;
+		await Promise.race([ready, task]);
 		const first = app.checkDatabaseHealth();
-		assert.equal(await first, false);
-		assert.equal(app.checkDatabaseHealth(), first);
-		await assert.rejects(
+		// Queue both acquisitions so their deadlines overlap while the pool is full.
+		const timedOut = assert.rejects(
 			sql`select 1`.execute(app.db),
 			/timeout exceeded when trying to connect/,
 		);
+		const health = first.then((healthy) => {
+			assert.equal(healthy, false);
+			assert.equal(app.checkDatabaseHealth(), first);
+		});
+		await Promise.all([health, timedOut]);
 		release?.();
 		await task;
 		assert.equal(await app.checkDatabaseHealth(), true);

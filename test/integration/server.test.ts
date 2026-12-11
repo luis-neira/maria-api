@@ -8,6 +8,50 @@ import { describe, it } from "node:test";
 import { startHealthProbeFixture } from "./helpers/health-probe-fixture.ts";
 
 describe("server listen address", () => {
+	it("rejects an unresolvable host without logging overview URLs", {
+		timeout: 15000,
+	}, async (t) => {
+		const database = await startHealthProbeFixture();
+		t.after(() => database.stop());
+
+		const invalid = spawn(
+			process.execPath,
+			[
+				"--import",
+				"./test/integration/helpers/unresolvable-host.ts",
+				"src/server.ts",
+			],
+			{
+				env: {
+					...process.env,
+					DATABASE_URL: database.databaseUrl,
+					HOST: "unresolvable.invalid",
+					PORT: "3000",
+					API_OVERVIEW: "*",
+					FASTIFY_TREE: "",
+				},
+				stdio: ["ignore", "pipe", "pipe"],
+			},
+		);
+		const invalidClosed = once(invalid, "close");
+		t.after(async () => {
+			if (invalid.exitCode === null && invalid.signalCode === null) {
+				invalid.kill("SIGTERM");
+				await invalidClosed;
+			}
+		});
+		let output = "";
+		invalid.stdout.setEncoding("utf8");
+		invalid.stdout.on("data", (chunk: string) => {
+			output += chunk;
+		});
+		const [code] = await invalidClosed;
+		assert.equal(code, 1);
+		assert.match(output, /ENOTFOUND/);
+		assert.doesNotMatch(output, /Swagger UI:/);
+		assert.doesNotMatch(output, /Fastify overview:/);
+	});
+
 	it("logs overview URLs after listening and serves health", {
 		timeout: 15000,
 	}, async (t) => {
@@ -15,8 +59,9 @@ describe("server listen address", () => {
 		t.after(() => database.stop());
 
 		const reservation = createServer();
+		const listening = once(reservation, "listening");
 		reservation.listen(0, "127.0.0.1");
-		await once(reservation, "listening");
+		await listening;
 		const address = reservation.address();
 		assert.ok(address && typeof address !== "string");
 		await new Promise<void>((resolve, reject) =>
@@ -36,8 +81,9 @@ describe("server listen address", () => {
 		});
 		t.after(async () => {
 			if (server.exitCode === null && server.signalCode === null) {
+				const exited = once(server, "exit");
 				server.kill("SIGTERM");
-				await once(server, "exit");
+				await exited;
 			}
 		});
 		const lines = createInterface({ input: server.stdout });
@@ -76,41 +122,5 @@ describe("server listen address", () => {
 			status: "pass",
 			checks: { database: { status: "pass" } },
 		});
-	});
-
-	it("rejects an unresolvable host without logging overview URLs", {
-		timeout: 15000,
-	}, async (t) => {
-		const database = await startHealthProbeFixture();
-		t.after(() => database.stop());
-
-		const invalid = spawn(process.execPath, ["src/server.ts"], {
-			env: {
-				...process.env,
-				DATABASE_URL: database.databaseUrl,
-				HOST: "256.256.256.256",
-				PORT: "3000",
-				API_OVERVIEW: "*",
-				FASTIFY_TREE: "",
-			},
-			stdio: ["ignore", "pipe", "pipe"],
-		});
-		t.after(async () => {
-			if (invalid.exitCode === null && invalid.signalCode === null) {
-				invalid.kill("SIGTERM");
-				await invalidClosed;
-			}
-		});
-		let output = "";
-		invalid.stdout.setEncoding("utf8");
-		invalid.stdout.on("data", (chunk: string) => {
-			output += chunk;
-		});
-		const invalidClosed = once(invalid, "close");
-		const [code] = await invalidClosed;
-		assert.equal(code, 1);
-		assert.match(output, /ENOTFOUND/);
-		assert.doesNotMatch(output, /Swagger UI:/);
-		assert.doesNotMatch(output, /Fastify overview:/);
 	});
 });
