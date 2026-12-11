@@ -1,0 +1,5 @@
+interface:
+  display_name: "Fastify Best Practices"
+  short_description: "Guides development of Fastify Node.js backend servers and REST APIs"
+policy:
+  allow_implicit_invocation: true

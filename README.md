@@ -32,6 +32,10 @@ curl http://localhost:3000/health
 
 The response is `{"data":{"status":"ok"}}`.
 
+## Response formats
+
+API resource responses use `application/json` for successful responses and `application/problem+json` for errors. The API does not negotiate response formats using the `Accept` header; it returns these formats even when a client requests a different one.
+
 ## Architecture
 
 The [API architecture reference](docs/references/api-architecture.md) explains how routes, services, and database access fit together, with an example resource. The [architecture decision records](docs/adr/) describe decisions about service wiring, data modeling, and responses.
@@ -42,14 +46,25 @@ The [API architecture reference](docs/references/api-architecture.md) explains h
 - `.env.local` (git-ignored) holds any local credentials. It overrides `.env` under `npm run dev`.
 - In a deployment, set the variables in the environment and run `npm start`.
 
-| Variable               | Purpose                                                                  |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `DATABASE_URL`         | Postgres connection string. Required.                                    |
-| `PORT`                 | Port the API listens on. Defaults to `3000`.                             |
-| `CORS_ALLOWED_ORIGINS` | Browser origins allowed cross-origin access. See [CORS](#cors).          |
-| `FASTIFY_OVERVIEW`     | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview). |
-| `FASTIFY_TREE`         | See [Route and plugin trees](#route-and-plugin-trees).                   |
-| `DEBUG`                | See [Database query logs](#database-query-logs).                         |
+| Variable                         | Purpose                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                   | Postgres connection string. Required.                                                      |
+| `PORT`                           | Port the API listens on, from `1` to `65535`. Defaults to `3000`.                          |
+| `HOST`                           | Listen hostname or IP address without whitespace. Defaults to `localhost`.                 |
+| `DATABASE_POOL_MAX`              | Maximum database connections per API instance. Defaults to `5`.                            |
+| `DATABASE_CONNECTION_TIMEOUT_MS` | Connection establishment and pool acquisition timeout in milliseconds. Defaults to `1000`. |
+| `DATABASE_STATEMENT_TIMEOUT_MS`  | PostgreSQL statement timeout in milliseconds. Defaults to `4000`.                          |
+| `DATABASE_QUERY_TIMEOUT_MS`      | Client query deadline in milliseconds. Defaults to `5000`.                                 |
+| `CORS_ALLOWED_ORIGINS`           | Browser origins allowed cross-origin access. See [CORS](#cors).                            |
+| `API_OVERVIEW`                   | See [Swagger UI and Fastify overview](#swagger-ui-and-fastify-overview).                   |
+| `FASTIFY_TREE`                   | See [Route and plugin trees](#route-and-plugin-trees).                                     |
+| `DEBUG`                          | See [Database query logs](#database-query-logs).                                           |
+
+Database settings must be positive integers. Set timeouts with the variables above; `statement_timeout` and `query_timeout` are rejected in `DATABASE_URL`. The statement timeout must be shorter than the query deadline. Acquisition and query deadlines apply in sequence, so a database operation may take up to roughly their combined duration. A client query deadline discards the connection; a responsive PostgreSQL server also stops statements at its statement timeout. `/health` has a separate one-second response deadline.
+
+Set `HOST=0.0.0.0` to listen on all IPv4 interfaces when running behind a container network or load balancer. This exposes all endpoints, including `/health`, to clients that can reach the server. Invalid or unavailable listen addresses fail startup.
+
+Size `DATABASE_POOL_MAX` for the deployment: multiply it by the maximum number of API instances, including instances present during scaling or deployments, and leave enough database connections for migrations, administration, and other clients. The local database allows 10 connections; the default pool of 5 is per API instance, not a deployment-wide limit.
 
 ## Security
 
@@ -69,13 +84,17 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 ### Swagger UI and Fastify overview
 
-To explore the API with Swagger UI or inspect Fastify routes and plugins, start the API with the overview enabled:
+To explore the API with Swagger UI or inspect Fastify routes and plugins, select the overview features when starting the API:
 
 ```sh
-FASTIFY_OVERVIEW=enabled npm run dev
+API_OVERVIEW=* npm run dev
 ```
 
-Open [Swagger UI](http://localhost:3000/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. The Fastify overview packages are development dependencies.
+Set `API_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `API_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `API_OVERVIEW=swagger,fastify` for both. Selectors can be separated by commas or whitespace. `API_OVERVIEW=*` enables all overview features; `*` must appear alone. Unset or empty values disable both, and unknown selectors fail startup. The former value `enabled` is no longer supported.
+
+The former variable `FASTIFY_OVERVIEW` is ignored. Replace it with `API_OVERVIEW` in existing configurations.
+
+If you set `PORT`, use that port in the URLs instead. Enabled URLs are logged after startup. Neither UI requires authentication. Overview features are also available in deployments started with `npm start`; enabling a UI exposes it to clients that can reach the server.
 
 ### Route and plugin trees
 
@@ -86,7 +105,7 @@ FASTIFY_TREE=routes npm run dev
 FASTIFY_TREE=plugins npm run dev
 ```
 
-The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`.
+The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `API_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup.
 
 ### Database query logs
 

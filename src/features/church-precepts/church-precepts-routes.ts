@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { BadRequest, NotFound } from "#shared/problem-schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { ChurchPrecept } from "./church-precepts-schemas.ts";
@@ -20,7 +21,11 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Church precepts",
-						...makeSuccessSchema(Type.Array(ChurchPrecept)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(ChurchPrecept)),
+							},
+						},
 					},
 				},
 			},
@@ -39,7 +44,19 @@ const churchPreceptsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "The requested Church precept",
-						...makeSuccessSchema(ChurchPrecept).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(ChurchPrecept),
+							},
+						},
+					},
+					400: {
+						description: "Invalid Church precept ID",
+						content: { "application/problem+json": { schema: BadRequest } },
+					},
+					404: {
+						description: "Church precept not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

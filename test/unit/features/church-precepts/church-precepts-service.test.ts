@@ -18,6 +18,22 @@ function serviceWithStoredChurchPrecepts(churchPrecepts: ChurchPrecept[]) {
 }
 
 describe("church precepts service", () => {
+	describe("list", () => {
+		it("returns every stored Church precept", async () => {
+			const classUnderTest = serviceWithStoredChurchPrecepts([
+				{ id: 1, displayOrder: 1, text: "First" },
+				{ id: 2, displayOrder: 2, text: "Second" },
+			]);
+
+			const result = await classUnderTest.list();
+
+			assert.deepEqual(result, [
+				{ id: 1, displayOrder: 1, text: "First" },
+				{ id: 2, displayOrder: 2, text: "Second" },
+			]);
+		});
+	});
+
 	describe("getById", () => {
 		it("returns the Church precept whose id matches, not whose display order matches", async () => {
 			const classUnderTest = serviceWithStoredChurchPrecepts([

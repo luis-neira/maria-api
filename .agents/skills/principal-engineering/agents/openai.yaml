@@ -1,0 +1,5 @@
+interface:
+  display_name: "Principal Engineering"
+  short_description: "Orchestrator of engineering skills"
+policy:
+  allow_implicit_invocation: true

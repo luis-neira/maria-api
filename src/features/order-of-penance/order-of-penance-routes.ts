@@ -1,11 +1,12 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { Type } from "typebox";
 
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
 import prepQuestionsRoutes from "./prep-questions/oop-prep-questions-routes.ts";
 
-const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
+const orderOfPenanceRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
@@ -20,7 +21,11 @@ const orderOfPenanceRoutes: FastifyPluginAsync<ApiOptions> = async (
 				response: {
 					200: {
 						description: "Links to the Prep questions and Gospel sayings",
-						...makeSuccessSchema().withLinks().build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Null(), { links: true }),
+							},
+						},
 					},
 				},
 			},

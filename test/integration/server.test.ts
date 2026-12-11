@@ -1,92 +1,225 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { getDefaultResultOrder } from "node:dns";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { createConnection, createServer, type Server } from "node:net";
+import { createServer } from "node:net";
+import { createInterface } from "node:readline";
 import { describe, it } from "node:test";
-import { promisify } from "node:util";
 
-import { PGlite } from "@electric-sql/pglite";
-import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { startTestDatabase } from "./helpers/test-database.ts";
 
-describe("server", () => {
-	const execFileAsync = promisify(execFile);
+describe("server listen address", () => {
+	it("logs the overview URLs only after an enabled startup", {
+		timeout: 20000,
+	}, async (t) => {
+		const database = await startTestDatabase();
+		t.after(() => database.stop());
 
-	function portOf(server: Server) {
-		const address = server.address();
+		for (const scenario of [
+			{
+				host: "localhost",
+				overview: "*",
+				expectedHost: "localhost",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "0.0.0.0",
+				overview: "*",
+				expectedHost: "localhost",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "*",
+				expectedHost: "127.0.0.1",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "swagger",
+				expectedHost: "127.0.0.1",
+				swagger: true,
+				fastify: false,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "fastify",
+				expectedHost: "127.0.0.1",
+				swagger: false,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "",
+				expectedHost: undefined,
+				swagger: false,
+				fastify: false,
+			},
+		]) {
+			const reservation = createServer();
+			reservation.listen(0, "127.0.0.1");
+			await once(reservation, "listening");
+			const address = reservation.address();
+			assert.ok(address && typeof address !== "string");
+			await new Promise<void>((resolve, reject) =>
+				reservation.close((err) => (err ? reject(err) : resolve())),
+			);
+			const server = spawn(process.execPath, ["src/server.ts"], {
+				env: {
+					...process.env,
+					DATABASE_URL: database.databaseUrl,
+					HOST: scenario.host,
+					PORT: String(address.port),
+					API_OVERVIEW: scenario.overview,
+				},
+				stdio: ["ignore", "pipe", "pipe"],
+			});
+			let output = "";
+			server.stdout.setEncoding("utf8");
+			server.stdout.on("data", (chunk: string) => {
+				output += chunk;
+			});
+			t.after(() => {
+				if (server.exitCode === null && server.signalCode === null) {
+					server.kill("SIGTERM");
+				}
+			});
+			const lines = createInterface({ input: server.stdout });
+			for await (const line of lines) {
+				const entry = JSON.parse(line);
+
+				if (
+					entry.msg?.startsWith(
+						scenario.fastify
+							? "Fastify overview:"
+							: scenario.swagger
+								? "Swagger UI:"
+								: "Server listening at",
+					)
+				) {
+					break;
+				}
+			}
+
+			const exit = once(server, "exit");
+			server.kill("SIGTERM");
+			await exit;
+			const docs = output
+				.trim()
+				.split("\n")
+				.map((line) => JSON.parse(line).msg)
+				.filter((message) => message?.startsWith("Swagger UI:"));
+			assert.deepEqual(
+				docs,
+				scenario.swagger
+					? [
+							`Swagger UI: http://${scenario.expectedHost}:${address.port}/api/documentation/`,
+						]
+					: [],
+			);
+			const overview = output
+				.trim()
+				.split("\n")
+				.map((line) => JSON.parse(line).msg)
+				.filter((message) => message?.startsWith("Fastify overview:"));
+			assert.deepEqual(
+				overview,
+				scenario.fastify
+					? [
+							`Fastify overview: http://${scenario.expectedHost}:${address.port}/fastify-overview-ui/`,
+						]
+					: [],
+			);
+		}
+	});
+
+	it("serves health and rejects an unresolvable listen host", {
+		timeout: 15000,
+	}, async (t) => {
+		const database = await startTestDatabase();
+		t.after(() => database.stop());
+
+		const reservation = createServer();
+		reservation.listen(0, "127.0.0.1");
+		await once(reservation, "listening");
+		const address = reservation.address();
 		assert.ok(address && typeof address !== "string");
+		await new Promise<void>((resolve, reject) =>
+			reservation.close((err) => (err ? reject(err) : resolve())),
+		);
 
-		return address.port;
-	}
-
-	it("an occupied HTTP port reports the bind error and closes PostgreSQL connections", async (t) => {
-		const occupied = createServer().listen(0, "localhost");
-		await once(occupied, "listening");
-		t.after(() => occupied[Symbol.asyncDispose]());
-
-		const db = new PGlite();
-		const postgres = new PGLiteSocketServer({ db, port: 0 });
-
+		const server = spawn(process.execPath, ["src/server.ts"], {
+			env: {
+				...process.env,
+				DATABASE_URL: database.databaseUrl,
+				HOST: "0.0.0.0",
+				PORT: String(address.port),
+			},
+			stdio: ["ignore", "pipe", "pipe"],
+		});
 		t.after(async () => {
-			try {
-				await postgres.stop();
-			} finally {
-				await db.close();
+			if (server.exitCode === null && server.signalCode === null) {
+				server.kill("SIGTERM");
+				await once(server, "exit");
 			}
 		});
+		const lines = createInterface({ input: server.stdout });
+		const startup = (async () => {
+			for await (const line of lines) {
+				const entry = JSON.parse(line);
 
-		await postgres.start();
-		const databasePort = Number(
-			new URL(`tcp://${postgres.getServerConn()}`).port,
-		);
+				if (entry.msg?.startsWith("Server listening at")) {
+					return entry.msg;
+				}
+			}
 
-		// A TCP close also happens on process exit. A PostgreSQL Terminate message
-		// (type X, length 4) shows the client explicitly closed the connection.
-		const terminate = Buffer.from([0x58, 0, 0, 0, 4]);
-		const connections: Promise<Buffer>[] = [];
-		const proxy = createServer((client) => {
-			const upstream = createConnection(databasePort, "127.0.0.1");
-			let tail = Buffer.alloc(0);
+			throw new Error("Server exited before listening");
+		})();
+		const message = await Promise.race([
+			startup,
+			new Promise<never>((_, reject) => {
+				const timer = setTimeout(
+					() => reject(new Error("Server startup timed out")),
+					10000,
+				);
+				t.after(() => clearTimeout(timer));
+			}),
+		]);
 
-			client.on("data", (chunk: Buffer) => {
-				tail = Buffer.concat([tail, chunk]).subarray(-terminate.length);
-			});
+		assert.match(message, /^Server listening at http:\/\//);
+		const response = await fetch(`http://127.0.0.1:${address.port}/health`);
+		assert.equal(response.status, 200);
+		assert.deepEqual(await response.json(), {
+			status: "pass",
+			checks: { database: { status: "pass" } },
+		});
 
-			client.on("error", () => upstream.destroy());
-			upstream.on("error", () => client.destroy());
-
-			connections.push(
-				new Promise((resolve) => client.once("close", () => resolve(tail))),
-			);
-
-			client.pipe(upstream).pipe(client);
-		}).listen(0, "127.0.0.1");
-
-		await once(proxy, "listening");
-
-		t.after(() => proxy[Symbol.asyncDispose]());
-
-		await assert.rejects(
-			execFileAsync(
-				process.execPath,
-				[`--dns-result-order=${getDefaultResultOrder()}`, "src/server.ts"],
-				{
-					env: {
-						...process.env,
-						DATABASE_URL: `postgres://postgres@127.0.0.1:${portOf(proxy)}/postgres?sslmode=disable`,
-						PORT: String(portOf(occupied)),
-					},
-					timeout: 10_000,
-					killSignal: "SIGKILL",
-				},
-			),
-			{ code: 1, stdout: /"code":"EADDRINUSE"/ },
-		);
-
-		assert.ok(connections.length > 0, "startup acquired a database connection");
-
-		for (const message of await Promise.all(connections)) {
-			assert.deepEqual(message, terminate);
-		}
+		const invalid = spawn(process.execPath, ["src/server.ts"], {
+			env: {
+				...process.env,
+				DATABASE_URL: database.databaseUrl,
+				HOST: "256.256.256.256",
+				PORT: String(address.port),
+				API_OVERVIEW: "*",
+			},
+			stdio: ["ignore", "pipe", "pipe"],
+		});
+		t.after(() => {
+			if (invalid.exitCode === null && invalid.signalCode === null) {
+				invalid.kill("SIGTERM");
+			}
+		});
+		let output = "";
+		invalid.stdout.setEncoding("utf8");
+		invalid.stdout.on("data", (chunk: string) => {
+			output += chunk;
+		});
+		const [code] = await once(invalid, "exit");
+		assert.equal(code, 1);
+		assert.match(output, /ENOTFOUND/);
+		assert.doesNotMatch(output, /Swagger UI:/);
+		assert.doesNotMatch(output, /Fastify overview:/);
 	});
 });

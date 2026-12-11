@@ -90,4 +90,4 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 
 ## Related guidance
 
-Use [writing good tests](docs/references/writing-good-tests.md) for testing judgments. Review database names against [database naming](docs/references/database-naming.md); tooling does not check these conventions.
+Review database names against [database naming](docs/references/database-naming.md); tooling does not check these conventions.

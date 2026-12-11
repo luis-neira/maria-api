@@ -20,7 +20,11 @@ const oopPrepQuestionsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Prep questions",
-						...makeSuccessSchema(Type.Array(OopPrepQuestion)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(OopPrepQuestion)),
+							},
+						},
 					},
 				},
 			},

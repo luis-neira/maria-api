@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { BadRequest, NotFound } from "#shared/problem-schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import socialTeachingThemeQuestionsRoutes from "./questions/social-teaching-theme-questions-routes.ts";
@@ -19,7 +20,11 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of all Social Teaching themes",
-						...makeSuccessSchema(Type.Array(SocialTeachingTheme)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(SocialTeachingTheme)),
+							},
+						},
 					},
 				},
 			},
@@ -39,7 +44,19 @@ const socialTeachingThemesRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "The requested Social Teaching theme",
-						...makeSuccessSchema(SocialTeachingTheme).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(SocialTeachingTheme),
+							},
+						},
+					},
+					400: {
+						description: "Invalid Social Teaching theme ID",
+						content: { "application/problem+json": { schema: BadRequest } },
+					},
+					404: {
+						description: "Social Teaching theme not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

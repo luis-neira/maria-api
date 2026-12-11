@@ -1,7 +1,6 @@
 import {
 	type Static,
 	type TArray,
-	type TNull,
 	type TObject,
 	type TOptional,
 	type TProperties,
@@ -32,60 +31,47 @@ export function successResponse<T>(data: T, options?: SuccessOptions) {
 	return { data, ...options };
 }
 
-type MetaSchema = TSchema;
+export function makeSuccessSchema<D extends TSchema>(
+	data: D,
+): TObject<{ data: D }>;
 
-type LinksSchema = TArray<typeof Link>;
+export function makeSuccessSchema<D extends TSchema>(
+	data: D,
+	options: { links: true; meta?: undefined },
+): TObject<{ data: D; links: TOptional<TArray<typeof Link>> }>;
 
-type SuccessSchemaProperties<
+export function makeSuccessSchema<
 	D extends TSchema,
-	M extends MetaSchema | undefined,
-	L extends boolean,
-> = { data: D } & (M extends MetaSchema
-	? { meta: TOptional<M> }
-	: Record<never, never>) &
-	(L extends true ? { links: TOptional<LinksSchema> } : Record<never, never>);
+	M extends TObject<TProperties>,
+>(
+	data: D,
+	options: { meta: M; links?: undefined },
+): TObject<{ data: D; meta: TOptional<M> }>;
 
-export type SuccessSchemaBuilder<
-	D extends TSchema = TNull,
-	M extends MetaSchema | undefined = undefined,
-	L extends boolean = false,
-> = {
-	withMeta<N extends MetaSchema = typeof Meta>(
-		metaSchema?: N,
-	): SuccessSchemaBuilder<D, N, L>;
-	withLinks(): SuccessSchemaBuilder<D, M, true>;
-	build(): TObject<SuccessSchemaProperties<D, M, L>>;
-};
-
-function createBuilder<
+export function makeSuccessSchema<
 	D extends TSchema,
-	M extends MetaSchema | undefined,
-	L extends boolean,
->(data: D, meta: M, links: L): SuccessSchemaBuilder<D, M, L> {
-	return {
-		withMeta: <N extends MetaSchema = typeof Meta>(metaSchema?: N) =>
-			createBuilder(data, (metaSchema ?? Meta) as N, links),
-		withLinks: () => createBuilder(data, meta, true as const),
-		build: () => {
-			const properties: TProperties = { data };
+	M extends TObject<TProperties>,
+>(
+	data: D,
+	options: { meta: M; links: true },
+): TObject<{
+	data: D;
+	meta: TOptional<M>;
+	links: TOptional<TArray<typeof Link>>;
+}>;
 
-			if (meta) {
-				properties.meta = Type.Optional(meta);
-			}
+export function makeSuccessSchema<D extends TSchema>(
+	data: D,
+	options: { meta?: undefined; links?: undefined },
+): TObject<{ data: D }>;
 
-			if (links) {
-				properties.links = Type.Optional(Type.Array(Link));
-			}
-
-			return Type.Object(properties) as unknown as TObject<
-				SuccessSchemaProperties<D, M, L>
-			>;
-		},
-	};
-}
-
-export function makeSuccessSchema<D extends TSchema = TNull>(
-	data?: D,
-): SuccessSchemaBuilder<D> {
-	return createBuilder((data ?? Type.Null()) as D, undefined, false);
+export function makeSuccessSchema(
+	data: TSchema,
+	options?: { meta?: TObject<TProperties>; links?: true },
+) {
+	return Type.Object({
+		data,
+		...(options?.meta ? { meta: Type.Optional(options.meta) } : {}),
+		...(options?.links ? { links: Type.Optional(Type.Array(Link)) } : {}),
+	});
 }

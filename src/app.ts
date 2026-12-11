@@ -10,8 +10,10 @@ import Fastify, {
 	type FastifyServerOptions,
 } from "fastify";
 import type { FastifyOverviewOptions } from "fastify-overview";
+import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
+import { parseCorsOrigins } from "./cors-origins.ts";
 import { createChurchPreceptsDao } from "./features/church-precepts/church-precepts-dao.ts";
 import { createChurchPreceptsService } from "./features/church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/church-precept-questions-dao.ts";
@@ -43,14 +45,15 @@ import { createSolExaminationService } from "./features/states-of-life/examinati
 import { createStatesOfLifeDao } from "./features/states-of-life/states-of-life-dao.ts";
 import { createStatesOfLifeService } from "./features/states-of-life/states-of-life-service.ts";
 import apiRoutes from "./plugins/api.ts";
-import dbPlugin from "./plugins/db.ts";
+import dbPlugin, { type DbOptions } from "./plugins/db.ts";
 import { successResponse } from "./shared/success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
+	databaseOptions?: Omit<DbOptions, "connectionString">;
 	corsAllowedOrigins?: string;
-	enableOverview: boolean;
+	overview: { swagger: boolean; fastify: boolean };
 }
 
 type FatifyOverview = FastifyPluginCallback<FastifyOverviewOptions>;
@@ -61,24 +64,28 @@ const pkg: { name: string; description: string; version: string } =
 
 export function buildApp({
 	databaseUrl,
+	databaseOptions,
 	corsAllowedOrigins,
+	overview,
 	...fastifyOpts
 }: AppOptions) {
 	const origins = parseCorsOrigins(corsAllowedOrigins);
 	const app = Fastify(fastifyOpts);
 
-	if (fastifyOpts.enableOverview) {
+	if (overview.fastify) {
 		const overview: FatifyOverview = req("fastify-overview");
 		app.register(overview, {
 			exposeRoute: true,
 		});
+	}
 
+	if (overview.fastify || overview.swagger) {
 		app.addHook("onRoute", (routeOptions) => {
 			if (
 				routeOptions.url === "/fastify-overview-ui" ||
 				routeOptions.url.startsWith("/fastify-overview-ui/") ||
-				routeOptions.url === "/documentation" ||
-				routeOptions.url.startsWith("/documentation/")
+				routeOptions.url === "/api/documentation" ||
+				routeOptions.url.startsWith("/api/documentation/")
 			) {
 				routeOptions.helmet = {
 					contentSecurityPolicy: false,
@@ -99,7 +106,7 @@ export function buildApp({
 		strictTransportSecurity: false,
 	});
 
-	if (fastifyOpts.enableOverview) {
+	if (overview.swagger) {
 		app.register(Swagger, {
 			openapi: {
 				openapi: "3.0.0",
@@ -108,12 +115,6 @@ export function buildApp({
 					description: pkg.description,
 					version: pkg.version,
 				},
-				servers: [
-					{
-						url: "http://localhost:3000",
-						description: "Development server",
-					},
-				],
 				tags: [
 					{
 						name: "commandments",
@@ -150,7 +151,13 @@ export function buildApp({
 				url,
 			}),
 		});
-		app.register(SwaggerUI, { staticCSP: true });
+		app.register(SwaggerUI, {
+			routePrefix: "/api/documentation",
+			staticCSP: true,
+		});
+	}
+
+	if (overview.fastify) {
 		app.register(req("fastify-overview-ui"));
 	}
 
@@ -170,7 +177,7 @@ export function buildApp({
 		},
 	});
 
-	app.register(dbPlugin, { connectionString: databaseUrl });
+	app.register(dbPlugin, { ...databaseOptions, connectionString: databaseUrl });
 
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
@@ -228,38 +235,35 @@ export function buildApp({
 	);
 
 	// Outside /api: for the load balancer, not part of the API
-	app.get("/health", async (_request, reply) => {
-		const healthy = await app.checkDatabaseHealth();
-		const status = healthy ? "pass" : "fail";
+	const healthResponse = (status: "pass" | "fail") =>
+		Type.Object({
+			status: Type.Literal(status),
+			checks: Type.Object({
+				database: Type.Object({ status: Type.Literal(status) }),
+			}),
+		});
 
-		return reply
-			.header("Cache-Control", "no-store")
-			.code(healthy ? 200 : 503)
-			.send({ status, checks: { database: { status } } });
-	});
+	app.get(
+		"/health",
+		{
+			schema: {
+				hide: true,
+				response: {
+					200: healthResponse("pass"),
+					503: healthResponse("fail"),
+				},
+			},
+		},
+		async (_request, reply) => {
+			const healthy = await app.checkDatabaseHealth();
+			const status = healthy ? "pass" : "fail";
+
+			return reply
+				.header("Cache-Control", "no-store")
+				.code(healthy ? 200 : 503)
+				.send({ status, checks: { database: { status } } });
+		},
+	);
 
 	return app;
-}
-
-function parseCorsOrigins(value?: string): string[] {
-	if (!value?.trim()) {
-		return [];
-	}
-
-	return value.split(",").map((entry) => {
-		const origin = entry.trim();
-		let url: URL;
-
-		try {
-			url = new URL(origin);
-		} catch {
-			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
-		}
-
-		if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin) {
-			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
-		}
-
-		return origin;
-	});
 }

@@ -1,6 +1,8 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { BadRequest, NotFound } from "#shared/problem-schemas.ts";
+import { PositiveInt32 } from "#shared/schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { Commandment } from "./commandments-schemas.ts";
@@ -20,7 +22,11 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				response: {
 					200: {
 						description: "List of all Commandments",
-						...makeSuccessSchema(Type.Array(Commandment)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(Commandment)),
+							},
+						},
 					},
 				},
 			},
@@ -35,11 +41,23 @@ const commandmentsRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 				description: "Returns the Commandment with the given number.",
 				tags: ["commandments"],
 				summary: "Get a Commandment",
-				params: Type.Pick(Commandment, ["number"]),
+				params: Type.Object({ number: PositiveInt32 }),
 				response: {
 					200: {
 						description: "The requested Commandment",
-						...makeSuccessSchema(Commandment).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Commandment),
+							},
+						},
+					},
+					400: {
+						description: "Invalid Commandment number",
+						content: { "application/problem+json": { schema: BadRequest } },
+					},
+					404: {
+						description: "Commandment not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

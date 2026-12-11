@@ -18,9 +18,7 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing
 
-Follow `docs/references/writing-good-tests.md` when adding, moving, or changing tests, mocks, or test helpers.
-
-**Required:** Place every test inside a `describe` block, including when a file has only one test. A file may contain multiple top-level `describe` blocks.
+Every test file must organize its tests inside one or more `describe()` blocks. Name each block for the public behavior or component under test. Do not place `test()` or `it()` calls at the top level.
 
 ### Test locations
 

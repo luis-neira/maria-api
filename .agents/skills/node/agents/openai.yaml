@@ -1,0 +1,5 @@
+interface:
+  display_name: "Node"
+  short_description: "Provides domain-specific best practices for Node.js development"
+policy:
+  allow_implicit_invocation: true

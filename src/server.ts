@@ -1,23 +1,15 @@
 import closeWithGrace from "close-with-grace";
 
 import { buildApp } from "./app.ts";
+import { loadConfig } from "./config.ts";
 
-// The web server: read the environment, build the app, listen on a port
-function required(name: string): string {
-	const value = process.env[name];
-
-	if (!value) {
-		throw new Error(`${name} is not set`);
-	}
-
-	return value;
-}
-
+const config = loadConfig(process.env);
 const app = buildApp({
-	databaseUrl: required("DATABASE_URL"),
-	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
+	databaseUrl: config.databaseUrl,
+	databaseOptions: config.databaseOptions,
+	corsAllowedOrigins: config.corsAllowedOrigins,
 	logger: true,
-	enableOverview: process.env.FASTIFY_OVERVIEW === "enabled",
+	overview: config.overview,
 });
 
 closeWithGrace(async ({ signal, err }) => {
@@ -32,7 +24,27 @@ closeWithGrace(async ({ signal, err }) => {
 });
 
 try {
-	await app.listen({ port: Number(process.env.PORT ?? 3000) });
+	await app.listen({ port: config.port, host: config.host });
+
+	if (config.overview.swagger || config.overview.fastify) {
+		const host = ["0.0.0.0", "::"].includes(config.host)
+			? "localhost"
+			: config.host.includes(":")
+				? `[${config.host}]`
+				: config.host;
+
+		if (config.overview.swagger) {
+			app.log.info(
+				`Swagger UI: http://${host}:${config.port}/api/documentation/`,
+			);
+		}
+
+		if (config.overview.fastify) {
+			app.log.info(
+				`Fastify overview: http://${host}:${config.port}/fastify-overview-ui/`,
+			);
+		}
+	}
 
 	app.ready(() => {
 		const printerMap = {
@@ -40,8 +52,9 @@ try {
 			plugins: () => console.error(app.printPlugins()),
 		};
 
-		const printer =
-			printerMap[process.env.FASTIFY_TREE as keyof typeof printerMap];
+		const printer = config.tree
+			? printerMap[config.tree as keyof typeof printerMap]
+			: undefined;
 
 		printer?.();
 	});

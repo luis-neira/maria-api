@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import { Type } from "typebox";
 
+import { NotFound } from "#shared/problem-schemas.ts";
 import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
 import { StateOfLife } from "../../states-of-life/states-of-life-schemas.ts";
@@ -20,7 +21,15 @@ const categoryStatesOfLifeRoutes: FastifyPluginAsyncTypebox<
 				response: {
 					200: {
 						description: "List of States of life in the State of life category",
-						...makeSuccessSchema(Type.Array(StateOfLife)).build(),
+						content: {
+							"application/json": {
+								schema: makeSuccessSchema(Type.Array(StateOfLife)),
+							},
+						},
+					},
+					404: {
+						description: "State of life category not found",
+						content: { "application/problem+json": { schema: NotFound } },
 					},
 				},
 			},

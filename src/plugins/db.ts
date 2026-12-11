@@ -4,6 +4,7 @@ import { CamelCasePlugin, Kysely, PostgresDialect } from "kysely";
 import { Pool, type PoolClient } from "pg";
 
 import type { DB } from "#db/types.ts";
+import { validateDatabaseOptions } from "../database-options.ts";
 
 declare module "fastify" {
 	interface FastifyInstance {
@@ -14,6 +15,10 @@ declare module "fastify" {
 
 export interface DbOptions {
 	connectionString: string;
+	poolMax?: string;
+	connectionTimeoutMs?: string;
+	statementTimeoutMs?: string;
+	queryTimeoutMs?: string;
 }
 
 const queryDebug = createDebug("maria:sql:query");
@@ -21,7 +26,16 @@ const errorDebug = createDebug("maria:sql:error");
 
 const db = fp<DbOptions>(
 	async (app, opts) => {
-		const pool = new Pool({ connectionString: opts.connectionString });
+		const { max, connectionTimeoutMillis, statementTimeout, queryTimeout } =
+			validateDatabaseOptions(opts);
+
+		const pool = new Pool({
+			connectionString: opts.connectionString,
+			max,
+			connectionTimeoutMillis,
+			statement_timeout: statementTimeout,
+			query_timeout: queryTimeout,
+		});
 		pool.on("error", (err) =>
 			app.log.error({ err }, "idle database client error"),
 		);
@@ -31,11 +45,13 @@ const db = fp<DbOptions>(
 			let inFlight: Promise<boolean> | undefined;
 			app.decorate("checkDatabaseHealth", () => {
 				if (!inFlight) {
-					inFlight = probePool(pool, (err) =>
-						app.log.error({ err }, "database health client error"),
-					).finally(() => {
-						inFlight = undefined;
-					});
+					inFlight = probePool(
+						pool,
+						(err) => app.log.error({ err }, "database health client error"),
+						() => {
+							inFlight = undefined;
+						},
+					);
 				}
 
 				return inFlight;
@@ -45,7 +61,62 @@ const db = fp<DbOptions>(
 			app.decorate(
 				"db",
 				new Kysely<DB>({
-					dialect: new PostgresDialect({ pool }),
+					dialect: new PostgresDialect({
+						pool: {
+							options: pool.options,
+							async connect() {
+								const client = await pool.connect();
+								let discard = false;
+
+								return new Proxy(client, {
+									get(target, property) {
+										if (property === "query") {
+											return (...args: unknown[]) => {
+												const result = Reflect.apply(
+													target.query,
+													target,
+													args,
+												);
+
+												if (!(result instanceof Promise)) {
+													return result;
+												}
+
+												return result.catch((err: unknown) => {
+													if (
+														err instanceof Error &&
+														err.message === "Query read timeout"
+													) {
+														discard = true;
+														void client
+															.end()
+															.catch((endErr) =>
+																app.log.error(
+																	{ err: endErr },
+																	"failed to close timed-out database client",
+																),
+															);
+													}
+
+													throw err;
+												});
+											};
+										}
+
+										if (property === "release") {
+											return (error?: boolean | Error) =>
+												client.release(error || discard);
+										}
+
+										return Reflect.get(target, property, target);
+									},
+								});
+							},
+							async end() {
+								await pool.end();
+							},
+						},
+					}),
 					plugins: [new CamelCasePlugin()],
 					log(event) {
 						if (event.level === "error") {
@@ -92,6 +163,7 @@ export default db;
 async function probePool(
 	pool: Pool,
 	onError: (err: Error) => void,
+	onSettled: () => void,
 ): Promise<boolean> {
 	let expired = false;
 	let client: PoolClient | undefined;
@@ -121,7 +193,7 @@ async function probePool(
 
 			return false;
 		}
-	})();
+	})().finally(onSettled);
 
 	const deadline = new Promise<false>((resolve) => {
 		timer = setTimeout(() => {

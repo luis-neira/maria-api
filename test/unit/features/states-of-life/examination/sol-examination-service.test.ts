@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { createSolExaminationService } from "#src/features/states-of-life/examination/sol-examination-service.ts";
+
+describe("state of life examination service", () => {
+	describe("getByStateOfLifeKey", () => {
+		it("returns the examination the Dao finds", async () => {
+			const examination = { id: 1, stateOfLifeKey: "single", title: "T" };
+			const classUnderTest = createSolExaminationService({
+				async getByStateOfLifeKey() {
+					return examination;
+				},
+			});
+
+			const result = await classUnderTest.getByStateOfLifeKey("single");
+
+			assert.deepEqual(result, examination);
+		});
+
+		it("rejects with a NOT_FOUND AppError when there is no examination", async () => {
+			const classUnderTest = createSolExaminationService({
+				async getByStateOfLifeKey() {
+					return undefined;
+				},
+			});
+
+			const result = classUnderTest.getByStateOfLifeKey("single");
+
+			await assert.rejects(result, {
+				name: "AppError",
+				code: "NOT_FOUND",
+				message: "State of life examination single not found.",
+			});
+		});
+	});
+});
