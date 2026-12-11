@@ -6,6 +6,7 @@ import { validateDatabaseOptions } from "./database-options.ts";
 interface Environment {
 	DATABASE_URL: string;
 	PORT: string;
+	HOST: string;
 	DATABASE_POOL_MAX?: string;
 	DATABASE_CONNECTION_TIMEOUT_MS?: string;
 	DATABASE_STATEMENT_TIMEOUT_MS?: string;
@@ -25,6 +26,7 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
 			properties: {
 				DATABASE_URL: { type: "string", minLength: 1 },
 				PORT: { type: "string", default: "3000", pattern: "^[0-9]+$" },
+				HOST: { type: "string", default: "localhost", pattern: "^\\S+$" },
 				DATABASE_POOL_MAX: { type: "string" },
 				DATABASE_CONNECTION_TIMEOUT_MS: { type: "string" },
 				DATABASE_STATEMENT_TIMEOUT_MS: { type: "string" },
@@ -58,6 +60,7 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
 		databaseOptions,
 		corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
 		port,
+		host: env.HOST,
 		enableOverview: env.FASTIFY_OVERVIEW === "enabled",
 		tree: env.FASTIFY_TREE,
 	};

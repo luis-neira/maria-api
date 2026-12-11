@@ -24,7 +24,7 @@ closeWithGrace(async ({ signal, err }) => {
 });
 
 try {
-	await app.listen({ port: config.port });
+	await app.listen({ port: config.port, host: config.host });
 
 	app.ready(() => {
 		const printerMap = {

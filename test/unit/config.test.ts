@@ -10,6 +10,23 @@ describe("application configuration", () => {
 		assert.equal(config.port, 3000);
 	});
 
+	it("defaults to a localhost listen host", () => {
+		const config = loadConfig({ DATABASE_URL: "postgres://localhost/test" });
+
+		assert.equal(config.host, "localhost");
+	});
+
+	for (const host of ["0.0.0.0", "::", "api.example.com"]) {
+		it(`accepts the listen host ${host}`, () => {
+			const config = loadConfig({
+				DATABASE_URL: "postgres://localhost/test",
+				HOST: host,
+			});
+
+			assert.equal(config.host, host);
+		});
+	}
+
 	it("loads valid settings", () => {
 		const config = loadConfig({
 			DATABASE_URL: "postgres://localhost/test",
@@ -32,6 +49,9 @@ describe("application configuration", () => {
 		["blank database URL", { DATABASE_URL: "  " }, /connectionString/],
 		["invalid port", { PORT: "0" }, /PORT/],
 		["out of range port", { PORT: "65536" }, /PORT/],
+		["empty host", { HOST: "" }, /HOST/],
+		["blank host", { HOST: "  " }, /HOST/],
+		["host with whitespace", { HOST: " localhost" }, /HOST/],
 		["invalid overview", { FASTIFY_OVERVIEW: "enable" }, /FASTIFY_OVERVIEW/],
 		["invalid tree", { FASTIFY_TREE: "route" }, /FASTIFY_TREE/],
 		[
