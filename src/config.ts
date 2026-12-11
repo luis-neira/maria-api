@@ -12,7 +12,7 @@ interface Environment {
 	DATABASE_STATEMENT_TIMEOUT_MS?: string;
 	DATABASE_QUERY_TIMEOUT_MS?: string;
 	CORS_ALLOWED_ORIGINS?: string;
-	FASTIFY_OVERVIEW?: "" | "enabled";
+	FASTIFY_OVERVIEW?: string;
 	FASTIFY_TREE?: "" | "routes" | "plugins";
 }
 
@@ -32,7 +32,7 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
 				DATABASE_STATEMENT_TIMEOUT_MS: { type: "string" },
 				DATABASE_QUERY_TIMEOUT_MS: { type: "string" },
 				CORS_ALLOWED_ORIGINS: { type: "string" },
-				FASTIFY_OVERVIEW: { type: "string", enum: ["", "enabled"] },
+				FASTIFY_OVERVIEW: { type: "string" },
 				FASTIFY_TREE: { type: "string", enum: ["", "routes", "plugins"] },
 			},
 		},
@@ -54,6 +54,20 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
 		...databaseOptions,
 	});
 	parseCorsOrigins(env.CORS_ALLOWED_ORIGINS);
+	const selectors = (env.FASTIFY_OVERVIEW ?? "")
+		.split(/[\s,]+/)
+		.filter(Boolean);
+
+	if (
+		selectors.some(
+			(selector) => !["swagger", "fastify", "*"].includes(selector),
+		) ||
+		(selectors.includes("*") && selectors.length !== 1)
+	) {
+		throw new Error(
+			"FASTIFY_OVERVIEW must contain swagger, fastify, or * alone",
+		);
+	}
 
 	return {
 		databaseUrl: env.DATABASE_URL,
@@ -61,7 +75,10 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
 		corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
 		port,
 		host: env.HOST,
-		enableOverview: env.FASTIFY_OVERVIEW === "enabled",
+		overview: {
+			swagger: selectors.includes("*") || selectors.includes("swagger"),
+			fastify: selectors.includes("*") || selectors.includes("fastify"),
+		},
 		tree: env.FASTIFY_TREE,
 	};
 }

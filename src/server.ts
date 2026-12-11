@@ -9,7 +9,7 @@ const app = buildApp({
 	databaseOptions: config.databaseOptions,
 	corsAllowedOrigins: config.corsAllowedOrigins,
 	logger: true,
-	enableOverview: config.enableOverview,
+	overview: config.overview,
 });
 
 closeWithGrace(async ({ signal, err }) => {
@@ -26,18 +26,24 @@ closeWithGrace(async ({ signal, err }) => {
 try {
 	await app.listen({ port: config.port, host: config.host });
 
-	if (config.enableOverview) {
+	if (config.overview.swagger || config.overview.fastify) {
 		const host = ["0.0.0.0", "::"].includes(config.host)
 			? "localhost"
 			: config.host.includes(":")
 				? `[${config.host}]`
 				: config.host;
-		app.log.info(
-			`Swagger UI: http://${host}:${config.port}/api/documentation/`,
-		);
-		app.log.info(
-			`Fastify overview: http://${host}:${config.port}/fastify-overview-ui/`,
-		);
+
+		if (config.overview.swagger) {
+			app.log.info(
+				`Swagger UI: http://${host}:${config.port}/api/documentation/`,
+			);
+		}
+
+		if (config.overview.fastify) {
+			app.log.info(
+				`Fastify overview: http://${host}:${config.port}/fastify-overview-ui/`,
+			);
+		}
 	}
 
 	app.ready(() => {

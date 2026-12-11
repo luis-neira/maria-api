@@ -31,18 +31,56 @@ describe("application configuration", () => {
 		const config = loadConfig({
 			DATABASE_URL: "postgres://localhost/test",
 			PORT: "8080",
-			FASTIFY_OVERVIEW: "enabled",
+			FASTIFY_OVERVIEW: "*",
 			FASTIFY_TREE: "routes",
 			DATABASE_POOL_MAX: "7",
 			CORS_ALLOWED_ORIGINS: "https://example.com",
 		});
 
 		assert.equal(config.port, 8080);
-		assert.equal(config.enableOverview, true);
+		assert.deepEqual(config.overview, { swagger: true, fastify: true });
 		assert.equal(config.tree, "routes");
 		assert.equal(config.databaseOptions.poolMax, "7");
 		assert.equal(config.corsAllowedOrigins, "https://example.com");
 	});
+
+	for (const [value, expected] of [
+		[undefined, { swagger: false, fastify: false }],
+		["", { swagger: false, fastify: false }],
+		["swagger", { swagger: true, fastify: false }],
+		["fastify", { swagger: false, fastify: true }],
+		["swagger,fastify", { swagger: true, fastify: true }],
+		[" swagger,  fastify ", { swagger: true, fastify: true }],
+		["swagger fastify", { swagger: true, fastify: true }],
+		["*", { swagger: true, fastify: true }],
+	] as const) {
+		it(`selects overview features for ${String(value)}`, () => {
+			const config = loadConfig({
+				DATABASE_URL: "postgres://localhost/test",
+				FASTIFY_OVERVIEW: value,
+			});
+			assert.deepEqual(config.overview, expected);
+		});
+	}
+
+	for (const value of [
+		"enabled",
+		"swager",
+		"swag*",
+		"*,-swagger",
+		"*,swagger",
+	]) {
+		it(`rejects overview selector ${value}`, () => {
+			assert.throws(
+				() =>
+					loadConfig({
+						DATABASE_URL: "postgres://localhost/test",
+						FASTIFY_OVERVIEW: value,
+					}),
+				/FASTIFY_OVERVIEW/,
+			);
+		});
+	}
 
 	for (const [name, data, expected] of [
 		["missing database URL", {}, /DATABASE_URL/],

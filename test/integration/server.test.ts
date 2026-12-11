@@ -15,10 +15,48 @@ describe("server listen address", () => {
 		t.after(() => database.stop());
 
 		for (const scenario of [
-			{ host: "localhost", overview: "enabled", expectedHost: "localhost" },
-			{ host: "0.0.0.0", overview: "enabled", expectedHost: "localhost" },
-			{ host: "127.0.0.1", overview: "enabled", expectedHost: "127.0.0.1" },
-			{ host: "127.0.0.1", overview: "", expectedHost: undefined },
+			{
+				host: "localhost",
+				overview: "*",
+				expectedHost: "localhost",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "0.0.0.0",
+				overview: "*",
+				expectedHost: "localhost",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "*",
+				expectedHost: "127.0.0.1",
+				swagger: true,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "swagger",
+				expectedHost: "127.0.0.1",
+				swagger: true,
+				fastify: false,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "fastify",
+				expectedHost: "127.0.0.1",
+				swagger: false,
+				fastify: true,
+			},
+			{
+				host: "127.0.0.1",
+				overview: "",
+				expectedHost: undefined,
+				swagger: false,
+				fastify: false,
+			},
 		]) {
 			const reservation = createServer();
 			reservation.listen(0, "127.0.0.1");
@@ -54,7 +92,11 @@ describe("server listen address", () => {
 
 				if (
 					entry.msg?.startsWith(
-						scenario.expectedHost ? "Swagger UI:" : "Server listening at",
+						scenario.fastify
+							? "Fastify overview:"
+							: scenario.swagger
+								? "Swagger UI:"
+								: "Server listening at",
 					)
 				) {
 					break;
@@ -71,7 +113,7 @@ describe("server listen address", () => {
 				.filter((message) => message?.startsWith("Swagger UI:"));
 			assert.deepEqual(
 				docs,
-				scenario.expectedHost
+				scenario.swagger
 					? [
 							`Swagger UI: http://${scenario.expectedHost}:${address.port}/api/documentation/`,
 						]
@@ -84,7 +126,7 @@ describe("server listen address", () => {
 				.filter((message) => message?.startsWith("Fastify overview:"));
 			assert.deepEqual(
 				overview,
-				scenario.expectedHost
+				scenario.fastify
 					? [
 							`Fastify overview: http://${scenario.expectedHost}:${address.port}/fastify-overview-ui/`,
 						]
@@ -160,7 +202,7 @@ describe("server listen address", () => {
 				DATABASE_URL: database.databaseUrl,
 				HOST: "256.256.256.256",
 				PORT: String(address.port),
-				FASTIFY_OVERVIEW: "enabled",
+				FASTIFY_OVERVIEW: "*",
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});

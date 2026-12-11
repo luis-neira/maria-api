@@ -13,7 +13,7 @@ describe("db plugin", () => {
 		const database = await startTestDatabase();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		t.after(async () => {
 			try {
@@ -54,7 +54,7 @@ describe("db plugin", () => {
 		it(`rejects a ${name} connection string at boot`, async (t) => {
 			const app = buildApp({
 				databaseUrl: value as string,
-				enableOverview: false,
+				overview: { swagger: false, fastify: false },
 			});
 			t.after(() => app.close());
 
@@ -68,7 +68,10 @@ describe("db plugin", () => {
 		const database = await startTestDatabase();
 		const { databaseUrl } = database;
 		await database.stop();
-		const app = buildApp({ databaseUrl, enableOverview: false });
+		const app = buildApp({
+			databaseUrl,
+			overview: { swagger: false, fastify: false },
+		});
 
 		await assert.rejects(async () => app.ready(), { code: "ECONNREFUSED" });
 		await app.close();
@@ -78,7 +81,7 @@ describe("db plugin", () => {
 		const database = await startTestDatabase();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		t.after(() => app.close());
 		app.addHook("preSerialization", async (_request, _reply, payload) => ({
@@ -104,7 +107,7 @@ describe("db plugin", () => {
 		t.after(() => database.stop());
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		t.after(() => app.close());
 		await app.ready();
@@ -121,7 +124,7 @@ describe("db plugin", () => {
 		const database = await startTestDatabase();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		await app.ready();
 		await database.stop();
@@ -173,7 +176,7 @@ describe("database startup deadline", () => {
 		assert.ok(address && typeof address !== "string");
 		const app = buildApp({
 			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		t.after(() => app.close());
 		const result = await Promise.race([
@@ -192,7 +195,7 @@ describe("database deadlines", () => {
 		const database = await startTestDatabase();
 		const app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 			databaseOptions: { poolMax: "1", connectionTimeoutMs: "1600" },
 		});
 		let release: (() => void) | undefined;
@@ -265,7 +268,7 @@ describe("database deadlines", () => {
 		assert.ok(address && typeof address !== "string");
 		const app = buildApp({
 			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 			databaseOptions: { statementTimeoutMs: "100", queryTimeoutMs: "250" },
 		});
 		t.after(async () => {
@@ -319,7 +322,7 @@ describe("database deadlines", () => {
 		assert.ok(address && typeof address !== "string");
 		const app = buildApp({
 			databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 			databaseOptions: {
 				poolMax: "1",
 				statementTimeoutMs: "100",
@@ -351,7 +354,7 @@ describe("database deadlines", () => {
 		it(`rejects ${name} at startup`, async (t) => {
 			const app = buildApp({
 				databaseUrl: "postgres://localhost/test",
-				enableOverview: false,
+				overview: { swagger: false, fastify: false },
 				databaseOptions: options,
 			});
 			t.after(() => app.close());
@@ -365,7 +368,7 @@ describe("database URL timeout settings", () => {
 		it(`rejects ${parameter} in the connection URL`, async (t) => {
 			const app = buildApp({
 				databaseUrl: `postgres://localhost/test?${parameter}=0`,
-				enableOverview: false,
+				overview: { swagger: false, fastify: false },
 			});
 			t.after(() => app.close());
 			await assert.rejects(async () => app.ready(), /not DATABASE_URL/);

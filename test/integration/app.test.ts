@@ -22,7 +22,7 @@ describe("app", () => {
 	function createApp(opts: Partial<AppOptions> = {}) {
 		return buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 			...opts,
 		});
 	}
@@ -279,7 +279,7 @@ describe("app", () => {
 
 	describe("health", () => {
 		it("keeps the health endpoint out of the OpenAPI document", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const response = await app.inject({ url: "/api/documentation/json" });
@@ -308,8 +308,48 @@ describe("app", () => {
 	});
 
 	describe("overview", () => {
+		for (const scenario of [
+			{
+				name: "swagger only",
+				overview: { swagger: true, fastify: false },
+				swagger: 200,
+				fastify: 404,
+			},
+			{
+				name: "fastify only",
+				overview: { swagger: false, fastify: true },
+				swagger: 404,
+				fastify: 200,
+			},
+			{
+				name: "both",
+				overview: { swagger: true, fastify: true },
+				swagger: 200,
+				fastify: 200,
+			},
+			{
+				name: "neither",
+				overview: { swagger: false, fastify: false },
+				swagger: 404,
+				fastify: 404,
+			},
+		]) {
+			it(`serves selected UIs for ${scenario.name}`, async (t) => {
+				const app = createApp({ overview: scenario.overview });
+				t.after(() => app.close());
+				assert.equal(
+					(await app.inject({ url: "/api/documentation/" })).statusCode,
+					scenario.swagger,
+				);
+				assert.equal(
+					(await app.inject({ url: "/fastify-overview-ui/" })).statusCode,
+					scenario.fastify,
+				);
+			});
+		}
+
 		it("serves Swagger UI and its assets under the API documentation path", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const ui = await app.inject({ url: "/api/documentation/" });
@@ -328,7 +368,7 @@ describe("app", () => {
 		});
 
 		it("does not direct API requests to a fixed server", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const response = await app.inject({ url: "/api/documentation/json" });
@@ -338,7 +378,7 @@ describe("app", () => {
 		});
 
 		it("documents lookup errors for Commandments and Church precepts", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const response = await app.inject({ url: "/api/documentation/json" });
@@ -359,7 +399,7 @@ describe("app", () => {
 		});
 
 		it("serves the API documentation when enabled", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const response = await app.inject({ url: "/api/documentation/json" });
@@ -370,7 +410,7 @@ describe("app", () => {
 		});
 
 		it("hides the overview's own JSON route from the documentation", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const response = await app.inject({ url: "/api/documentation/json" });
@@ -379,7 +419,7 @@ describe("app", () => {
 		});
 
 		it("drops the content security policy on the overview page only", async (t) => {
-			const app = createApp({ enableOverview: true });
+			const app = createApp({ overview: { swagger: true, fastify: true } });
 			t.after(() => app.close());
 
 			const overview = await app.inject({ url: "/fastify-overview-ui/" });

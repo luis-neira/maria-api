@@ -84,13 +84,15 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 ### Swagger UI and Fastify overview
 
-To explore the API with Swagger UI or inspect Fastify routes and plugins, start the API with the overview enabled:
+To explore the API with Swagger UI or inspect Fastify routes and plugins, select the overview features when starting the API:
 
 ```sh
-FASTIFY_OVERVIEW=enabled npm run dev
+FASTIFY_OVERVIEW=* npm run dev
 ```
 
-Open [Swagger UI](http://localhost:3000/api/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both URLs are logged after startup when the overview is enabled. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. Overview mode is also available in deployments started with `npm start`; enabling it exposes both UIs to clients that can reach the server.
+Set `FASTIFY_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `FASTIFY_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `FASTIFY_OVERVIEW=swagger,fastify` for both. Selectors can be separated by commas or whitespace. `FASTIFY_OVERVIEW=*` enables all overview features; `*` must appear alone. Unset or empty values disable both, and unknown selectors fail startup. The former value `enabled` is no longer supported.
+
+If you set `PORT`, use that port in the URLs instead. Enabled URLs are logged after startup. Neither UI requires authentication. Overview features are also available in deployments started with `npm start`; enabling a UI exposes it to clients that can reach the server.
 
 ### Route and plugin trees
 
@@ -101,7 +103,7 @@ FASTIFY_TREE=routes npm run dev
 FASTIFY_TREE=plugins npm run dev
 ```
 
-The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup. Likewise, `FASTIFY_OVERVIEW` must be empty, unset, or `enabled`.
+The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup.
 
 ### Database query logs
 

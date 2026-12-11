@@ -53,7 +53,7 @@ export interface AppOptions extends FastifyServerOptions {
 	databaseUrl: string;
 	databaseOptions?: Omit<DbOptions, "connectionString">;
 	corsAllowedOrigins?: string;
-	enableOverview: boolean;
+	overview: { swagger: boolean; fastify: boolean };
 }
 
 type FatifyOverview = FastifyPluginCallback<FastifyOverviewOptions>;
@@ -66,17 +66,20 @@ export function buildApp({
 	databaseUrl,
 	databaseOptions,
 	corsAllowedOrigins,
+	overview,
 	...fastifyOpts
 }: AppOptions) {
 	const origins = parseCorsOrigins(corsAllowedOrigins);
 	const app = Fastify(fastifyOpts);
 
-	if (fastifyOpts.enableOverview) {
+	if (overview.fastify) {
 		const overview: FatifyOverview = req("fastify-overview");
 		app.register(overview, {
 			exposeRoute: true,
 		});
+	}
 
+	if (overview.fastify || overview.swagger) {
 		app.addHook("onRoute", (routeOptions) => {
 			if (
 				routeOptions.url === "/fastify-overview-ui" ||
@@ -103,7 +106,7 @@ export function buildApp({
 		strictTransportSecurity: false,
 	});
 
-	if (fastifyOpts.enableOverview) {
+	if (overview.swagger) {
 		app.register(Swagger, {
 			openapi: {
 				openapi: "3.0.0",
@@ -152,6 +155,9 @@ export function buildApp({
 			routePrefix: "/api/documentation",
 			staticCSP: true,
 		});
+	}
+
+	if (overview.fastify) {
 		app.register(req("fastify-overview-ui"));
 	}
 

@@ -16,7 +16,7 @@ export function useSeededApi(
 		await prepare?.(database);
 		app = buildApp({
 			databaseUrl: database.databaseUrl,
-			enableOverview: false,
+			overview: { swagger: false, fastify: false },
 		});
 		await app.ready();
 	});
