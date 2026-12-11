@@ -1,12 +1,35 @@
 # Integration test performance baseline
 
-On December 11, 2026, all 112 integration tests passed across 10 files and 25 `describe()` blocks. The command took **17.60 s** end to end. The test runner reported **17.255 s** of elapsed time.
+In the original December 11, 2026 baseline, all 112 integration tests passed across 10 files and 25 `describe()` blocks. The command took **17.60 s** end to end. The test runner reported **17.255 s** of elapsed time.
 
 The baseline is one successful run on Node.js v22.23.0 with Borp 1.0.1 at its default concurrency of 11. The initial sandboxed run failed to bind loopback ports and was excluded.
 
 ```sh
 /usr/bin/time -p npm run test:integration -- --reporter tap
 ```
+
+## Latest full integration run
+
+On December 11, 2026, all **112 tests passed** at commit `0b719c3` across 10 files and 25 suites. Wall time was **10.93 s** and Borp reported **10.679 s**. The run used the same command, Node.js version, Borp version, and default concurrency as the original baseline.
+
+All four tests targeted by the database and server timing changes finished under **1.5 s**. Ranks use the unrounded individual durations in the TAP report.
+
+| Rank | Test                                                                                                                         | Time (ms) |
+| ---: | ---------------------------------------------------------------------------------------------------------------------------- | --------: |
+|    4 | [bounds pool acquisition and shares a pending health probe until it settles](../../test/integration/plugins/db.test.ts#L179) | 1,237.435 |
+|    6 | [rejects an unresolvable host without logging overview URLs](../../test/integration/server.test.ts#L11)                      | 1,036.083 |
+|   10 | [closes the connection opened at startup when the app closes](../../test/integration/plugins/db.test.ts#L13)                 |   356.890 |
+|   60 | [fails app boot when the database cannot be reached](../../test/integration/plugins/db.test.ts#L52)                          |     6.355 |
+
+Three other tests exceeded 1.5 s in this run.
+
+| Rank | Test                                                                                                    | Time (ms) |
+| ---: | ------------------------------------------------------------------------------------------------------- | --------: |
+|    1 | [reports the database unhealthy once it stops answering](../../test/integration/plugins/db.test.ts#L65) | 2,793.486 |
+|    2 | [logs overview URLs after listening and serves health](../../test/integration/server.test.ts#L55)       | 2,074.706 |
+|    3 | [shares one probe between concurrent health checks](../../test/integration/plugins/db.test.ts#L90)      | 1,601.189 |
+
+Individual test durations totaled **15.405 s**. The files ran concurrently, so that sum exceeds the command's wall time.
 
 ## Overview startup follow-up
 
