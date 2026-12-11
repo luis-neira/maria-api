@@ -308,6 +308,16 @@ describe("app", () => {
 	});
 
 	describe("overview", () => {
+		it("does not direct API requests to a fixed server", async (t) => {
+			const app = createApp({ enableOverview: true });
+			t.after(() => app.close());
+
+			const response = await app.inject({ url: "/documentation/json" });
+
+			assert.equal(response.statusCode, 200);
+			assert.equal(response.json().servers, undefined);
+		});
+
 		it("documents lookup errors for Commandments and Church precepts", async (t) => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());

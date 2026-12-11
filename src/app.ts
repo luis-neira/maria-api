@@ -112,12 +112,6 @@ export function buildApp({
 					description: pkg.description,
 					version: pkg.version,
 				},
-				servers: [
-					{
-						url: "http://localhost:3000",
-						description: "Development server",
-					},
-				],
 				tags: [
 					{
 						name: "commandments",
