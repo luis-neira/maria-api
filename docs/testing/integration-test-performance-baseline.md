@@ -37,7 +37,7 @@ An intermediate revision started PGlite without applying migrations. Startup and
 
 Each column uses one fresh focused server run and one full integration run. All 111 integration tests passed in both full runs. The CLI test ran faster in both comparisons, while this pair of runs showed no reduction in full-suite wall time.
 
-The current CLI test runs both launches concurrently against a loopback PostgreSQL protocol fixture that answers `SELECT 1`. It still checks log order, the HTTP health response, and the invalid-host exit. The database integration tests continue to exercise PGlite.
+The next revision ran both CLI launches concurrently against a loopback PostgreSQL protocol fixture that answers `SELECT 1`. It checked log order, the HTTP health response, and the invalid-host exit. The database integration tests continued to exercise PGlite.
 
 | Measurement                                   | Initial measurements | Latest rerun |
 | --------------------------------------------- | -------------------: | -----------: |
@@ -47,6 +47,10 @@ The current CLI test runs both launches concurrently against a loopback PostgreS
 | Full integration run, wall time               |              21.12 s |      15.28 s |
 
 The initial focused timings span three runs. The latest column uses one focused run and one full integration run. The focused command finished within one second in all four runs. All 111 tests passed in both full integration runs.
+
+The CLI now has one test for successful startup and a separate test for the invalid-host exit. The successful startup test checks that both overview URLs follow the listen log and that `/health` returns HTTP 200 with a passing database check. The invalid-host test checks for exit code 1, `ENOTFOUND`, and the absence of either overview URL. [Server tests](../../test/integration/server.test.ts)
+
+With default Borp concurrency, the successful startup test took **1.438 s**, **1.281 s**, and **1.510 s** in three full integration runs. All 112 tests passed in each run. The combined test took **1.580 s** in a full run before the split. The successful startup test took **0.390 s** in a focused run.
 
 ## Where baseline test time was spent
 
