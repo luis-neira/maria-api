@@ -90,7 +90,7 @@ To explore the API with Swagger UI or inspect Fastify routes and plugins, start 
 FASTIFY_OVERVIEW=enabled npm run dev
 ```
 
-Open [Swagger UI](http://localhost:3000/api/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both URLs are logged after startup when the overview is enabled. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. The Fastify overview packages are development dependencies.
+Open [Swagger UI](http://localhost:3000/api/documentation/) or the [Fastify overview](http://localhost:3000/fastify-overview-ui/). If you set `PORT`, use that port instead. Both URLs are logged after startup when the overview is enabled. Both are disabled unless `FASTIFY_OVERVIEW` is exactly `enabled`, and neither requires authentication. Overview mode is also available in deployments started with `npm start`; enabling it exposes both UIs to clients that can reach the server.
 
 ### Route and plugin trees
 
