@@ -8,6 +8,78 @@ import { describe, it } from "node:test";
 import { startTestDatabase } from "./helpers/test-database.ts";
 
 describe("server listen address", () => {
+	it("logs the documentation URL only after an enabled startup", {
+		timeout: 20000,
+	}, async (t) => {
+		const database = await startTestDatabase();
+		t.after(() => database.stop());
+
+		for (const scenario of [
+			{ host: "localhost", overview: "enabled", expectedHost: "localhost" },
+			{ host: "0.0.0.0", overview: "enabled", expectedHost: "localhost" },
+			{ host: "127.0.0.1", overview: "enabled", expectedHost: "127.0.0.1" },
+			{ host: "127.0.0.1", overview: "", expectedHost: undefined },
+		]) {
+			const reservation = createServer();
+			reservation.listen(0, "127.0.0.1");
+			await once(reservation, "listening");
+			const address = reservation.address();
+			assert.ok(address && typeof address !== "string");
+			await new Promise<void>((resolve, reject) =>
+				reservation.close((err) => (err ? reject(err) : resolve())),
+			);
+			const server = spawn(process.execPath, ["src/server.ts"], {
+				env: {
+					...process.env,
+					DATABASE_URL: database.databaseUrl,
+					HOST: scenario.host,
+					PORT: String(address.port),
+					FASTIFY_OVERVIEW: scenario.overview,
+				},
+				stdio: ["ignore", "pipe", "pipe"],
+			});
+			let output = "";
+			server.stdout.setEncoding("utf8");
+			server.stdout.on("data", (chunk: string) => {
+				output += chunk;
+			});
+			t.after(() => {
+				if (server.exitCode === null && server.signalCode === null) {
+					server.kill("SIGTERM");
+				}
+			});
+			const lines = createInterface({ input: server.stdout });
+			for await (const line of lines) {
+				const entry = JSON.parse(line);
+
+				if (
+					entry.msg?.startsWith(
+						scenario.expectedHost ? "Swagger UI:" : "Server listening at",
+					)
+				) {
+					break;
+				}
+			}
+
+			const exit = once(server, "exit");
+			server.kill("SIGTERM");
+			await exit;
+			const docs = output
+				.trim()
+				.split("\n")
+				.map((line) => JSON.parse(line).msg)
+				.filter((message) => message?.startsWith("Swagger UI:"));
+			assert.deepEqual(
+				docs,
+				scenario.expectedHost
+					? [
+							`Swagger UI: http://${scenario.expectedHost}:${address.port}/api/documentation/`,
+						]
+					: [],
+			);
+		}
+	});
+
 	it("serves health and rejects an unresolvable listen host", {
 		timeout: 15000,
 	}, async (t) => {
@@ -75,6 +147,7 @@ describe("server listen address", () => {
 				DATABASE_URL: database.databaseUrl,
 				HOST: "256.256.256.256",
 				PORT: String(address.port),
+				FASTIFY_OVERVIEW: "enabled",
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -91,5 +164,6 @@ describe("server listen address", () => {
 		const [code] = await once(invalid, "exit");
 		assert.equal(code, 1);
 		assert.match(output, /ENOTFOUND/);
+		assert.doesNotMatch(output, /Swagger UI:/);
 	});
 });

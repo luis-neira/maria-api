@@ -282,7 +282,7 @@ describe("app", () => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 
 			assert.equal(response.statusCode, 200);
 			assert.equal(response.json().paths["/health"], undefined);
@@ -308,11 +308,30 @@ describe("app", () => {
 	});
 
 	describe("overview", () => {
+		it("serves Swagger UI and its assets under the API documentation path", async (t) => {
+			const app = createApp({ enableOverview: true });
+			t.after(() => app.close());
+
+			const ui = await app.inject({ url: "/api/documentation/" });
+			const asset = await app.inject({
+				url: "/api/documentation/static/swagger-ui.css",
+			});
+			const old = await app.inject({ url: "/documentation/" });
+
+			assert.equal(ui.statusCode, 200);
+			assert.match(
+				ui.headers["content-security-policy"] ?? "",
+				/script-src 'self'/,
+			);
+			assert.equal(asset.statusCode, 200);
+			assert.equal(old.statusCode, 404);
+		});
+
 		it("does not direct API requests to a fixed server", async (t) => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 
 			assert.equal(response.statusCode, 200);
 			assert.equal(response.json().servers, undefined);
@@ -322,7 +341,7 @@ describe("app", () => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 			const paths = response.json().paths;
 
 			for (const path of [
@@ -343,7 +362,7 @@ describe("app", () => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 
 			assert.equal(response.statusCode, 200);
 			assert.equal(response.json().info.title, "maria-api");
@@ -354,7 +373,7 @@ describe("app", () => {
 			const app = createApp({ enableOverview: true });
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 
 			assert.equal(response.json().paths["/json-overview-ui"], undefined);
 		});
@@ -374,7 +393,7 @@ describe("app", () => {
 			const app = createApp();
 			t.after(() => app.close());
 
-			const response = await app.inject({ url: "/documentation/json" });
+			const response = await app.inject({ url: "/api/documentation/json" });
 
 			assert.equal(response.statusCode, 404);
 		});

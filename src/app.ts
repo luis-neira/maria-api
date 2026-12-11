@@ -81,8 +81,8 @@ export function buildApp({
 			if (
 				routeOptions.url === "/fastify-overview-ui" ||
 				routeOptions.url.startsWith("/fastify-overview-ui/") ||
-				routeOptions.url === "/documentation" ||
-				routeOptions.url.startsWith("/documentation/")
+				routeOptions.url === "/api/documentation" ||
+				routeOptions.url.startsWith("/api/documentation/")
 			) {
 				routeOptions.helmet = {
 					contentSecurityPolicy: false,
@@ -148,7 +148,10 @@ export function buildApp({
 				url,
 			}),
 		});
-		app.register(SwaggerUI, { staticCSP: true });
+		app.register(SwaggerUI, {
+			routePrefix: "/api/documentation",
+			staticCSP: true,
+		});
 		app.register(req("fastify-overview-ui"));
 	}
 

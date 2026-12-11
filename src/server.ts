@@ -26,6 +26,17 @@ closeWithGrace(async ({ signal, err }) => {
 try {
 	await app.listen({ port: config.port, host: config.host });
 
+	if (config.enableOverview) {
+		const host = ["0.0.0.0", "::"].includes(config.host)
+			? "localhost"
+			: config.host.includes(":")
+				? `[${config.host}]`
+				: config.host;
+		app.log.info(
+			`Swagger UI: http://${host}:${config.port}/api/documentation/`,
+		);
+	}
+
 	app.ready(() => {
 		const printerMap = {
 			routes: () => console.log(app.printRoutes()),
