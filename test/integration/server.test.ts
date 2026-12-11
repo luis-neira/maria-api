@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { startTestDatabase } from "./helpers/test-database.ts";
 
 describe("server listen address", () => {
-	it("logs the documentation URL only after an enabled startup", {
+	it("logs the overview URLs only after an enabled startup", {
 		timeout: 20000,
 	}, async (t) => {
 		const database = await startTestDatabase();
@@ -74,6 +74,19 @@ describe("server listen address", () => {
 				scenario.expectedHost
 					? [
 							`Swagger UI: http://${scenario.expectedHost}:${address.port}/api/documentation/`,
+						]
+					: [],
+			);
+			const overview = output
+				.trim()
+				.split("\n")
+				.map((line) => JSON.parse(line).msg)
+				.filter((message) => message?.startsWith("Fastify overview:"));
+			assert.deepEqual(
+				overview,
+				scenario.expectedHost
+					? [
+							`Fastify overview: http://${scenario.expectedHost}:${address.port}/fastify-overview-ui/`,
 						]
 					: [],
 			);
@@ -165,5 +178,6 @@ describe("server listen address", () => {
 		assert.equal(code, 1);
 		assert.match(output, /ENOTFOUND/);
 		assert.doesNotMatch(output, /Swagger UI:/);
+		assert.doesNotMatch(output, /Fastify overview:/);
 	});
 });

@@ -35,6 +35,9 @@ try {
 		app.log.info(
 			`Swagger UI: http://${host}:${config.port}/api/documentation/`,
 		);
+		app.log.info(
+			`Fastify overview: http://${host}:${config.port}/fastify-overview-ui/`,
+		);
 	}
 
 	app.ready(() => {
