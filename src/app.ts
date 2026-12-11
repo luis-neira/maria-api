@@ -10,6 +10,7 @@ import Fastify, {
 	type FastifyServerOptions,
 } from "fastify";
 import type { FastifyOverviewOptions } from "fastify-overview";
+import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
 import { createChurchPreceptsDao } from "./features/church-precepts/church-precepts-dao.ts";
@@ -228,15 +229,35 @@ export function buildApp({
 	);
 
 	// Outside /api: for the load balancer, not part of the API
-	app.get("/health", async (_request, reply) => {
-		const healthy = await app.checkDatabaseHealth();
-		const status = healthy ? "pass" : "fail";
+	const healthResponse = (status: "pass" | "fail") =>
+		Type.Object({
+			status: Type.Literal(status),
+			checks: Type.Object({
+				database: Type.Object({ status: Type.Literal(status) }),
+			}),
+		});
 
-		return reply
-			.header("Cache-Control", "no-store")
-			.code(healthy ? 200 : 503)
-			.send({ status, checks: { database: { status } } });
-	});
+	app.get(
+		"/health",
+		{
+			schema: {
+				hide: true,
+				response: {
+					200: healthResponse("pass"),
+					503: healthResponse("fail"),
+				},
+			},
+		},
+		async (_request, reply) => {
+			const healthy = await app.checkDatabaseHealth();
+			const status = healthy ? "pass" : "fail";
+
+			return reply
+				.header("Cache-Control", "no-store")
+				.code(healthy ? 200 : 503)
+				.send({ status, checks: { database: { status } } });
+		},
+	);
 
 	return app;
 }

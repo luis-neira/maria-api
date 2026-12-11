@@ -79,6 +79,10 @@ describe("db plugin", () => {
 			enableOverview: false,
 		});
 		t.after(() => app.close());
+		app.addHook("preSerialization", async (_request, _reply, payload) => ({
+			...(payload as object),
+			unexpected: true,
+		}));
 		await app.ready();
 		assert.equal(await app.checkDatabaseHealth(), true);
 
@@ -86,6 +90,7 @@ describe("db plugin", () => {
 		const response = await app.inject({ url: "/health" });
 
 		assert.equal(response.statusCode, 503);
+		assert.equal(response.headers["cache-control"], "no-store");
 		assert.deepEqual(response.json(), {
 			status: "fail",
 			checks: { database: { status: "fail" } },

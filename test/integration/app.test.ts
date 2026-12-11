@@ -276,9 +276,23 @@ describe("app", () => {
 	});
 
 	describe("health", () => {
+		it("keeps the health endpoint out of the OpenAPI document", async (t) => {
+			const app = createApp({ enableOverview: true });
+			t.after(() => app.close());
+
+			const response = await app.inject({ url: "/documentation/json" });
+
+			assert.equal(response.statusCode, 200);
+			assert.equal(response.json().paths["/health"], undefined);
+		});
+
 		it("reports pass with no-store caching when the database answers", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
+			app.addHook("preSerialization", async (_request, _reply, payload) => ({
+				...(payload as object),
+				unexpected: true,
+			}));
 
 			const response = await app.inject({ url: "/health" });
 
