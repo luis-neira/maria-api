@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { loadConfig } from "#src/config.ts";
+
+describe("application configuration", () => {
+	it("provides the default port when it is omitted", () => {
+		const config = loadConfig({ DATABASE_URL: "postgres://localhost/test" });
+
+		assert.equal(config.port, 3000);
+	});
+
+	it("loads valid settings", () => {
+		const config = loadConfig({
+			DATABASE_URL: "postgres://localhost/test",
+			PORT: "8080",
+			FASTIFY_OVERVIEW: "enabled",
+			FASTIFY_TREE: "routes",
+			DATABASE_POOL_MAX: "7",
+			CORS_ALLOWED_ORIGINS: "https://example.com",
+		});
+
+		assert.equal(config.port, 8080);
+		assert.equal(config.enableOverview, true);
+		assert.equal(config.tree, "routes");
+		assert.equal(config.databaseOptions.poolMax, "7");
+		assert.equal(config.corsAllowedOrigins, "https://example.com");
+	});
+
+	for (const [name, data, expected] of [
+		["missing database URL", {}, /DATABASE_URL/],
+		["blank database URL", { DATABASE_URL: "  " }, /connectionString/],
+		["invalid port", { PORT: "0" }, /PORT/],
+		["out of range port", { PORT: "65536" }, /PORT/],
+		["invalid overview", { FASTIFY_OVERVIEW: "enable" }, /FASTIFY_OVERVIEW/],
+		["invalid tree", { FASTIFY_TREE: "route" }, /FASTIFY_TREE/],
+		[
+			"invalid database setting",
+			{ DATABASE_POOL_MAX: "01" },
+			/DATABASE_POOL_MAX/,
+		],
+		[
+			"conflicting timeouts",
+			{ DATABASE_STATEMENT_TIMEOUT_MS: "5000" },
+			/DATABASE_STATEMENT_TIMEOUT_MS/,
+		],
+		[
+			"URL timeout",
+			{ DATABASE_URL: "postgres://localhost/test?query_timeout=1" },
+			/not DATABASE_URL/,
+		],
+		[
+			"invalid CORS origin",
+			{ CORS_ALLOWED_ORIGINS: "https://example.com/" },
+			/CORS_ALLOWED_ORIGINS/,
+		],
+	] as const) {
+		it(`rejects ${name}`, () => {
+			assert.throws(
+				() =>
+					loadConfig({
+						DATABASE_URL: "postgres://localhost/test",
+						...data,
+						...(name === "missing database URL"
+							? { DATABASE_URL: undefined }
+							: {}),
+					}),
+				expected,
+			);
+		});
+	}
+});

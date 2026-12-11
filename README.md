@@ -49,7 +49,7 @@ The [API architecture reference](docs/references/api-architecture.md) explains h
 | Variable                         | Purpose                                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------------------ |
 | `DATABASE_URL`                   | Postgres connection string. Required.                                                      |
-| `PORT`                           | Port the API listens on. Defaults to `3000`.                                               |
+| `PORT`                           | Port the API listens on, from `1` to `65535`. Defaults to `3000`.                          |
 | `DATABASE_POOL_MAX`              | Maximum database connections per API instance. Defaults to `5`.                            |
 | `DATABASE_CONNECTION_TIMEOUT_MS` | Connection establishment and pool acquisition timeout in milliseconds. Defaults to `1000`. |
 | `DATABASE_STATEMENT_TIMEOUT_MS`  | PostgreSQL statement timeout in milliseconds. Defaults to `4000`.                          |
@@ -98,7 +98,7 @@ FASTIFY_TREE=routes npm run dev
 FASTIFY_TREE=plugins npm run dev
 ```
 
-The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`.
+The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `FASTIFY_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup. Likewise, `FASTIFY_OVERVIEW` must be empty, unset, or `enabled`.
 
 ### Database query logs
 

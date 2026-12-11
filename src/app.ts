@@ -13,6 +13,7 @@ import type { FastifyOverviewOptions } from "fastify-overview";
 import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
+import { parseCorsOrigins } from "./cors-origins.ts";
 import { createChurchPreceptsDao } from "./features/church-precepts/church-precepts-dao.ts";
 import { createChurchPreceptsService } from "./features/church-precepts/church-precepts-service.ts";
 import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/church-precept-questions-dao.ts";
@@ -262,31 +263,4 @@ export function buildApp({
 	);
 
 	return app;
-}
-
-function parseCorsOrigins(value?: string): string[] {
-	if (!value?.trim()) {
-		return [];
-	}
-
-	return value.split(",").map((entry) => {
-		const origin = entry.trim();
-		let url: URL;
-
-		try {
-			url = new URL(origin);
-		} catch {
-			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
-		}
-
-		if (
-			!["http:", "https:"].includes(url.protocol) ||
-			url.origin !== origin ||
-			url.hostname.includes("*")
-		) {
-			throw new Error(`Invalid CORS_ALLOWED_ORIGINS entry: ${origin}`);
-		}
-
-		return origin;
-	});
 }

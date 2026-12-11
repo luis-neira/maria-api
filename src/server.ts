@@ -1,29 +1,15 @@
 import closeWithGrace from "close-with-grace";
 
 import { buildApp } from "./app.ts";
+import { loadConfig } from "./config.ts";
 
-// The web server: read the environment, build the app, listen on a port
-function required(name: string): string {
-	const value = process.env[name];
-
-	if (!value) {
-		throw new Error(`${name} is not set`);
-	}
-
-	return value;
-}
-
+const config = loadConfig(process.env);
 const app = buildApp({
-	databaseUrl: required("DATABASE_URL"),
-	databaseOptions: {
-		poolMax: process.env.DATABASE_POOL_MAX,
-		connectionTimeoutMs: process.env.DATABASE_CONNECTION_TIMEOUT_MS,
-		statementTimeoutMs: process.env.DATABASE_STATEMENT_TIMEOUT_MS,
-		queryTimeoutMs: process.env.DATABASE_QUERY_TIMEOUT_MS,
-	},
-	corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
+	databaseUrl: config.databaseUrl,
+	databaseOptions: config.databaseOptions,
+	corsAllowedOrigins: config.corsAllowedOrigins,
 	logger: true,
-	enableOverview: process.env.FASTIFY_OVERVIEW === "enabled",
+	enableOverview: config.enableOverview,
 });
 
 closeWithGrace(async ({ signal, err }) => {
@@ -38,7 +24,7 @@ closeWithGrace(async ({ signal, err }) => {
 });
 
 try {
-	await app.listen({ port: Number(process.env.PORT ?? 3000) });
+	await app.listen({ port: config.port });
 
 	app.ready(() => {
 		const printerMap = {
@@ -46,8 +32,9 @@ try {
 			plugins: () => console.error(app.printPlugins()),
 		};
 
-		const printer =
-			printerMap[process.env.FASTIFY_TREE as keyof typeof printerMap];
+		const printer = config.tree
+			? printerMap[config.tree as keyof typeof printerMap]
+			: undefined;
 
 		printer?.();
 	});
