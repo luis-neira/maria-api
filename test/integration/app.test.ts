@@ -7,7 +7,6 @@ import {
 	startTestDatabase,
 	type TestDatabase,
 } from "../helpers/test-database.ts";
-import { startHealthProbeFixture } from "./helpers/health-probe-fixture.ts";
 
 describe("app", () => {
 	let database: TestDatabase;
@@ -280,49 +279,6 @@ describe("app", () => {
 					message: "Invalid CORS_ALLOWED_ORIGINS entry: https://a.example/",
 				},
 			);
-		});
-	});
-
-	describe("health", () => {
-		it("reports pass with no-store caching when the database answers", async (t) => {
-			const app = createApp();
-			t.after(() => app.close());
-			app.addHook("preSerialization", async (_request, _reply, payload) => ({
-				...(payload as object),
-				unexpected: true,
-			}));
-
-			const response = await app.inject({ url: "/health" });
-
-			assert.equal(response.statusCode, 200);
-			assert.equal(response.headers["cache-control"], "no-store");
-			assert.deepEqual(response.json(), {
-				status: "pass",
-				checks: { database: { status: "pass" } },
-			});
-		});
-
-		it("reports fail with no-store caching after the database disconnects", async (t) => {
-			const database = await startHealthProbeFixture();
-			t.after(() => database.stop());
-			const app = createApp({ databaseUrl: database.databaseUrl });
-			t.after(() => app.close());
-			app.addHook("preSerialization", async (_request, _reply, payload) => ({
-				...(payload as object),
-				unexpected: true,
-			}));
-			await app.ready();
-			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
-
-			await database.stop();
-			const response = await app.inject({ url: "/health" });
-
-			assert.equal(response.statusCode, 503);
-			assert.equal(response.headers["cache-control"], "no-store");
-			assert.deepEqual(response.json(), {
-				status: "fail",
-				checks: { database: { status: "fail" } },
-			});
 		});
 	});
 

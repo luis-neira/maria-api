@@ -34,9 +34,10 @@ The response is `{"data":{"status":"ok"}}`.
 
 ## Run tests
 
-- `npm run test:integration` runs the API, server, and database plugin tests.
-- `npm run test:migrations` runs the database infrastructure test. It tests `npm run db:migrate` on a fresh database and checks that a second run preserves the migration records and data.
-- `npm test`, `npm run test:watch`, and `npm run test:coverage` run the unit and API integration tests.
+- `npm run test:integration` runs tests for the routes in `src/features/`.
+- `npm run test:infrastructure` runs the server startup, database plugin, `/health`, and migration command tests.
+- `npm run test:migrations` runs the migration command test by itself. It tests `npm run db:migrate` on a fresh database and checks that a second run preserves the migration records and data.
+- `npm test`, `npm run test:watch`, and `npm run test:coverage` run the unit, feature, and application-wide HTTP tests.
 
 Tests start and clean up their own databases. Run them after installing dependencies.
 

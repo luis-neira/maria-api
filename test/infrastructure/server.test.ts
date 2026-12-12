@@ -18,7 +18,7 @@ describe("server listen address", () => {
 			process.execPath,
 			[
 				"--import",
-				"./test/integration/helpers/unresolvable-host.ts",
+				"./test/infrastructure/helpers/unresolvable-host.ts",
 				"src/server.ts",
 			],
 			{

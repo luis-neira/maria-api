@@ -1,7 +1,5 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { readdir, readFile } from "node:fs/promises";
 
-import { applyMigrations, connect } from "@databases/pg-migrations";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
@@ -24,19 +22,13 @@ export async function startTestDatabase(
 	const database = await startEmptyTestDatabase();
 
 	try {
-		const connection = connect({
-			connectionString: database.databaseUrl,
-			bigIntMode: "number",
-		});
-		try {
-			await applyMigrations({
-				connection,
-				migrationsDirectory: fileURLToPath(
-					new URL("../../db/migrations/", import.meta.url),
-				),
-			});
-		} finally {
-			await connection.dispose();
+		const directory = new URL("../../db/migrations/", import.meta.url);
+		const migrations = (await readdir(directory))
+			.filter((name) => /^\d+.*\.sql$/.test(name))
+			.sort();
+		for (const migration of migrations) {
+			const sql = await readFile(new URL(migration, directory), "utf8");
+			await database.pglite.exec(sql);
 		}
 
 		if (options.seed) {
