@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadConfig } from "#src/config.ts";
 import { listenWithOverview } from "#src/listen-with-overview.ts";
 
 describe("overview URLs at startup", () => {
@@ -9,7 +8,7 @@ describe("overview URLs at startup", () => {
 		{
 			name: "logs both URLs with localhost for a wildcard listen address",
 			host: "0.0.0.0",
-			overview: "*",
+			overview: { swagger: true, fastify: true },
 			expected: [
 				"Swagger UI: http://localhost:4321/api/documentation/",
 				"Fastify overview: http://localhost:4321/fastify-overview-ui/",
@@ -18,13 +17,13 @@ describe("overview URLs at startup", () => {
 		{
 			name: "logs only the Swagger URL when Swagger is selected",
 			host: "localhost",
-			overview: "swagger",
+			overview: { swagger: true, fastify: false },
 			expected: ["Swagger UI: http://localhost:4321/api/documentation/"],
 		},
 		{
 			name: "logs only the Fastify URL when Fastify overview is selected",
 			host: "127.0.0.1",
-			overview: "fastify",
+			overview: { swagger: false, fastify: true },
 			expected: [
 				"Fastify overview: http://127.0.0.1:4321/fastify-overview-ui/",
 			],
@@ -32,17 +31,12 @@ describe("overview URLs at startup", () => {
 		{
 			name: "logs neither URL when the overview is disabled",
 			host: "127.0.0.1",
-			overview: "",
+			overview: { swagger: false, fastify: false },
 			expected: [],
 		},
 	]) {
 		it(name, async () => {
-			const config = loadConfig({
-				DATABASE_URL: "postgres://localhost/test",
-				HOST: host,
-				PORT: "4321",
-				API_OVERVIEW: overview,
-			});
+			const config = { host, port: 4321, overview };
 			const listening = Promise.withResolvers<string>();
 			const messages: string[] = [];
 			const app = {
