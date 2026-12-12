@@ -1,11 +1,11 @@
 # maria-api
 
-A REST API for an examination of conscience. It uses Fastify, Kysely and [PGlite](https://pglite.dev), which runs Postgres without a separate database server.
+A REST API for Catholic examinations of conscience. It uses Fastify, Kysely and [PGlite](https://pglite.dev). PGlite runs Postgres locally without a separate database server.
 
 ## Requirements
 
-- Node.js (see `engines` in `package.json`)
-- `psql` on your `PATH` (on macOS, install `libpq` with Homebrew and add `/opt/homebrew/opt/libpq/bin` to `PATH`)
+- Node.js 22.23.0 or later
+- `psql` on your `PATH`. On macOS, you can install `libpq` with Homebrew and add `/opt/homebrew/opt/libpq/bin` to `PATH`.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ npm install
 npm run db:serve
 ```
 
-Leave the database running. In another terminal, apply migrations, seed the database and start the API:
+Keep the database running. In another terminal, apply the migrations, load the seed data and start the API:
 
 ```sh
 npm run db:migrate
@@ -34,26 +34,25 @@ The response is `{"status":"pass","checks":{"database":{"status":"pass"}}}`.
 
 ## Run tests
 
-- `npm run test:integration` runs tests for the routes in `src/features/`.
-- `npm run test:infra` runs the server startup, database plugin, `/health`, and migration command tests.
-- The infrastructure suite includes the migration command test. It tests `npm run db:migrate` on a fresh database and checks that a second run preserves the migration records and data.
-- `npm test`, `npm run test:watch`, and `npm run test:coverage` run the unit, feature, and application-wide HTTP tests.
+- `npm test` runs unit, feature and application-wide HTTP tests. Use `npm run test:watch` to rerun them on changes or `npm run test:coverage` to check coverage.
+- `npm run test:integration` runs the feature route tests.
+- `npm run test:infra` runs the server startup, database plugin, `/health` and migration command tests. The migration test also checks that running migrations a second time preserves migration records and data.
 
 Tests start and clean up their own databases. Run them after installing dependencies.
 
 ## Response formats
 
-API resource responses use `application/json` for successful responses and `application/problem+json` for errors. The API does not negotiate response formats using the `Accept` header; it returns these formats even when a client requests a different one.
+Successful API resource responses use `application/json`. Errors use `application/problem+json`. The API returns these formats regardless of the `Accept` header.
 
 ## Architecture
 
-The [API architecture reference](docs/references/api-architecture.md) explains how routes, services, and database access fit together, with an example resource. The [architecture decision records](docs/adr/) describe decisions about service wiring, data modeling, and responses.
+The [API architecture reference](docs/references/api-architecture.md) explains routes, services and database access through an example resource. The [architecture decision records](docs/adr/) cover service wiring, data modeling and responses.
 
 ## Configuration
 
-- `.env` (committed) holds `DATABASE_URL` for the local database.
-- `.env.local` (git-ignored) holds any local credentials. It overrides `.env` under `npm run dev`.
-- In a deployment, set the variables in the environment and run `npm start`.
+The committed `.env` file contains `DATABASE_URL` for the local database. Put local credentials in `.env.local`, which Git ignores. When you run `npm run dev`, values in `.env.local` override `.env`.
+
+For a deployment, set the variables in the environment and run `npm start`.
 
 | Variable                         | Purpose                                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -69,11 +68,13 @@ The [API architecture reference](docs/references/api-architecture.md) explains h
 | `FASTIFY_TREE`                   | See [Route and plugin trees](#route-and-plugin-trees).                                     |
 | `DEBUG`                          | See [Database query logs](#database-query-logs).                                           |
 
-Database settings must be positive integers. Set timeouts with the variables above; `statement_timeout` and `query_timeout` are rejected in `DATABASE_URL`. The statement timeout must be shorter than the query deadline. Acquisition and query deadlines apply in sequence, so a database operation may take up to roughly their combined duration. A client query deadline discards the connection; a responsive PostgreSQL server also stops statements at its statement timeout. `/health` has a separate one-second response deadline.
+Database settings must be positive integers. Set timeouts with the variables above. The API rejects `statement_timeout` and `query_timeout` in `DATABASE_URL`. The statement timeout must be shorter than the query deadline.
+
+Connection acquisition and query deadlines apply in sequence, so an operation can take roughly their combined duration. When a client query reaches its deadline, the API discards the connection. A responsive PostgreSQL server also stops statements at its statement timeout. `/health` has a separate one-second response deadline.
 
 Set `HOST=0.0.0.0` to listen on all IPv4 interfaces when running behind a container network or load balancer. This exposes all endpoints, including `/health`, to clients that can reach the server. Invalid or unavailable listen addresses fail startup.
 
-Size `DATABASE_POOL_MAX` for the deployment: multiply it by the maximum number of API instances, including instances present during scaling or deployments, and leave enough database connections for migrations, administration, and other clients. The local database allows 10 connections; the default pool of 5 is per API instance, not a deployment-wide limit.
+To size `DATABASE_POOL_MAX`, multiply it by the maximum number of API instances, including extra instances during scaling or deployments. Leave enough database connections for migrations, administration and other clients. The local database allows 10 connections. The default pool of 5 applies to each API instance.
 
 ## Security
 
@@ -81,7 +82,7 @@ The API does not require authentication.
 
 ### CORS
 
-`CORS_ALLOWED_ORIGINS` optionally lists browser origins separated by commas, for example `https://app.example.com,http://localhost:5173`. Entries must be exact serialized HTTP or HTTPS origins, without paths, trailing slashes, credentials, or wildcard hosts. Invalid entries fail startup. If unset or empty, no cross-origin browser access is allowed.
+To allow cross-origin browser access, set `CORS_ALLOWED_ORIGINS` to a comma-separated list such as `https://app.example.com,http://localhost:5173`. Each entry must be an exact serialized HTTP or HTTPS origin, without a path, trailing slash, credentials or wildcard host. Invalid entries prevent startup. If the variable is unset or empty, the API allows no cross-origin browser access.
 
 The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exposes `Allow` and `WWW-Authenticate`, and caches preflight responses for 600 seconds. Browser credentials such as cookies are not enabled. CORS controls browser access and does not restrict other clients.
 
@@ -93,28 +94,28 @@ The API uses `@fastify/helmet` to add security headers to all responses, includi
 
 ### Swagger UI and Fastify overview
 
-To explore the API with Swagger UI or inspect Fastify routes and plugins, select the overview features when starting the API:
+To open Swagger UI and inspect Fastify routes and plugins, start the API with:
 
 ```sh
 API_OVERVIEW=* npm run dev
 ```
 
-Set `API_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `API_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `API_OVERVIEW=swagger,fastify` for both. Selectors can be separated by commas or whitespace. `API_OVERVIEW=*` enables all overview features; `*` must appear alone. Unset or empty values disable both, and unknown selectors fail startup. The former value `enabled` is no longer supported.
+Set `API_OVERVIEW=swagger` for [Swagger UI](http://localhost:3000/api/documentation/), `API_OVERVIEW=fastify` for the [Fastify overview](http://localhost:3000/fastify-overview-ui/), or `API_OVERVIEW=swagger,fastify` for both. Separate selectors with commas or whitespace. `API_OVERVIEW=*` enables all overview features, and `*` must appear alone. Unset or empty values disable both. Unknown selectors prevent startup; the former value `enabled` is no longer supported.
 
 The former variable `FASTIFY_OVERVIEW` is ignored. Replace it with `API_OVERVIEW` in existing configurations.
 
-If you set `PORT`, use that port in the URLs instead. Enabled URLs are logged after startup. Neither UI requires authentication. Overview features are also available in deployments started with `npm start`; enabling a UI exposes it to clients that can reach the server.
+If you set `PORT`, use that port in the URLs. The server logs enabled URLs after startup. Neither UI requires authentication. The overview features also work with `npm start`, and enabling a UI exposes it to clients that can reach the server.
 
 ### Route and plugin trees
 
-To print Fastify's route tree or plugin tree when the server starts, run one of:
+To print Fastify's route tree or plugin tree at startup, run one of:
 
 ```sh
 FASTIFY_TREE=routes npm run dev
 FASTIFY_TREE=plugins npm run dev
 ```
 
-The output appears in the terminal after the server starts. Select one tree per run. This setting is independent of `API_OVERVIEW`. Nonempty values other than `routes` or `plugins` fail startup.
+The tree appears in the terminal after the server starts. Select one tree per run. This setting is independent of `API_OVERVIEW`. Nonempty values other than `routes` or `plugins` prevent startup.
 
 ### Database query logs
 
@@ -124,4 +125,4 @@ To log database queries, set `DEBUG` when starting the API with `npm run dev` or
 DEBUG=maria:sql:* npm run dev
 ```
 
-`maria:sql:query` logs each query's SQL, parameter values and duration. `maria:sql:error` logs failed queries with their error. Set a single namespace to see only that log. Because query logs include parameter values, leave `DEBUG` unset outside local development.
+`maria:sql:query` logs each query's SQL, parameter values and duration. `maria:sql:error` logs failed queries and their errors. Set one namespace to see only its logs. Query logs include parameter values, so leave `DEBUG` unset outside local development.
