@@ -30,7 +30,16 @@ Check that the API is running:
 curl http://localhost:3000/health
 ```
 
-The response is `{"data":{"status":"ok"}}`.
+The response is `{"status":"pass","checks":{"database":{"status":"pass"}}}`.
+
+## Run tests
+
+- `npm run test:integration` runs tests for the routes in `src/features/`.
+- `npm run test:infra` runs the server startup, database plugin, `/health`, and migration command tests.
+- The infrastructure suite includes the migration command test. It tests `npm run db:migrate` on a fresh database and checks that a second run preserves the migration records and data.
+- `npm test`, `npm run test:watch`, and `npm run test:coverage` run the unit, feature, and application-wide HTTP tests.
+
+Tests start and clean up their own databases. Run them after installing dependencies.
 
 ## Response formats
 
@@ -78,7 +87,7 @@ The CORS policy applies to `/api` and `/health`. It allows `GET` and `HEAD`, exp
 
 ### Security headers
 
-The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`; the remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
+The API uses `@fastify/helmet` to add security headers to all responses, including errors and CORS preflights. Its Content Security Policy is `default-src 'none'; frame-ancestors 'none'`, except that CSP is disabled on the Swagger UI and Fastify overview routes when enabled. The remaining Helmet defaults apply except for HSTS. HSTS is disabled until the deployment domain and HTTPS coverage are known, and can instead be configured at the HTTPS gateway. Review Helmet's defaults when upgrading it.
 
 ## Diagnostics
 
