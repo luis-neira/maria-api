@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer, type Socket } from "node:net";
 
+/** Adds a PostgreSQL message type and length header to the payload. */
 function message(type: string, data: Buffer) {
 	const header = Buffer.alloc(5);
 	header.write(type);
@@ -15,27 +16,51 @@ const authenticated = Buffer.concat([
 	message("R", Buffer.alloc(4)), // AuthenticationOk
 	ready,
 ]);
-const selectOne = Buffer.concat([
-	// One unnamed int4 column in text format.
-	message(
-		"T",
-		Buffer.from(
-			"00013f636f6c756d6e3f00000000000000000000170004ffffffff0000",
-			"hex",
-		),
-	),
-	message("D", Buffer.from("00010000000131", "hex")), // One column containing "1"
-	message("C", Buffer.from("SELECT 1\0")),
-	ready,
-]);
 
-// Supports the protocol messages that pg uses for startup and the health probe.
-// Tests that exercise PostgreSQL itself use the PGlite fixture.
-export async function startHealthProbeFixture() {
+/** Builds the wire response for SELECT 1 with the given column name. */
+function selectOneResult(column: string) {
+	return Buffer.concat([
+		message(
+			"T",
+			Buffer.concat([
+				Buffer.from([0, 1]), // One column.
+				Buffer.from(`${column}\0`),
+				Buffer.from("000000000000000000170004ffffffff0000", "hex"), // int4 in text format.
+			]),
+		),
+		message("D", Buffer.from("00010000000131", "hex")), // One column containing "1".
+		message("C", Buffer.from("SELECT 1\0")),
+		ready,
+	]);
+}
+
+const selectOne = selectOneResult("?column?");
+const selectOneAsValue = selectOneResult("value");
+
+/**
+ * Starts a loopback fixture that handles pg startup and simple SELECT 1 queries.
+ * Use the PGlite fixture for tests that need to execute SQL.
+ *
+ * @param options.respondToQueries Set to false to acknowledge startup and leave queries unanswered.
+ */
+export async function startHealthProbeFixture({
+	respondToQueries = true,
+}: {
+	respondToQueries?: boolean;
+} = {}) {
 	const sockets = new Set<Socket>();
+	let silenceNewConnections = false;
+	let stopping: Promise<void> | undefined;
 	const server = createServer((socket) => {
 		sockets.add(socket);
 		socket.once("close", () => sockets.delete(socket));
+
+		if (silenceNewConnections) {
+			socket.resume();
+
+			return;
+		}
+
 		let pending = Buffer.alloc(0);
 		let started = false;
 
@@ -71,8 +96,12 @@ export async function startHealthProbeFixture() {
 					return;
 				} else {
 					assert.equal(type, "Q", "Expected a simple query");
-					assert.match(payload.toString(), /^select 1\0$/i);
-					socket.write(selectOne);
+					const query = /^select 1( as value)?\0$/i.exec(payload.toString());
+					assert.ok(query, "Expected SELECT 1 with an optional value alias");
+
+					if (respondToQueries) {
+						socket.write(query[1] ? selectOneAsValue : selectOne);
+					}
 				}
 			}
 		});
@@ -85,20 +114,49 @@ export async function startHealthProbeFixture() {
 
 	return {
 		databaseUrl: `postgres://postgres@127.0.0.1:${address.port}/postgres?sslmode=disable`,
+
+		/** Controls replies to subsequent queries on open and future connections. */
+		setQueryResponses(enabled: boolean) {
+			respondToQueries = enabled;
+		},
+
+		/** Drops open sockets and accepts new connections on the same port without replying. */
+		disconnectAndSilenceNewConnections() {
+			silenceNewConnections = true;
+
+			for (const socket of sockets) {
+				socket.destroy();
+			}
+		},
+
+		/** Waits for the next TCP connection. Pass the test signal to cancel the wait. */
+		async waitForConnection(signal: AbortSignal) {
+			await once(server, "connection", { signal });
+		},
+
+		/** Waits up to two seconds for the fixture's sole open connection to close. */
 		async waitForConnectionClose() {
 			assert.equal(sockets.size, 1, "Expected one open PostgreSQL connection");
 			const [socket] = sockets;
 
 			await once(socket, "close", { signal: AbortSignal.timeout(2000) });
 		},
-		async stop() {
+
+		/** Closes all sockets and the listener. Repeated calls share the same promise. */
+		stop() {
+			if (stopping) {
+				return stopping;
+			}
+
 			for (const socket of sockets) {
 				socket.destroy();
 			}
 
-			await new Promise<void>((resolve, reject) =>
+			stopping = new Promise<void>((resolve, reject) =>
 				server.close((err) => (err ? reject(err) : resolve())),
 			);
+
+			return stopping;
 		},
 	};
 }

@@ -32,6 +32,14 @@ curl http://localhost:3000/health
 
 The response is `{"data":{"status":"ok"}}`.
 
+## Run tests
+
+- `npm run test:integration` runs the API, server, and database plugin tests.
+- `npm run test:migrations` runs the database infrastructure test. It tests `npm run db:migrate` on a fresh database and checks that a second run preserves the migration records and data.
+- `npm test`, `npm run test:watch`, and `npm run test:coverage` run the unit and API integration tests.
+
+Tests start and clean up their own databases. Run them after installing dependencies.
+
 ## Response formats
 
 API resource responses use `application/json` for successful responses and `application/problem+json` for errors. The API does not negotiate response formats using the `Accept` header; it returns these formats even when a client requests a different one.

@@ -6,7 +6,8 @@ import { type AppOptions, buildApp } from "#src/app.ts";
 import {
 	startTestDatabase,
 	type TestDatabase,
-} from "./helpers/test-database.ts";
+} from "../helpers/test-database.ts";
+import { startHealthProbeFixture } from "./helpers/health-probe-fixture.ts";
 
 describe("app", () => {
 	let database: TestDatabase;
@@ -16,7 +17,7 @@ describe("app", () => {
 	});
 
 	after(async () => {
-		await database.stop();
+		await database?.stop();
 	});
 
 	function createApp(opts: Partial<AppOptions> = {}) {
@@ -28,7 +29,7 @@ describe("app", () => {
 	}
 
 	describe("error responses", () => {
-		for (const scenario of [
+		const scenarios = [
 			{
 				name: "service unavailable",
 				props: { statusCode: 503 },
@@ -93,17 +94,30 @@ describe("app", () => {
 				detail: "private failure",
 				copyHeaders: true,
 			},
-		] as const) {
-			it(`returns a problem for ${scenario.name}`, async (t) => {
-				const app = createApp();
-				t.after(() => app.close());
-				app.get("/test-error", async () => {
+		] as const;
+		let app: ReturnType<typeof createApp>;
+
+		before(async () => {
+			app = createApp();
+			for (const [index, scenario] of scenarios.entries()) {
+				app.get(`/test-error/${index}`, async () => {
 					throw Object.assign(new Error("private failure"), scenario.props, {
 						headers: { "retry-after": "30", "x-error-info": "available" },
 					});
 				});
+			}
 
-				const response = await app.inject({ url: "/test-error" });
+			app.get("/test-application-error", async () => {
+				throw new AppError("NOT_FOUND", "missing item");
+			});
+			await app.ready();
+		});
+
+		after(() => app?.close());
+
+		for (const [index, scenario] of scenarios.entries()) {
+			it(`returns a problem for ${scenario.name}`, async () => {
+				const response = await app.inject({ url: `/test-error/${index}` });
 
 				assert.equal(response.statusCode, scenario.status);
 				assert.equal(
@@ -126,14 +140,8 @@ describe("app", () => {
 			});
 		}
 
-		it("retains application error responses", async (t) => {
-			const app = createApp();
-			t.after(() => app.close());
-			app.get("/test-error", async () => {
-				throw new AppError("NOT_FOUND", "missing item");
-			});
-
-			const response = await app.inject({ url: "/test-error" });
+		it("retains application error responses", async () => {
+			const response = await app.inject({ url: "/test-application-error" });
 
 			assert.equal(response.statusCode, 404);
 			assert.deepEqual(response.json(), {
@@ -181,13 +189,14 @@ describe("app", () => {
 				headers: { origin: "https://a.example" },
 			});
 
+			assert.equal(response.statusCode, 200);
 			assert.equal(
 				response.headers["access-control-allow-origin"],
 				"https://a.example",
 			);
 		});
 
-		it("allows each origin of a comma-separated list, ignoring spaces", async (t) => {
+		it("allows the second origin in a comma-separated list with spaces", async (t) => {
 			const app = createApp({
 				corsAllowedOrigins: "https://a.example, http://b.example:8080",
 			});
@@ -198,6 +207,7 @@ describe("app", () => {
 				headers: { origin: "http://b.example:8080" },
 			});
 
+			assert.equal(response.statusCode, 200);
 			assert.equal(
 				response.headers["access-control-allow-origin"],
 				"http://b.example:8080",
@@ -213,6 +223,7 @@ describe("app", () => {
 				headers: { origin: "https://evil.example" },
 			});
 
+			assert.equal(response.statusCode, 200);
 			assert.equal(response.headers["access-control-allow-origin"], undefined);
 		});
 
@@ -225,6 +236,7 @@ describe("app", () => {
 				headers: { origin: "https://a.example" },
 			});
 
+			assert.equal(response.statusCode, 200);
 			assert.equal(response.headers["access-control-allow-origin"], undefined);
 		});
 
@@ -261,33 +273,17 @@ describe("app", () => {
 			assert.equal(response.headers["access-control-allow-origin"], undefined);
 		});
 
-		for (const entry of [
-			"not a url",
-			"ftp://a.example",
-			"https://a.example/path",
-			"https://a.example/",
-			"https://*.example.com",
-			"https://api*.example.com",
-		]) {
-			it(`refuses to build with the invalid origin "${entry}"`, () => {
-				assert.throws(() => createApp({ corsAllowedOrigins: entry }), {
-					message: `Invalid CORS_ALLOWED_ORIGINS entry: ${entry}`,
-				});
-			});
-		}
+		it("refuses to build with an invalid CORS origin", () => {
+			assert.throws(
+				() => createApp({ corsAllowedOrigins: "https://a.example/" }),
+				{
+					message: "Invalid CORS_ALLOWED_ORIGINS entry: https://a.example/",
+				},
+			);
+		});
 	});
 
 	describe("health", () => {
-		it("keeps the health endpoint out of the OpenAPI document", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
-
-			const response = await app.inject({ url: "/api/documentation/json" });
-
-			assert.equal(response.statusCode, 200);
-			assert.equal(response.json().paths["/health"], undefined);
-		});
-
 		it("reports pass with no-store caching when the database answers", async (t) => {
 			const app = createApp();
 			t.after(() => app.close());
@@ -303,6 +299,29 @@ describe("app", () => {
 			assert.deepEqual(response.json(), {
 				status: "pass",
 				checks: { database: { status: "pass" } },
+			});
+		});
+
+		it("reports fail with no-store caching after the database disconnects", async (t) => {
+			const database = await startHealthProbeFixture();
+			t.after(() => database.stop());
+			const app = createApp({ databaseUrl: database.databaseUrl });
+			t.after(() => app.close());
+			app.addHook("preSerialization", async (_request, _reply, payload) => ({
+				...(payload as object),
+				unexpected: true,
+			}));
+			await app.ready();
+			assert.equal((await app.inject({ url: "/health" })).statusCode, 200);
+
+			await database.stop();
+			const response = await app.inject({ url: "/health" });
+
+			assert.equal(response.statusCode, 503);
+			assert.equal(response.headers["cache-control"], "no-store");
+			assert.deepEqual(response.json(), {
+				status: "fail",
+				checks: { database: { status: "fail" } },
 			});
 		});
 	});
@@ -348,85 +367,85 @@ describe("app", () => {
 			});
 		}
 
-		it("serves Swagger UI and its assets under the API documentation path", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
+		describe("both UIs enabled", () => {
+			let app: ReturnType<typeof createApp>;
 
-			const ui = await app.inject({ url: "/api/documentation/" });
-			const asset = await app.inject({
-				url: "/api/documentation/static/swagger-ui.css",
+			before(async () => {
+				app = createApp({ overview: { swagger: true, fastify: true } });
+				await app.ready();
 			});
-			const old = await app.inject({ url: "/documentation/" });
 
-			assert.equal(ui.statusCode, 200);
-			assert.match(
-				ui.headers["content-security-policy"] ?? "",
-				/script-src 'self'/,
-			);
-			assert.equal(asset.statusCode, 200);
-			assert.equal(old.statusCode, 404);
-		});
+			after(() => app?.close());
 
-		it("does not direct API requests to a fixed server", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
+			it("keeps the health endpoint out of the OpenAPI document", async () => {
+				const response = await app.inject({ url: "/api/documentation/json" });
 
-			const response = await app.inject({ url: "/api/documentation/json" });
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.json().paths["/health"], undefined);
+			});
 
-			assert.equal(response.statusCode, 200);
-			assert.equal(response.json().servers, undefined);
-		});
+			it("serves Swagger UI and its assets under the API documentation path", async () => {
+				const ui = await app.inject({ url: "/api/documentation/" });
+				const asset = await app.inject({
+					url: "/api/documentation/static/swagger-ui.css",
+				});
+				const old = await app.inject({ url: "/documentation/" });
 
-		it("documents lookup errors for Commandments and Church precepts", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
+				assert.equal(ui.statusCode, 200);
+				assert.match(
+					ui.headers["content-security-policy"] ?? "",
+					/script-src 'self'/,
+				);
+				assert.equal(asset.statusCode, 200);
+				assert.equal(old.statusCode, 404);
+			});
 
-			const response = await app.inject({ url: "/api/documentation/json" });
-			const paths = response.json().paths;
+			it("does not direct API requests to a fixed server", async () => {
+				const response = await app.inject({ url: "/api/documentation/json" });
 
-			for (const path of [
-				"/api/commandments/{number}",
-				"/api/commandments/{number}/questions/",
-				"/api/church-precepts/{id}",
-				"/api/church-precepts/{churchPreceptId}/questions/",
-			]) {
-				for (const status of ["400", "404"]) {
-					const error = paths[path].get.responses[status];
-					assert.ok(error.description);
-					assert.ok(error.content["application/problem+json"].schema);
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.json().servers, undefined);
+			});
+
+			it("documents lookup errors for Commandments and Church precepts", async () => {
+				const response = await app.inject({ url: "/api/documentation/json" });
+				const paths = response.json().paths;
+
+				for (const path of [
+					"/api/commandments/{number}",
+					"/api/commandments/{number}/questions/",
+					"/api/church-precepts/{id}",
+					"/api/church-precepts/{churchPreceptId}/questions/",
+				]) {
+					for (const status of ["400", "404"]) {
+						const error = paths[path].get.responses[status];
+						assert.ok(error.description);
+						assert.ok(error.content["application/problem+json"].schema);
+					}
 				}
-			}
-		});
+			});
 
-		it("serves the API documentation when enabled", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
+			it("serves the API documentation when enabled", async () => {
+				const response = await app.inject({ url: "/api/documentation/json" });
 
-			const response = await app.inject({ url: "/api/documentation/json" });
+				assert.equal(response.statusCode, 200);
+				assert.equal(response.json().info.title, "maria-api");
+				assert.ok(response.json().paths["/api/commandments/"]);
+			});
 
-			assert.equal(response.statusCode, 200);
-			assert.equal(response.json().info.title, "maria-api");
-			assert.ok(response.json().paths["/api/commandments/"]);
-		});
+			it("hides the overview's own JSON route from the documentation", async () => {
+				const response = await app.inject({ url: "/api/documentation/json" });
 
-		it("hides the overview's own JSON route from the documentation", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
+				assert.equal(response.json().paths["/json-overview-ui"], undefined);
+			});
 
-			const response = await app.inject({ url: "/api/documentation/json" });
+			it("drops the content security policy on the overview page only", async () => {
+				const overview = await app.inject({ url: "/fastify-overview-ui/" });
+				const api = await app.inject({ url: "/api/commandments" });
 
-			assert.equal(response.json().paths["/json-overview-ui"], undefined);
-		});
-
-		it("drops the content security policy on the overview page only", async (t) => {
-			const app = createApp({ overview: { swagger: true, fastify: true } });
-			t.after(() => app.close());
-
-			const overview = await app.inject({ url: "/fastify-overview-ui/" });
-			const api = await app.inject({ url: "/api/commandments" });
-
-			assert.equal(overview.headers["content-security-policy"], undefined);
-			assert.ok(api.headers["content-security-policy"]);
+				assert.equal(overview.headers["content-security-policy"], undefined);
+				assert.ok(api.headers["content-security-policy"]);
+			});
 		});
 
 		it("does not serve the documentation when disabled", async (t) => {

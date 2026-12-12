@@ -1,5 +1,25 @@
 # Integration test performance baseline
 
+## Separate API and migration commands
+
+`npm run test:integration` ran 113 tests in **9.43 s**. `npm run test:migrations` ran the migration CLI test in **1.93 s**. Both measurements used the TAP file reporter and include npm startup and exit.
+
+Both commands use Borp's normal test discovery. API fixtures use the same migration library as the CLI and apply migrations to a fresh PGlite database for each file. Six seconds remains a target for the API integration suite. [Test commands](../../package.json) · [Database fixture](../../test/helpers/test-database.ts)
+
+## Earlier six-second suite budget
+
+With the migration command test included, all 114 integration tests passed in **5.65 s** with the TAP file reporter and **5.84 s** with the default reporter. Both wall times include npm startup and exit.
+
+The migration test runs `npm run db:migrate` twice against one empty PGlite database. It checks the list of recorded migrations, then checks that a rerun leaves those records and a test row intact. In these runs, Borp scheduled the migration test in the first group and Node limited WebAssembly compilation to one task per process. [Migration test](../../test/infrastructure/db/migrations/db-migrate.test.ts)
+
+## Before the migration command test
+
+After splitting the nested API tests by source module, all 113 integration tests passed in three consecutive runs. Wall times for `npm run test:integration` were **5.32 s**, **5.29 s**, and **5.51 s**, including npm startup and exit. The first two runs used the TAP file reporter and the third used the default reporter.
+
+Each database-backed API test file started its own PGlite instance. The fixture applied the checked-in migration SQL in order through PGlite before opening the listener for the API. Those runs used V8's baseline WebAssembly compiler with two compilation tasks per process.
+
+## Original baseline
+
 In the original December 11, 2026 baseline, all 112 integration tests passed across 10 files and 25 `describe()` blocks. The command took **17.60 s** end to end. The test runner reported **17.255 s** of elapsed time.
 
 The baseline is one successful run on Node.js v22.23.0 with Borp 1.0.1 at its default concurrency of 11. The initial sandboxed run failed to bind loopback ports and was excluded.
@@ -8,7 +28,23 @@ The baseline is one successful run on Node.js v22.23.0 with Borp 1.0.1 at its de
 /usr/bin/time -p npm run test:integration -- --reporter tap
 ```
 
-## Latest full integration run
+## December 12 five-run benchmark
+
+The median wall time was **5.31 s** across five consecutive runs, **51.4% lower** than the December 11 follow-up of 10.93 s. The target was a median of 5.5 s or less. Each run passed all 112 tests across 10 files and 25 suites.
+
+| Run | Wall time | Borp elapsed time |
+| --: | --------: | ----------------: |
+|   1 |    5.70 s |           5.420 s |
+|   2 |    5.24 s |           4.959 s |
+|   3 |    5.31 s |           5.032 s |
+|   4 |    5.26 s |           4.964 s |
+|   5 |    5.40 s |           5.140 s |
+
+The runs used Node.js v22.23.0, Borp 1.0.1 at its default concurrency of 11, and `/usr/bin/time -p npm run test:integration -- --reporter tap:/tmp/maria-api-integration.tap`. Wall time includes npm startup and exit.
+
+Five database-plugin tests now use the loopback PostgreSQL protocol fixture for connection, health, and deadline behavior. The health deadline test verifies that pg reconnects after the fixture stops answering on the same port, and the recovery test verifies that the timed-out socket closes before the next query succeeds. The silent-startup test still exercises the default deadline, and the pool-acquisition test still checks that the health deadline expires while acquisition is pending. The feature SQL and migrations still run through PGlite, with independent databases per test file. The CLI tests still launch server subprocesses. [Database plugin tests](../../test/integration/plugins/db.test.ts) · [Loopback fixture](../../test/integration/helpers/health-probe-fixture.ts)
+
+## December 11 full integration run
 
 On December 11, 2026, all **112 tests passed** at commit `0b719c3` across 10 files and 25 suites. Wall time was **10.93 s** and Borp reported **10.679 s**. The run used the same command, Node.js version, Borp version, and default concurrency as the original baseline.
 
@@ -90,7 +126,7 @@ Tests in `plugins/db.test.ts` and `server.test.ts` accounted for **89.0%** of cu
 
 Time outside individual tests is the measured suite duration minus the sum of its individual test durations. The difference includes suite-level setup and teardown plus runner overhead. The reporter does not time those components separately.
 
-About **98.5%** of the measured time in the seeded API suites fell outside individual tests. Their shared hooks start and migrate PGlite, seed the database, start Fastify, and close the app and database. The app suite uses shared hooks to start and stop its test database. [Seeded API helper](../../test/integration/helpers/seeded-api.ts) · [Database helper](../../test/integration/helpers/test-database.ts) · [App tests](../../test/integration/app.test.ts)
+About **98.5%** of the measured time in the seeded API suites fell outside individual tests. Their shared hooks start and migrate PGlite, seed the database, start Fastify, and close the app and database. The app suite uses shared hooks to start and stop its test database. [Seeded API helper](../../test/integration/helpers/seeded-api.ts) · [Database helper](../../test/helpers/test-database.ts) · [App tests](../../test/integration/app.test.ts)
 
 Individual test durations include setup performed inside the test and cleanup registered with `t.after()`. Both appear in the two slowest tests, so their reported durations include fixture work as well as the behavior under test. [Server tests](../../test/integration/server.test.ts) · [Database plugin tests](../../test/integration/plugins/db.test.ts)
 
