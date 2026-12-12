@@ -19,13 +19,15 @@ Follow `CODING_STANDARDS.md` when adding or changing code.
 
 ## Testing
 
+Follow [TESTING-STANDARDS.md](TESTING-STANDARDS.md) when writing or changing tests.
+
 Every test file must organize its tests inside one or more `describe()` blocks. Name each block for the public behavior or component under test. Do not place `test()` or `it()` calls at the top level.
 
 ### Test locations
 
-Keep unit tests under `test/unit` and integration tests under `test/integration`. Within each tree, mirror the directory structure of the source area the test primarily exercises. For example, tests for `src/commandments/questions/` belong under the corresponding `commandments/questions/` directory in the appropriate test tree. A test may cover multiple source files in that area.
+Keep unit tests under `test/unit` and integration tests under `test/integration`. Within each tree, mirror the directory structure of the source area the test primarily exercises. For example, tests for `src/features/commandments/questions/` belong under the corresponding `features/commandments/questions/` directory in the appropriate test tree. A test may cover multiple source files in that area.
 
-Keep application-wide HTTP tests at the integration root when they primarily exercise a root-level application module, such as `src/app.ts`. Keep server startup, database plugin, and `/health` tests under `test/infrastructure/`. Place database migration command tests under `test/infrastructure/db/migrations/`. Keep fixtures used by multiple suites under `test/helpers/`. See [TESTING-STANDARDS.md](TESTING-STANDARDS.md) for the scope of each suite.
+Keep application-wide HTTP tests at the integration root when they primarily exercise a root-level application module, such as `src/app.ts`. Keep server startup, database plugin, and `/health` tests under `test/infrastructure/`. Place database migration command tests under `test/infrastructure/db/migrations/`. Keep fixtures shared across test kinds under `test/helpers/`, and fixtures specific to a test kind under that kind's `helpers/` directory.
 
 Split tests covering distinct source areas into files in their respective directories when their primary areas can be separated.
 

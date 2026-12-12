@@ -27,7 +27,7 @@
 		"test:coverage": "npm test -- --coverage --check-coverage --lines 95 --functions 95 --branches 95 --statements 95",
 		"test:unit": "borp --pattern \"test/unit/**/*.test.ts\"",
 		"test:integration": "npm run borp:wasm -- --pattern \"test/integration/features/**/*.test.ts\"",
-		"test:infrastructure": "npm run borp:wasm -- --pattern \"test/infrastructure/**/*.test.ts\"",
+		"test:infra": "npm run borp:wasm -- --pattern \"test/infrastructure/**/*.test.ts\"",
 		"typecheck": "tsc --noEmit",
 		"check": "biome check --error-on-warnings && node scripts/check-feature-layout.ts",
 		"check:fix": "biome check --write",
