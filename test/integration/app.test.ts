@@ -179,22 +179,72 @@ describe("app", () => {
 	});
 
 	describe("CORS", () => {
-		it("allows a configured origin", async (t) => {
-			const app = createApp({ corsAllowedOrigins: "https://a.example" });
-			t.after(() => app.close());
+		describe("with a configured origin", () => {
+			let app: ReturnType<typeof createApp>;
 
-			const response = await app.inject({
-				url: "/api/commandments",
-				headers: { origin: "https://a.example" },
+			before(async () => {
+				app = createApp({ corsAllowedOrigins: "https://a.example" });
+				await app.ready();
 			});
 
-			assert.equal(response.statusCode, 200);
-			assert.equal(
-				response.headers["access-control-allow-origin"],
-				"https://a.example",
-			);
-		});
+			after(() => app?.close());
 
+			it("allows a configured origin", async () => {
+				const response = await app.inject({
+					url: "/api/commandments",
+					headers: { origin: "https://a.example" },
+				});
+
+				assert.equal(response.statusCode, 200);
+				assert.equal(
+					response.headers["access-control-allow-origin"],
+					"https://a.example",
+				);
+			});
+
+			it("does not allow an origin that is not configured", async () => {
+				const response = await app.inject({
+					url: "/api/commandments",
+					headers: { origin: "https://evil.example" },
+				});
+
+				assert.equal(response.statusCode, 200);
+				assert.equal(
+					response.headers["access-control-allow-origin"],
+					undefined,
+				);
+			});
+
+			it("answers a preflight request for a configured origin with the GET and HEAD methods", async () => {
+				const response = await app.inject({
+					method: "OPTIONS",
+					url: "/api/commandments",
+					headers: {
+						origin: "https://a.example",
+						"access-control-request-method": "GET",
+					},
+				});
+
+				assert.equal(response.statusCode, 204);
+				assert.equal(
+					response.headers["access-control-allow-methods"],
+					"GET, HEAD",
+				);
+				assert.equal(response.headers["access-control-max-age"], "600");
+			});
+
+			it("does not treat an OPTIONS request without preflight headers as CORS", async () => {
+				const response = await app.inject({
+					method: "OPTIONS",
+					url: "/api/commandments",
+				});
+
+				assert.equal(
+					response.headers["access-control-allow-origin"],
+					undefined,
+				);
+			});
+		});
 		it("allows the second origin in a comma-separated list with spaces", async (t) => {
 			const app = createApp({
 				corsAllowedOrigins: "https://a.example, http://b.example:8080",
@@ -213,19 +263,6 @@ describe("app", () => {
 			);
 		});
 
-		it("does not allow an origin that is not configured", async (t) => {
-			const app = createApp({ corsAllowedOrigins: "https://a.example" });
-			t.after(() => app.close());
-
-			const response = await app.inject({
-				url: "/api/commandments",
-				headers: { origin: "https://evil.example" },
-			});
-
-			assert.equal(response.statusCode, 200);
-			assert.equal(response.headers["access-control-allow-origin"], undefined);
-		});
-
 		it("allows no origin when none is configured", async (t) => {
 			const app = createApp({ corsAllowedOrigins: "   " });
 			t.after(() => app.close());
@@ -236,39 +273,6 @@ describe("app", () => {
 			});
 
 			assert.equal(response.statusCode, 200);
-			assert.equal(response.headers["access-control-allow-origin"], undefined);
-		});
-
-		it("answers a preflight request for a configured origin with the GET and HEAD methods", async (t) => {
-			const app = createApp({ corsAllowedOrigins: "https://a.example" });
-			t.after(() => app.close());
-
-			const response = await app.inject({
-				method: "OPTIONS",
-				url: "/api/commandments",
-				headers: {
-					origin: "https://a.example",
-					"access-control-request-method": "GET",
-				},
-			});
-
-			assert.equal(response.statusCode, 204);
-			assert.equal(
-				response.headers["access-control-allow-methods"],
-				"GET, HEAD",
-			);
-			assert.equal(response.headers["access-control-max-age"], "600");
-		});
-
-		it("does not treat an OPTIONS request without preflight headers as CORS", async (t) => {
-			const app = createApp({ corsAllowedOrigins: "https://a.example" });
-			t.after(() => app.close());
-
-			const response = await app.inject({
-				method: "OPTIONS",
-				url: "/api/commandments",
-			});
-
 			assert.equal(response.headers["access-control-allow-origin"], undefined);
 		});
 
