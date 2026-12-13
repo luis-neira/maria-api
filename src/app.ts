@@ -5,100 +5,17 @@ import helmet from "@fastify/helmet";
 import Swagger from "@fastify/swagger";
 import SwaggerUI from "@fastify/swagger-ui";
 import Fastify, {
-	type FastifyInstance,
 	type FastifyPluginCallback,
 	type FastifyServerOptions,
 } from "fastify";
 import type { FastifyOverviewOptions } from "fastify-overview";
 import { Type } from "typebox";
 
+import { createApiOptions } from "./api-options.ts";
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
 import { parseCorsOrigins } from "./cors-origins.ts";
-import { createGetChurchPreceptByIdDao } from "./features/church-precepts/get-by-id/get-church-precept-by-id-dao.ts";
-import { createGetChurchPreceptByIdService } from "./features/church-precepts/get-by-id/get-church-precept-by-id-service.ts";
-import { createListChurchPreceptsDao } from "./features/church-precepts/list/list-church-precepts-dao.ts";
-import { createListChurchPreceptsService } from "./features/church-precepts/list/list-church-precepts-service.ts";
-import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/list/church-precept-questions-dao.ts";
-import { createChurchPreceptQuestionsService } from "./features/church-precepts/questions/list/church-precept-questions-service.ts";
-import {
-	createGetCommandmentByNumberDao,
-	createGetCommandmentByNumberService,
-} from "./features/commandments/get-by-number.ts";
-import {
-	createListCommandmentsDao,
-	createListCommandmentsService,
-} from "./features/commandments/list.ts";
-import {
-	createCommandmentQuestionsDao,
-	createCommandmentQuestionsService,
-} from "./features/commandments/questions/list.ts";
-import {
-	createGetGospelSayingByIdDao,
-	createGetGospelSayingByIdService,
-} from "./features/order-of-penance/gospel-sayings/get-by-id.ts";
-import {
-	createListGospelSayingsDao,
-	createListGospelSayingsService,
-} from "./features/order-of-penance/gospel-sayings/list.ts";
-import {
-	createGospelSayingQuestionsDao,
-	createGospelSayingQuestionsService,
-} from "./features/order-of-penance/gospel-sayings/questions/list.ts";
-import {
-	createPrepQuestionsDao,
-	createPrepQuestionsService,
-} from "./features/order-of-penance/prep-questions/list.ts";
-import {
-	createGetSocialTeachingThemeByIdDao,
-	createGetSocialTeachingThemeByIdService,
-} from "./features/social-teaching-themes/get-by-id.ts";
-import {
-	createListSocialTeachingThemesDao,
-	createListSocialTeachingThemesService,
-} from "./features/social-teaching-themes/list.ts";
-import {
-	createSocialTeachingThemeQuestionsDao,
-	createSocialTeachingThemeQuestionsService,
-} from "./features/social-teaching-themes/questions/list.ts";
-import {
-	createGetStateOfLifeCategoryByKeyDao,
-	createGetStateOfLifeCategoryByKeyService,
-} from "./features/state-of-life-categories/get-by-key.ts";
-import {
-	createListStateOfLifeCategoriesDao,
-	createListStateOfLifeCategoriesService,
-} from "./features/state-of-life-categories/list.ts";
-import {
-	createCategoryStatesOfLifeDao,
-	createCategoryStatesOfLifeService,
-} from "./features/state-of-life-categories/states-of-life/list.ts";
-import {
-	createGetDutyByIdDao,
-	createGetDutyByIdService,
-} from "./features/states-of-life/examination/duties/get-by-id.ts";
-import {
-	createListDutiesDao,
-	createListDutiesService,
-} from "./features/states-of-life/examination/duties/list.ts";
-import {
-	createDutyQuestionsDao,
-	createDutyQuestionsService,
-} from "./features/states-of-life/examination/duties/questions/list.ts";
-import {
-	createGetStateOfLifeExaminationDao,
-	createGetStateOfLifeExaminationService,
-} from "./features/states-of-life/examination/get-by-state-of-life-key.ts";
-import {
-	createGetStateOfLifeByKeyDao,
-	createGetStateOfLifeByKeyService,
-} from "./features/states-of-life/get-by-key.ts";
-import {
-	createListStatesOfLifeDao,
-	createListStatesOfLifeService,
-} from "./features/states-of-life/list.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin, { type DbOptions } from "./plugins/db.ts";
-import { successResponse } from "./shared/success-response.ts";
 
 // Everything the app needs from the outside. Only server.ts reads process.env.
 export interface AppOptions extends FastifyServerOptions {
@@ -231,82 +148,11 @@ export function buildApp({
 
 	app.register(dbPlugin, { ...databaseOptions, connectionString: databaseUrl });
 
-	const apiOptions = ({ db }: FastifyInstance) => {
-		return {
-			responses: { success: successResponse },
-			listStateOfLifeCategoriesService: createListStateOfLifeCategoriesService(
-				createListStateOfLifeCategoriesDao(db),
-			),
-			getStateOfLifeCategoryByKeyService:
-				createGetStateOfLifeCategoryByKeyService(
-					createGetStateOfLifeCategoryByKeyDao(db),
-				),
-			categoryStatesOfLifeService: createCategoryStatesOfLifeService(
-				createCategoryStatesOfLifeDao(db),
-			),
-			listStatesOfLifeService: createListStatesOfLifeService(
-				createListStatesOfLifeDao(db),
-			),
-			getStateOfLifeByKeyService: createGetStateOfLifeByKeyService(
-				createGetStateOfLifeByKeyDao(db),
-			),
-			getStateOfLifeExaminationService: createGetStateOfLifeExaminationService(
-				createGetStateOfLifeExaminationDao(db),
-			),
-			listDutiesService: createListDutiesService(createListDutiesDao(db)),
-			getDutyByIdService: createGetDutyByIdService(createGetDutyByIdDao(db)),
-			dutyQuestionsService: createDutyQuestionsService(
-				createDutyQuestionsDao(db),
-			),
-			listGospelSayingsService: createListGospelSayingsService(
-				createListGospelSayingsDao(db),
-			),
-			getGospelSayingByIdService: createGetGospelSayingByIdService(
-				createGetGospelSayingByIdDao(db),
-			),
-			gospelSayingQuestionsService: createGospelSayingQuestionsService(
-				createGospelSayingQuestionsDao(db),
-			),
-			prepQuestionsService: createPrepQuestionsService(
-				createPrepQuestionsDao(db),
-			),
-			listSocialTeachingThemesService: createListSocialTeachingThemesService(
-				createListSocialTeachingThemesDao(db),
-			),
-			getSocialTeachingThemeByIdService:
-				createGetSocialTeachingThemeByIdService(
-					createGetSocialTeachingThemeByIdDao(db),
-				),
-			socialTeachingThemeQuestionsService:
-				createSocialTeachingThemeQuestionsService(
-					createSocialTeachingThemeQuestionsDao(db),
-				),
-			listCommandmentsService: createListCommandmentsService(
-				createListCommandmentsDao(db),
-			),
-			getCommandmentByNumberService: createGetCommandmentByNumberService(
-				createGetCommandmentByNumberDao(db),
-			),
-			commandmentQuestionsService: createCommandmentQuestionsService(
-				createCommandmentQuestionsDao(db),
-			),
-			listChurchPreceptsService: createListChurchPreceptsService(
-				createListChurchPreceptsDao(db),
-			),
-			getChurchPreceptByIdService: createGetChurchPreceptByIdService(
-				createGetChurchPreceptByIdDao(db),
-			),
-			churchPreceptQuestionsService: createChurchPreceptQuestionsService(
-				createChurchPreceptQuestionsDao(db),
-			),
-		};
-	};
-
-	// The prefix goes on a wrapper: Fastify documents `prefix` only for
-	// object options, and `apiOptions` is a function.
+	// The wrapper uses object options for the prefix. The API plugin
+	// uses a callback to access the database exposed during boot.
 	app.register(
 		async (api) => {
-			api.register(apiRoutes, apiOptions);
+			api.register(apiRoutes, ({ db }) => createApiOptions(db));
 		},
 		{ prefix: "/api" },
 	);
