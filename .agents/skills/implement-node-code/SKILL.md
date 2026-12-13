@@ -18,10 +18,11 @@ Read the relevant source code, existing tests, and repository instructions befor
 Do these steps in order. They are required, not optional.
 
 1. Call the Skill tool with `scoping-changes` to guide the scope of implementation. Preserve the scope and decisions already agreed with the user, do not reopen settled decisions unless new information genuinely warrants it.
-2. Call the Skill tool with `testing-changes` to determine which tests the change needs (unit, integration, both, or neither).
-3. Call the Skill tool with `node` and read its `rules/testing.md` and `rules/flaky-tests.md` files.
-4. If the change needs unit tests, call the Skill tool with `writing-unit-tests`. If it needs integration tests involving Fastify, call the Skill tool with `fastify-best-practices` and read its `rules/testing.md` file.
-5. Call the Skill tool with `tdd` where possible, at pre-agreed seams.
+2. Call the Skill tool with `keeping-one-source-of-truth` when adding data, config, constants, enum-like values, or a cache that could exist in two places, or when two copies of a fact already disagree.
+3. Call the Skill tool with `testing-changes` to determine which tests the change needs (unit, integration, both, or neither).
+4. Call the Skill tool with `node` and read its `rules/testing.md` and `rules/flaky-tests.md` files.
+5. If the change needs unit tests, call the Skill tool with `writing-unit-tests`. If it needs integration tests involving Fastify, call the Skill tool with `fastify-best-practices` and read its `rules/testing.md` file.
+6. Call the Skill tool with `tdd` where possible, at pre-agreed seams.
 
 Do not skip the `testing-changes` step because the test types appear obvious or the user requests a particular test type.
 
