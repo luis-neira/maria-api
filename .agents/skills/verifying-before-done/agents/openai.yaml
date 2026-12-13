@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify Before Done"
+  short_description: "Principles for deciding when work is done"
+policy:
+  allow_implicit_invocation: true

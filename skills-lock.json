@@ -14,6 +14,20 @@
 			"source": "mcollina/skills",
 			"sourceType": "github"
 		},
+		"grounding-before-coding": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "a7fb8145217cc309b01032e598532128f199b8a09b2ecf0f91fe01462a09cf4e",
+			"skillPath": "plugins/principal-engineer/skills/grounding-before-coding/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
+		"guarding-architecture": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "b02dc5a0cc2d54c61e7632042fecc0f8f2f7b03d4c940954b81db12fbb1bba2d",
+			"skillPath": "plugins/principal-engineer/skills/guarding-architecture/SKILL.md",
+			"source": "riekelt/principal-engineer",
+			"sourceType": "github"
+		},
 		"handling-failures": {
 			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
 			"computedHash": "6bb925368fb3e01b772842a985b2f9c9bf25163d020cad9ef6b31db8b1f46258",
@@ -26,6 +40,13 @@
 			"computedHash": "559c981018744849ff8ef94867c1770fcdd83908be35e8461454099a221ebc12",
 			"skillPath": "skills/integration-testing/SKILL.md",
 			"source": "aj-geddes/useful-ai-prompts",
+			"sourceType": "github"
+		},
+		"keeping-one-source-of-truth": {
+			"commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+			"computedHash": "455d52b90dc9afb02b0357e252d07dfc836951e31414a2ee13711d49f75878fb",
+			"skillPath": "plugins/principal-engineer/skills/keeping-one-source-of-truth/SKILL.md",
+			"source": "riekelt/principal-engineer",
 			"sourceType": "github"
 		},
 		"node": {

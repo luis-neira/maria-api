@@ -1,0 +1,5 @@
+interface:
+  display_name: "Guarding Architecture"
+  short_description: "Principles for deciding how to guard architecture"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Scoping Changes"
+  short_description: "Principles for deciding how to scope changes"
+policy:
+  allow_implicit_invocation: true

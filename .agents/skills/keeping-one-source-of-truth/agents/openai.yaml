@@ -1,0 +1,5 @@
+interface:
+  display_name: "Keeping One Source Of Truth"
+  short_description: "Principles for deciding how to kepp on source of truth"
+policy:
+  allow_implicit_invocation: true

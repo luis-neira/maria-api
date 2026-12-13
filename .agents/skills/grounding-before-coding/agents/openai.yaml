@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grounding Before Coding"
+  short_description: "Principles for deciding how to ground decisions before coding"
+policy:
+  allow_implicit_invocation: true
