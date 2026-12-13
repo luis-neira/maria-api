@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGospelSayingQuestionsService } from "#src/features/order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
+import { createGospelSayingQuestionsService } from "#src/features/order-of-penance/gospel-sayings/questions/list.ts";
 
 describe("gospel saying questions service", () => {
 	describe("listByGospelSayingId", () => {

@@ -1,59 +1,28 @@
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
-import { Type } from "typebox";
+import type { RegisterOptions } from "fastify";
 
-import { makeSuccessSchema } from "#shared/success-response.ts";
 import type { ApiOptions } from "#src/api-options.ts";
+import { getOrderOfPenanceFormRoute } from "./get-form.ts";
 import gospelSayingsRoutes from "./gospel-sayings/gospel-sayings-routes.ts";
-import prepQuestionsRoutes from "./prep-questions/oop-prep-questions-routes.ts";
+import { prepQuestionsRoutes } from "./prep-questions/list.ts";
 
 const orderOfPenanceRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 	app,
 	opts,
 ) => {
-	app.get(
-		"/",
-		{
-			schema: {
-				description:
-					"Returns links to the Prep questions and Gospel sayings of the Order of Penance form.",
-				tags: ["order-of-penance"],
-				summary: "Get the Order of Penance form",
-				response: {
-					200: {
-						description: "Links to the Prep questions and Gospel sayings",
-						content: {
-							"application/json": {
-								schema: makeSuccessSchema(Type.Null(), { links: true }),
-							},
-						},
-					},
-				},
-			},
-		},
-		async () =>
-			opts.responses.success(null, {
-				links: [
-					{
-						rel: "prep-questions",
-						href: "/api/order-of-penance/prep-questions",
-						action: "GET",
-					},
-					{
-						rel: "gospel-sayings",
-						href: "/api/order-of-penance/gospel-sayings",
-						action: "GET",
-					},
-				],
-			}),
-	);
+	// Fastify already applied this prefix when mounting the resource.
+	const { prefix: _prefix, ...sliceOptions } = opts as ApiOptions &
+		RegisterOptions;
+
+	app.register(getOrderOfPenanceFormRoute, sliceOptions);
 
 	app.register(prepQuestionsRoutes, {
-		...opts,
+		...sliceOptions,
 		prefix: "/prep-questions",
 	});
 
 	app.register(gospelSayingsRoutes, {
-		...opts,
+		...sliceOptions,
 		prefix: "/gospel-sayings",
 	});
 };

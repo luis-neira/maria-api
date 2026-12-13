@@ -14,16 +14,19 @@ Git hooks are the only gate. They can be skipped with `--no-verify`; there is no
 | Tests                                                                  | `npm test` via the pre-push hook.                                                |
 | Commit message format                                                  | Commitlint via the commit-msg hook.                                              |
 
-Biome checks imports, re-exports and literal dynamic imports by module path in files named `*-service.ts`, `*-dao.ts`, `*-routes.ts` and `*-schemas.ts`. It restricts services from importing services, DAOs, database modules, Fastify, Kysely and TypeBox; DAOs from importing routes, schemas, Fastify and TypeBox; and routes and schemas from importing DAOs, database modules and Kysely. The composition root is unrestricted. These are targeted restrictions, not allow-lists. Review other dependencies, computed imports, CommonJS `require` calls and changes to layer filenames against the architecture.
+Biome checks imports, re-exports and literal dynamic imports by module path in files named `*-service.ts`, `*-dao.ts`, `*-routes.ts` and `*-schemas.ts`. It restricts services from importing services, DAOs, database modules, Fastify, Kysely and TypeBox. It restricts DAOs from importing routes, schemas, Fastify and TypeBox, and restricts routes and schemas from importing DAOs, database modules and Kysely. The composition root is unrestricted.
+
+Single-file slices such as `list.ts` need manual review for these boundaries because the layer rules match file names. In both layouts, review dependencies outside the configured patterns, including computed imports, CommonJS `require` calls and changes to layer filenames.
 
 ## Layer responsibilities
 
-**Why:** Keeping business rules independent of HTTP and storage makes them reusable and keeps the use case in charge of its data needs.
+Apply the same review checks to single-file and multi-file slices. Each slice covers one API operation. [Slice layout guidance](docs/references/api-architecture.md#slice-layout).
 
-**What to compare against:** [API architecture: Resource modules](docs/references/api-architecture.md#resource-modules) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md).
+- The route handler handles HTTP concerns and calls the service.
+- The service owns the application rules, defines the data it needs and raises application error codes.
+- The DAO runs queries and returns the shape declared by the service.
 
-- ❌ Put a business rule in a route or SQL query, expose table-shaped data as the service contract, or throw an HTTP status from a service.
-- ✅ Put the rule in the service, define the contract around the use case, and raise an application error code.
+See the [resource module responsibilities](docs/references/api-architecture.md#resource-modules) and [ADR on service-owned DAO contracts](docs/adr/0005-services-own-dao-contracts.md).
 
 ## Dependency boundaries
 
@@ -32,7 +35,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 **What to compare against:** [API architecture: Resource modules](docs/references/api-architecture.md#resource-modules), [ADR-0001](docs/adr/0001-wire-services-in-build-app.md) and [ADR-0005](docs/adr/0005-services-own-dao-contracts.md). The import check above covers only selected module paths and file names.
 
 - ❌ Import another service into a service, or import a different service's contract or a service value into a DAO.
-- ✅ Inject another service through the composition root when needed. A DAO imports its own service contract with `import type`.
+- ✅ Inject another service through the composition root when needed. A DAO implements its own service's contract. Use `import type` when the contract is in a separate file.
 
 ## DAO contracts
 
@@ -59,7 +62,7 @@ Biome checks imports, re-exports and literal dynamic imports by module path in f
 **What to compare against:** [API architecture: Nested collections](docs/references/api-architecture.md#nested-collections) and sibling resources with similar endpoints, behavior, and queries.
 
 - ❌ Put a nested collection's endpoint and queries in the parent modules.
-- ✅ Give a nested collection its own routes, service, and DAO when it has its own endpoint, application behavior, or queries. Keep a nested field returned with its parent in the parent modules.
+- ✅ Put the nested collection's slices in its own subdirectory. Keep a field returned only with its parent in the parent slice.
 
 ## Names
 

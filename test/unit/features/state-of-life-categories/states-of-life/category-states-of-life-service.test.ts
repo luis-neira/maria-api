@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createCategoryStatesOfLifeService } from "#src/features/state-of-life-categories/states-of-life/category-states-of-life-service.ts";
+import { createCategoryStatesOfLifeService } from "#src/features/state-of-life-categories/states-of-life/list.ts";
 
 describe("category states of life service", () => {
 	describe("listByCategoryKey", () => {

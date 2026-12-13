@@ -46,7 +46,9 @@ Successful API resource responses use `application/json`. Errors use `applicatio
 
 ## Architecture
 
-The [API architecture reference](docs/references/api-architecture.md) explains routes, services and database access through an example resource. The [architecture decision records](docs/adr/) cover service wiring, data modeling and responses.
+Each resource under `src/features/` is organized into vertical slices, one per API operation. A slice brings together its HTTP route, service and database access. States of life keeps each operation in one file. Church precepts gives each operation a directory with separate route, service and DAO files. [States of life example](src/features/states-of-life/examination/duties/list.ts), [Church precepts example](src/features/church-precepts/list/).
+
+Fastify discovers the top-level resource plugins under `/api/<resource>`. Each parent plugin mounts its slices and nested route groups with `app.register`. `buildApp()` wires the services and DAOs. [API architecture reference](docs/references/api-architecture.md), [architecture decision records](docs/adr/).
 
 ## Configuration
 

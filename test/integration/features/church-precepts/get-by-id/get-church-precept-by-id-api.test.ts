@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { useSeededApi } from "../../../helpers/seeded-api.ts";
+
+describe("Get Church precept by ID API", () => {
+	const api = useSeededApi();
+
+	it("returns the Church precept with the requested id", async () => {
+		const { status, body } = await api.get("/api/church-precepts/1");
+
+		assert.equal(status, 200);
+		assert.equal(
+			body.data.text,
+			"You shall attend Mass on Sundays and holy days of obligation.",
+		);
+	});
+
+	it("answers 404 for a Church precept that does not exist", async () => {
+		const { status } = await api.get("/api/church-precepts/999");
+
+		assert.equal(status, 404);
+	});
+
+	it("rejects invalid Church precept IDs", async () => {
+		for (const id of ["abc", "0", "-1", "2147483648"]) {
+			const { status } = await api.get(`/api/church-precepts/${id}`);
+
+			assert.equal(status, 400, id);
+		}
+	});
+});

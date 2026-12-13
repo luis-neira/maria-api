@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createSocialTeachingThemeQuestionsService } from "#src/features/social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
+import { createSocialTeachingThemeQuestionsService } from "#src/features/social-teaching-themes/questions/list.ts";
 
 describe("social teaching theme questions service", () => {
-	describe("listbyThemeId", () => {
+	describe("listByThemeId", () => {
 		it("returns the rows the Dao finds", async () => {
 			const rows = [
 				{ id: 1, socialTeachingThemeId: 4, displayOrder: 1, text: "Q" },
@@ -15,7 +15,7 @@ describe("social teaching theme questions service", () => {
 				},
 			});
 
-			const result = await classUnderTest.listbyThemeId(4);
+			const result = await classUnderTest.listByThemeId(4);
 
 			assert.deepEqual(result, rows);
 		});
@@ -27,7 +27,7 @@ describe("social teaching theme questions service", () => {
 				},
 			});
 
-			const result = await classUnderTest.listbyThemeId(4);
+			const result = await classUnderTest.listByThemeId(4);
 
 			assert.deepEqual(result, []);
 		});
@@ -39,7 +39,7 @@ describe("social teaching theme questions service", () => {
 				},
 			});
 
-			const result = classUnderTest.listbyThemeId(4);
+			const result = classUnderTest.listByThemeId(4);
 
 			await assert.rejects(result, {
 				name: "AppError",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createDutyQuestionsService } from "#src/features/states-of-life/examination/duties/questions/duty-questions-service.ts";
+import { createDutyQuestionsService } from "#src/features/states-of-life/examination/duties/questions/list.ts";
 
 describe("duty questions service", () => {
 	describe("listByStateOfLifeKeyAndDutyId", () => {

@@ -14,36 +14,88 @@ import { Type } from "typebox";
 
 import { errorHandler, notFoundHandler } from "./app-handlers.ts";
 import { parseCorsOrigins } from "./cors-origins.ts";
-import { createChurchPreceptsDao } from "./features/church-precepts/church-precepts-dao.ts";
-import { createChurchPreceptsService } from "./features/church-precepts/church-precepts-service.ts";
-import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/church-precept-questions-dao.ts";
-import { createChurchPreceptQuestionsService } from "./features/church-precepts/questions/church-precept-questions-service.ts";
-import { createCommandmentsDao } from "./features/commandments/commandments-dao.ts";
-import { createCommandmentsService } from "./features/commandments/commandments-service.ts";
-import { createCommandmentQuestionsDao } from "./features/commandments/questions/commandment-questions-dao.ts";
-import { createCommandmentQuestionsService } from "./features/commandments/questions/commandment-questions-service.ts";
-import { createGospelSayingsDao } from "./features/order-of-penance/gospel-sayings/gospel-sayings-dao.ts";
-import { createGospelSayingsService } from "./features/order-of-penance/gospel-sayings/gospel-sayings-service.ts";
-import { createGospelSayingQuestionsDao } from "./features/order-of-penance/gospel-sayings/questions/gospel-saying-questions-dao.ts";
-import { createGospelSayingQuestionsService } from "./features/order-of-penance/gospel-sayings/questions/gospel-saying-questions-service.ts";
-import { createOopPrepQuestionsDao } from "./features/order-of-penance/prep-questions/oop-prep-questions-dao.ts";
-import { createOopPrepQuestionsService } from "./features/order-of-penance/prep-questions/oop-prep-questions-service.ts";
-import { createSocialTeachingThemeQuestionsDao } from "./features/social-teaching-themes/questions/social-teaching-theme-questions-dao.ts";
-import { createSocialTeachingThemeQuestionsService } from "./features/social-teaching-themes/questions/social-teaching-theme-questions-service.ts";
-import { createSocialTeachingThemesDao } from "./features/social-teaching-themes/social-teaching-themes-dao.ts";
-import { createSocialTeachingThemesService } from "./features/social-teaching-themes/social-teaching-themes-service.ts";
-import { createStateOfLifeCategoriesDao } from "./features/state-of-life-categories/state-of-life-categories-dao.ts";
-import { createStateOfLifeCategoriesService } from "./features/state-of-life-categories/state-of-life-categories-service.ts";
-import { createCategoryStatesOfLifeDao } from "./features/state-of-life-categories/states-of-life/category-states-of-life-dao.ts";
-import { createCategoryStatesOfLifeService } from "./features/state-of-life-categories/states-of-life/category-states-of-life-service.ts";
-import { createDutyQuestionsDao } from "./features/states-of-life/examination/duties/questions/duty-questions-dao.ts";
-import { createDutyQuestionsService } from "./features/states-of-life/examination/duties/questions/duty-questions-service.ts";
-import { createSolDutiesDao } from "./features/states-of-life/examination/duties/sol-duties-dao.ts";
-import { createSolDutiesService } from "./features/states-of-life/examination/duties/sol-duties-service.ts";
-import { createSolExaminationDao } from "./features/states-of-life/examination/sol-examination-dao.ts";
-import { createSolExaminationService } from "./features/states-of-life/examination/sol-examination-service.ts";
-import { createStatesOfLifeDao } from "./features/states-of-life/states-of-life-dao.ts";
-import { createStatesOfLifeService } from "./features/states-of-life/states-of-life-service.ts";
+import { createGetChurchPreceptByIdDao } from "./features/church-precepts/get-by-id/get-church-precept-by-id-dao.ts";
+import { createGetChurchPreceptByIdService } from "./features/church-precepts/get-by-id/get-church-precept-by-id-service.ts";
+import { createListChurchPreceptsDao } from "./features/church-precepts/list/list-church-precepts-dao.ts";
+import { createListChurchPreceptsService } from "./features/church-precepts/list/list-church-precepts-service.ts";
+import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/list/church-precept-questions-dao.ts";
+import { createChurchPreceptQuestionsService } from "./features/church-precepts/questions/list/church-precept-questions-service.ts";
+import {
+	createGetCommandmentByNumberDao,
+	createGetCommandmentByNumberService,
+} from "./features/commandments/get-by-number.ts";
+import {
+	createListCommandmentsDao,
+	createListCommandmentsService,
+} from "./features/commandments/list.ts";
+import {
+	createCommandmentQuestionsDao,
+	createCommandmentQuestionsService,
+} from "./features/commandments/questions/list.ts";
+import {
+	createGetGospelSayingByIdDao,
+	createGetGospelSayingByIdService,
+} from "./features/order-of-penance/gospel-sayings/get-by-id.ts";
+import {
+	createListGospelSayingsDao,
+	createListGospelSayingsService,
+} from "./features/order-of-penance/gospel-sayings/list.ts";
+import {
+	createGospelSayingQuestionsDao,
+	createGospelSayingQuestionsService,
+} from "./features/order-of-penance/gospel-sayings/questions/list.ts";
+import {
+	createPrepQuestionsDao,
+	createPrepQuestionsService,
+} from "./features/order-of-penance/prep-questions/list.ts";
+import {
+	createGetSocialTeachingThemeByIdDao,
+	createGetSocialTeachingThemeByIdService,
+} from "./features/social-teaching-themes/get-by-id.ts";
+import {
+	createListSocialTeachingThemesDao,
+	createListSocialTeachingThemesService,
+} from "./features/social-teaching-themes/list.ts";
+import {
+	createSocialTeachingThemeQuestionsDao,
+	createSocialTeachingThemeQuestionsService,
+} from "./features/social-teaching-themes/questions/list.ts";
+import {
+	createGetStateOfLifeCategoryByKeyDao,
+	createGetStateOfLifeCategoryByKeyService,
+} from "./features/state-of-life-categories/get-by-key.ts";
+import {
+	createListStateOfLifeCategoriesDao,
+	createListStateOfLifeCategoriesService,
+} from "./features/state-of-life-categories/list.ts";
+import {
+	createCategoryStatesOfLifeDao,
+	createCategoryStatesOfLifeService,
+} from "./features/state-of-life-categories/states-of-life/list.ts";
+import {
+	createGetDutyByIdDao,
+	createGetDutyByIdService,
+} from "./features/states-of-life/examination/duties/get-by-id.ts";
+import {
+	createListDutiesDao,
+	createListDutiesService,
+} from "./features/states-of-life/examination/duties/list.ts";
+import {
+	createDutyQuestionsDao,
+	createDutyQuestionsService,
+} from "./features/states-of-life/examination/duties/questions/list.ts";
+import {
+	createGetStateOfLifeExaminationDao,
+	createGetStateOfLifeExaminationService,
+} from "./features/states-of-life/examination/get-by-state-of-life-key.ts";
+import {
+	createGetStateOfLifeByKeyDao,
+	createGetStateOfLifeByKeyService,
+} from "./features/states-of-life/get-by-key.ts";
+import {
+	createListStatesOfLifeDao,
+	createListStatesOfLifeService,
+} from "./features/states-of-life/list.ts";
 import apiRoutes from "./plugins/api.ts";
 import dbPlugin, { type DbOptions } from "./plugins/db.ts";
 import { successResponse } from "./shared/success-response.ts";
@@ -182,42 +234,67 @@ export function buildApp({
 	const apiOptions = ({ db }: FastifyInstance) => {
 		return {
 			responses: { success: successResponse },
-			stateOfLifeCategoriesService: createStateOfLifeCategoriesService(
-				createStateOfLifeCategoriesDao(db),
+			listStateOfLifeCategoriesService: createListStateOfLifeCategoriesService(
+				createListStateOfLifeCategoriesDao(db),
 			),
+			getStateOfLifeCategoryByKeyService:
+				createGetStateOfLifeCategoryByKeyService(
+					createGetStateOfLifeCategoryByKeyDao(db),
+				),
 			categoryStatesOfLifeService: createCategoryStatesOfLifeService(
 				createCategoryStatesOfLifeDao(db),
 			),
-			statesOfLifeService: createStatesOfLifeService(createStatesOfLifeDao(db)),
-			solExaminationService: createSolExaminationService(
-				createSolExaminationDao(db),
+			listStatesOfLifeService: createListStatesOfLifeService(
+				createListStatesOfLifeDao(db),
 			),
-			solDutiesService: createSolDutiesService(createSolDutiesDao(db)),
+			getStateOfLifeByKeyService: createGetStateOfLifeByKeyService(
+				createGetStateOfLifeByKeyDao(db),
+			),
+			getStateOfLifeExaminationService: createGetStateOfLifeExaminationService(
+				createGetStateOfLifeExaminationDao(db),
+			),
+			listDutiesService: createListDutiesService(createListDutiesDao(db)),
+			getDutyByIdService: createGetDutyByIdService(createGetDutyByIdDao(db)),
 			dutyQuestionsService: createDutyQuestionsService(
 				createDutyQuestionsDao(db),
 			),
-			gospelSayingsService: createGospelSayingsService(
-				createGospelSayingsDao(db),
+			listGospelSayingsService: createListGospelSayingsService(
+				createListGospelSayingsDao(db),
+			),
+			getGospelSayingByIdService: createGetGospelSayingByIdService(
+				createGetGospelSayingByIdDao(db),
 			),
 			gospelSayingQuestionsService: createGospelSayingQuestionsService(
 				createGospelSayingQuestionsDao(db),
 			),
-			oopPrepQuestionsService: createOopPrepQuestionsService(
-				createOopPrepQuestionsDao(db),
+			prepQuestionsService: createPrepQuestionsService(
+				createPrepQuestionsDao(db),
 			),
-			socialTeachingThemesService: createSocialTeachingThemesService(
-				createSocialTeachingThemesDao(db),
+			listSocialTeachingThemesService: createListSocialTeachingThemesService(
+				createListSocialTeachingThemesDao(db),
 			),
+			getSocialTeachingThemeByIdService:
+				createGetSocialTeachingThemeByIdService(
+					createGetSocialTeachingThemeByIdDao(db),
+				),
 			socialTeachingThemeQuestionsService:
 				createSocialTeachingThemeQuestionsService(
 					createSocialTeachingThemeQuestionsDao(db),
 				),
-			commandmentsService: createCommandmentsService(createCommandmentsDao(db)),
+			listCommandmentsService: createListCommandmentsService(
+				createListCommandmentsDao(db),
+			),
+			getCommandmentByNumberService: createGetCommandmentByNumberService(
+				createGetCommandmentByNumberDao(db),
+			),
 			commandmentQuestionsService: createCommandmentQuestionsService(
 				createCommandmentQuestionsDao(db),
 			),
-			churchPreceptsService: createChurchPreceptsService(
-				createChurchPreceptsDao(db),
+			listChurchPreceptsService: createListChurchPreceptsService(
+				createListChurchPreceptsDao(db),
+			),
+			getChurchPreceptByIdService: createGetChurchPreceptByIdService(
+				createGetChurchPreceptByIdDao(db),
 			),
 			churchPreceptQuestionsService: createChurchPreceptQuestionsService(
 				createChurchPreceptQuestionsDao(db),
