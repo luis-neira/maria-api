@@ -1,3 +1,13 @@
+## Agent Skills
+
+### Node.js
+
+When working with Node.js code, call the Skill tool with `node` and read the relevant files in its `rules/` directory.
+
+### Fastify
+
+When building, configuring, or debugging Fastify application code, call the Skill tool with `fastify-best-practices` and read the relevant files in its `rules/` directory.
+
 ## Project overview
 
 maria-api is a REST API for Catholic examinations of conscience. See `README.md` for its stack and how to run and configure it.
