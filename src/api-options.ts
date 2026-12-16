@@ -100,6 +100,11 @@ import {
 	type GetStateOfLifeExaminationService,
 } from "./features/states-of-life/examination/get-by-state-of-life-key.ts";
 import {
+	createExaminationCatalogDao,
+	createListExaminationCatalogService,
+	type ListExaminationCatalogService,
+} from "./features/states-of-life/examination-catalog/list.ts";
+import {
 	createGetStateOfLifeByKeyDao,
 	createGetStateOfLifeByKeyService,
 	type GetStateOfLifeByKeyService,
@@ -118,6 +123,7 @@ export interface ApiOptions {
 	categoryStatesOfLifeService: CategoryStatesOfLifeService;
 	listStatesOfLifeService: ListStatesOfLifeService;
 	getStateOfLifeByKeyService: GetStateOfLifeByKeyService;
+	listExaminationCatalogService: ListExaminationCatalogService;
 	getStateOfLifeExaminationService: GetStateOfLifeExaminationService;
 	listDutiesService: ListDutiesService;
 	getDutyByIdService: GetDutyByIdService;
@@ -155,6 +161,9 @@ export function createApiOptions(db: Conn): ApiOptions {
 		),
 		getStateOfLifeByKeyService: createGetStateOfLifeByKeyService(
 			createGetStateOfLifeByKeyDao(db),
+		),
+		listExaminationCatalogService: createListExaminationCatalogService(
+			createExaminationCatalogDao(db),
 		),
 		getStateOfLifeExaminationService: createGetStateOfLifeExaminationService(
 			createGetStateOfLifeExaminationDao(db),

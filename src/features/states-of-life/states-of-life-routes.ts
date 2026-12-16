@@ -3,6 +3,7 @@ import type { RegisterOptions } from "fastify";
 
 import type { ApiOptions } from "#src/api-options.ts";
 import examinationRoutes from "./examination/examination-routes.ts";
+import { listExaminationCatalogRoute } from "./examination-catalog/list.ts";
 import { getStateOfLifeByKeyRoute } from "./get-by-key.ts";
 import { listStatesOfLifeRoute } from "./list.ts";
 
@@ -16,6 +17,10 @@ const statesOfLifeRoutes: FastifyPluginAsyncTypebox<ApiOptions> = async (
 
 	app.register(listStatesOfLifeRoute, sliceOptions);
 	app.register(getStateOfLifeByKeyRoute, sliceOptions);
+	app.register(listExaminationCatalogRoute, {
+		...sliceOptions,
+		prefix: "/:key/examination-catalog",
+	});
 	app.register(examinationRoutes, {
 		...sliceOptions,
 		prefix: "/:key/examination",
