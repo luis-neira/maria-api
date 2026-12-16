@@ -53,7 +53,7 @@ interface GetSocialTeachingThemeByIdDao {
 	findById(id: number): Promise<SocialTeachingTheme | undefined>;
 }
 
-export function createGetSocialTeachingThemeByIdService(
+export function createGetSocialTeachingThemeByIdApi(
 	dao: GetSocialTeachingThemeByIdDao,
 ) {
 	return {
@@ -72,8 +72,8 @@ export function createGetSocialTeachingThemeByIdService(
 	};
 }
 
-export type GetSocialTeachingThemeByIdService = ReturnType<
-	typeof createGetSocialTeachingThemeByIdService
+export type GetSocialTeachingThemeByIdApi = ReturnType<
+	typeof createGetSocialTeachingThemeByIdApi
 >;
 
 export function createGetSocialTeachingThemeByIdDao(db: Conn) {

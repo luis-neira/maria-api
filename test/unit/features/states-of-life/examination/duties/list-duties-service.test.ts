@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createListDutiesService } from "#src/features/states-of-life/examination/duties/list.ts";
+import { createListDutiesApi } from "#src/features/states-of-life/examination/duties/list.ts";
 
 const duty = {
 	id: 3,
@@ -12,7 +12,7 @@ const duty = {
 
 describe("List Duties by State of life key", () => {
 	it("returns the duties the Dao finds", async () => {
-		const classUnderTest = createListDutiesService({
+		const classUnderTest = createListDutiesApi({
 			async listByStateOfLifeKey() {
 				return [duty];
 			},
@@ -24,7 +24,7 @@ describe("List Duties by State of life key", () => {
 	});
 
 	it("rejects with a NOT_FOUND AppError when the examination is missing", async () => {
-		const classUnderTest = createListDutiesService({
+		const classUnderTest = createListDutiesApi({
 			async listByStateOfLifeKey() {
 				return undefined;
 			},

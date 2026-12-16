@@ -68,9 +68,7 @@ interface CommandmentQuestionsDao {
 	): Promise<CommandmentQuestion[] | undefined>;
 }
 
-export function createCommandmentQuestionsService(
-	dao: CommandmentQuestionsDao,
-) {
+export function createCommandmentQuestionsApi(dao: CommandmentQuestionsDao) {
 	return {
 		async listByCommandmentNumber(number: number) {
 			const questions = await dao.findByCommandmentNumber(number);
@@ -84,8 +82,8 @@ export function createCommandmentQuestionsService(
 	};
 }
 
-export type CommandmentQuestionsService = ReturnType<
-	typeof createCommandmentQuestionsService
+export type CommandmentQuestionsApi = ReturnType<
+	typeof createCommandmentQuestionsApi
 >;
 
 export function createCommandmentQuestionsDao(db: Conn) {

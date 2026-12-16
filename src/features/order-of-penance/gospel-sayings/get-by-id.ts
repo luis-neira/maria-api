@@ -50,7 +50,7 @@ interface GetGospelSayingByIdDao {
 	getById(id: number): Promise<GospelSaying | undefined>;
 }
 
-export function createGetGospelSayingByIdService(dao: GetGospelSayingByIdDao) {
+export function createGetGospelSayingByIdApi(dao: GetGospelSayingByIdDao) {
 	return {
 		async getById(id: number) {
 			const saying = await dao.getById(id);
@@ -64,8 +64,8 @@ export function createGetGospelSayingByIdService(dao: GetGospelSayingByIdDao) {
 	};
 }
 
-export type GetGospelSayingByIdService = ReturnType<
-	typeof createGetGospelSayingByIdService
+export type GetGospelSayingByIdApi = ReturnType<
+	typeof createGetGospelSayingByIdApi
 >;
 
 export function createGetGospelSayingByIdDao(db: Conn) {

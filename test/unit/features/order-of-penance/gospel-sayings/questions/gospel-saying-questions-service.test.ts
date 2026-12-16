@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGospelSayingQuestionsService } from "#src/features/order-of-penance/gospel-sayings/questions/list.ts";
+import { createGospelSayingQuestionsApi } from "#src/features/order-of-penance/gospel-sayings/questions/list.ts";
 
 describe("gospel saying questions service", () => {
 	describe("listByGospelSayingId", () => {
@@ -9,7 +9,7 @@ describe("gospel saying questions service", () => {
 			const rows = [
 				{ id: 1, orderOfPenanceGospelSayingId: 4, displayOrder: 1, text: "Q" },
 			];
-			const classUnderTest = createGospelSayingQuestionsService({
+			const classUnderTest = createGospelSayingQuestionsApi({
 				async findByGospelSayingId() {
 					return rows;
 				},
@@ -21,7 +21,7 @@ describe("gospel saying questions service", () => {
 		});
 
 		it("returns an empty list when the parent exists without rows", async () => {
-			const classUnderTest = createGospelSayingQuestionsService({
+			const classUnderTest = createGospelSayingQuestionsApi({
 				async findByGospelSayingId() {
 					return [];
 				},
@@ -33,7 +33,7 @@ describe("gospel saying questions service", () => {
 		});
 
 		it("rejects with a NOT_FOUND AppError when the parent does not exist", async () => {
-			const classUnderTest = createGospelSayingQuestionsService({
+			const classUnderTest = createGospelSayingQuestionsApi({
 				async findByGospelSayingId() {
 					return undefined;
 				},

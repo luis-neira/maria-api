@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGetCommandmentByNumberService } from "#src/features/commandments/get-by-number.ts";
+import { createGetCommandmentByNumberApi } from "#src/features/commandments/get-by-number.ts";
 
 type Commandment = { number: number; text: string };
 
 function serviceWithStoredCommandments(commandments: Commandment[]) {
-	return createGetCommandmentByNumberService({
+	return createGetCommandmentByNumberApi({
 		async findByCommandmentNumber(number) {
 			return commandments.find((commandment) => commandment.number === number);
 		},

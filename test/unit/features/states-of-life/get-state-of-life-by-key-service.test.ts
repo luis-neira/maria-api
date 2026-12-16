@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGetStateOfLifeByKeyService } from "#src/features/states-of-life/get-by-key.ts";
+import { createGetStateOfLifeByKeyApi } from "#src/features/states-of-life/get-by-key.ts";
 
 describe("Get State of life by key", () => {
 	it("returns the row the Dao finds", async () => {
@@ -10,7 +10,7 @@ describe("Get State of life by key", () => {
 			stateOfLifeCategoryKey: "lay",
 			title: "Single",
 		};
-		const classUnderTest = createGetStateOfLifeByKeyService({
+		const classUnderTest = createGetStateOfLifeByKeyApi({
 			async getByKey() {
 				return row;
 			},
@@ -22,7 +22,7 @@ describe("Get State of life by key", () => {
 	});
 
 	it("rejects with a NOT_FOUND AppError naming the key when nothing is found", async () => {
-		const classUnderTest = createGetStateOfLifeByKeyService({
+		const classUnderTest = createGetStateOfLifeByKeyApi({
 			async getByKey() {
 				return undefined;
 			},

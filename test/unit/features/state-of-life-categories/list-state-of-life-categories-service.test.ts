@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createListStateOfLifeCategoriesService } from "#src/features/state-of-life-categories/list.ts";
+import { createListStateOfLifeCategoriesApi } from "#src/features/state-of-life-categories/list.ts";
 
 describe("List State of life categories", () => {
 	it("returns every stored row", async () => {
 		const rows = [{ key: "lay", title: "Lay" }];
-		const classUnderTest = createListStateOfLifeCategoriesService({
+		const classUnderTest = createListStateOfLifeCategoriesApi({
 			async findAll() {
 				return rows;
 			},

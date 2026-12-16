@@ -46,7 +46,7 @@ interface GetStateOfLifeByKeyDao {
 	getByKey(key: string): Promise<StateOfLife | undefined>;
 }
 
-export function createGetStateOfLifeByKeyService(dao: GetStateOfLifeByKeyDao) {
+export function createGetStateOfLifeByKeyApi(dao: GetStateOfLifeByKeyDao) {
 	return {
 		async getByKey(key: string) {
 			const stateOfLife = await dao.getByKey(key);
@@ -60,8 +60,8 @@ export function createGetStateOfLifeByKeyService(dao: GetStateOfLifeByKeyDao) {
 	};
 }
 
-export type GetStateOfLifeByKeyService = ReturnType<
-	typeof createGetStateOfLifeByKeyService
+export type GetStateOfLifeByKeyApi = ReturnType<
+	typeof createGetStateOfLifeByKeyApi
 >;
 
 export function createGetStateOfLifeByKeyDao(db: Conn) {

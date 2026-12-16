@@ -37,7 +37,7 @@ interface ListCommandmentsDao {
 	findAll(): Promise<Commandment[]>;
 }
 
-export function createListCommandmentsService(dao: ListCommandmentsDao) {
+export function createListCommandmentsApi(dao: ListCommandmentsDao) {
 	return {
 		list() {
 			return dao.findAll();
@@ -45,9 +45,7 @@ export function createListCommandmentsService(dao: ListCommandmentsDao) {
 	};
 }
 
-export type ListCommandmentsService = ReturnType<
-	typeof createListCommandmentsService
->;
+export type ListCommandmentsApi = ReturnType<typeof createListCommandmentsApi>;
 
 export function createListCommandmentsDao(db: Conn) {
 	return {

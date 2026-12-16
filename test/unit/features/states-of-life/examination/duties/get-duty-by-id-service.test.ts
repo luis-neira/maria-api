@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGetDutyByIdService } from "#src/features/states-of-life/examination/duties/get-by-id.ts";
+import { createGetDutyByIdApi } from "#src/features/states-of-life/examination/duties/get-by-id.ts";
 
 const duty = {
 	id: 3,
@@ -12,7 +12,7 @@ const duty = {
 
 describe("Get Duty by State of life key and ID", () => {
 	it("returns the duty the Dao finds for the key and id", async () => {
-		const classUnderTest = createGetDutyByIdService({
+		const classUnderTest = createGetDutyByIdApi({
 			async getByStateOfLifeKeyAndId(key, id) {
 				return key === "single" && id === 3 ? duty : undefined;
 			},
@@ -24,7 +24,7 @@ describe("Get Duty by State of life key and ID", () => {
 	});
 
 	it("rejects with a NOT_FOUND AppError when the duty is missing", async () => {
-		const classUnderTest = createGetDutyByIdService({
+		const classUnderTest = createGetDutyByIdApi({
 			async getByStateOfLifeKeyAndId() {
 				return undefined;
 			},

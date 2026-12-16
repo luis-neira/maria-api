@@ -53,7 +53,7 @@ interface GetCommandmentByNumberDao {
 	findByCommandmentNumber(number: number): Promise<Commandment | undefined>;
 }
 
-export function createGetCommandmentByNumberService(
+export function createGetCommandmentByNumberApi(
 	dao: GetCommandmentByNumberDao,
 ) {
 	return {
@@ -69,8 +69,8 @@ export function createGetCommandmentByNumberService(
 	};
 }
 
-export type GetCommandmentByNumberService = ReturnType<
-	typeof createGetCommandmentByNumberService
+export type GetCommandmentByNumberApi = ReturnType<
+	typeof createGetCommandmentByNumberApi
 >;
 
 export function createGetCommandmentByNumberDao(db: Conn) {

@@ -38,7 +38,7 @@ interface ListGospelSayingsDao {
 	list(): Promise<GospelSaying[]>;
 }
 
-export function createListGospelSayingsService(dao: ListGospelSayingsDao) {
+export function createListGospelSayingsApi(dao: ListGospelSayingsDao) {
 	return {
 		async list() {
 			return dao.list();
@@ -46,8 +46,8 @@ export function createListGospelSayingsService(dao: ListGospelSayingsDao) {
 	};
 }
 
-export type ListGospelSayingsService = ReturnType<
-	typeof createListGospelSayingsService
+export type ListGospelSayingsApi = ReturnType<
+	typeof createListGospelSayingsApi
 >;
 
 export function createListGospelSayingsDao(db: Conn) {

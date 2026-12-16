@@ -60,7 +60,7 @@ interface GetDutyByIdDao {
 	getByStateOfLifeKeyAndId(key: string, id: number): Promise<Duty | undefined>;
 }
 
-export function createGetDutyByIdService(dao: GetDutyByIdDao) {
+export function createGetDutyByIdApi(dao: GetDutyByIdDao) {
 	return {
 		async getByStateOfLifeKeyAndId(key: string, id: number) {
 			const duty = await dao.getByStateOfLifeKeyAndId(key, id);
@@ -74,7 +74,7 @@ export function createGetDutyByIdService(dao: GetDutyByIdDao) {
 	};
 }
 
-export type GetDutyByIdService = ReturnType<typeof createGetDutyByIdService>;
+export type GetDutyByIdApi = ReturnType<typeof createGetDutyByIdApi>;
 
 export function createGetDutyByIdDao(db: Conn) {
 	return {

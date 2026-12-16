@@ -4,7 +4,7 @@ export interface ListChurchPreceptsDao {
 	findAll(): Promise<ChurchPrecept[]>;
 }
 
-export function createListChurchPreceptsService(dao: ListChurchPreceptsDao) {
+export function createListChurchPreceptsApi(dao: ListChurchPreceptsDao) {
 	return {
 		list() {
 			return dao.findAll();
@@ -12,6 +12,6 @@ export function createListChurchPreceptsService(dao: ListChurchPreceptsDao) {
 	};
 }
 
-export type ListChurchPreceptsService = ReturnType<
-	typeof createListChurchPreceptsService
+export type ListChurchPreceptsApi = ReturnType<
+	typeof createListChurchPreceptsApi
 >;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createCommandmentQuestionsService } from "#src/features/commandments/questions/list.ts";
+import { createCommandmentQuestionsApi } from "#src/features/commandments/questions/list.ts";
 
 type Question = {
 	id: number;
@@ -15,7 +15,7 @@ type Question = {
 function serviceWithQuestionsByCommandmentNumber(
 	questionsByNumber: Record<number, Question[]>,
 ) {
-	return createCommandmentQuestionsService({
+	return createCommandmentQuestionsApi({
 		async findByCommandmentNumber(number) {
 			return questionsByNumber[number];
 		},

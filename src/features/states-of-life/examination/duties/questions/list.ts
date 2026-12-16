@@ -71,7 +71,7 @@ interface DutyQuestionsDao {
 	): Promise<DutyQuestion[] | undefined>;
 }
 
-export function createDutyQuestionsService(dao: DutyQuestionsDao) {
+export function createDutyQuestionsApi(dao: DutyQuestionsDao) {
 	return {
 		async listByStateOfLifeKeyAndDutyId(key: string, id: number) {
 			const questions = await dao.listByStateOfLifeKeyAndDutyId(key, id);
@@ -85,9 +85,7 @@ export function createDutyQuestionsService(dao: DutyQuestionsDao) {
 	};
 }
 
-export type DutyQuestionsService = ReturnType<
-	typeof createDutyQuestionsService
->;
+export type DutyQuestionsApi = ReturnType<typeof createDutyQuestionsApi>;
 
 export function createDutyQuestionsDao(db: Conn) {
 	return {

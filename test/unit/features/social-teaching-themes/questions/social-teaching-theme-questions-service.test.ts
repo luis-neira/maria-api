@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createSocialTeachingThemeQuestionsService } from "#src/features/social-teaching-themes/questions/list.ts";
+import { createSocialTeachingThemeQuestionsApi } from "#src/features/social-teaching-themes/questions/list.ts";
 
 describe("social teaching theme questions service", () => {
 	describe("listByThemeId", () => {
@@ -9,7 +9,7 @@ describe("social teaching theme questions service", () => {
 			const rows = [
 				{ id: 1, socialTeachingThemeId: 4, displayOrder: 1, text: "Q" },
 			];
-			const classUnderTest = createSocialTeachingThemeQuestionsService({
+			const classUnderTest = createSocialTeachingThemeQuestionsApi({
 				async findByThemeId() {
 					return rows;
 				},
@@ -21,7 +21,7 @@ describe("social teaching theme questions service", () => {
 		});
 
 		it("returns an empty list when the parent exists without rows", async () => {
-			const classUnderTest = createSocialTeachingThemeQuestionsService({
+			const classUnderTest = createSocialTeachingThemeQuestionsApi({
 				async findByThemeId() {
 					return [];
 				},
@@ -33,7 +33,7 @@ describe("social teaching theme questions service", () => {
 		});
 
 		it("rejects with a NOT_FOUND AppError when the parent does not exist", async () => {
-			const classUnderTest = createSocialTeachingThemeQuestionsService({
+			const classUnderTest = createSocialTeachingThemeQuestionsApi({
 				async findByThemeId() {
 					return undefined;
 				},

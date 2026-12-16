@@ -57,7 +57,7 @@ interface GetStateOfLifeExaminationDao {
 	getByStateOfLifeKey(key: string): Promise<StateOfLifeExamination | undefined>;
 }
 
-export function createGetStateOfLifeExaminationService(
+export function createGetStateOfLifeExaminationApi(
 	dao: GetStateOfLifeExaminationDao,
 ) {
 	return {
@@ -76,8 +76,8 @@ export function createGetStateOfLifeExaminationService(
 	};
 }
 
-export type GetStateOfLifeExaminationService = ReturnType<
-	typeof createGetStateOfLifeExaminationService
+export type GetStateOfLifeExaminationApi = ReturnType<
+	typeof createGetStateOfLifeExaminationApi
 >;
 
 export function createGetStateOfLifeExaminationDao(db: Conn) {

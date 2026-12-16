@@ -37,7 +37,7 @@ interface ListStatesOfLifeDao {
 	list(): Promise<StateOfLife[]>;
 }
 
-export function createListStatesOfLifeService(dao: ListStatesOfLifeDao) {
+export function createListStatesOfLifeApi(dao: ListStatesOfLifeDao) {
 	return {
 		async list() {
 			return dao.list();
@@ -45,9 +45,7 @@ export function createListStatesOfLifeService(dao: ListStatesOfLifeDao) {
 	};
 }
 
-export type ListStatesOfLifeService = ReturnType<
-	typeof createListStatesOfLifeService
->;
+export type ListStatesOfLifeApi = ReturnType<typeof createListStatesOfLifeApi>;
 
 export function createListStatesOfLifeDao(db: Conn) {
 	return {

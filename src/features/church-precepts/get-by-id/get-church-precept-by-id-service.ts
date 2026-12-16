@@ -5,9 +5,7 @@ export interface GetChurchPreceptByIdDao {
 	findById(id: number): Promise<ChurchPrecept | undefined>;
 }
 
-export function createGetChurchPreceptByIdService(
-	dao: GetChurchPreceptByIdDao,
-) {
+export function createGetChurchPreceptByIdApi(dao: GetChurchPreceptByIdDao) {
 	return {
 		async getById(id: number) {
 			const churchPrecept = await dao.findById(id);
@@ -21,6 +19,6 @@ export function createGetChurchPreceptByIdService(
 	};
 }
 
-export type GetChurchPreceptByIdService = ReturnType<
-	typeof createGetChurchPreceptByIdService
+export type GetChurchPreceptByIdApi = ReturnType<
+	typeof createGetChurchPreceptByIdApi
 >;

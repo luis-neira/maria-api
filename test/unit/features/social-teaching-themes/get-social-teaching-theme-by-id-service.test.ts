@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createGetSocialTeachingThemeByIdService } from "#src/features/social-teaching-themes/get-by-id.ts";
+import { createGetSocialTeachingThemeByIdApi } from "#src/features/social-teaching-themes/get-by-id.ts";
 
 type SocialTeachingTheme = { id: number; title: string; displayOrder: number };
 
 function serviceWithStoredThemes(themes: SocialTeachingTheme[]) {
-	return createGetSocialTeachingThemeByIdService({
+	return createGetSocialTeachingThemeByIdApi({
 		async findById(id) {
 			return themes.find((theme) => theme.id === id);
 		},

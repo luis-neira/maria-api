@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createCategoryStatesOfLifeService } from "#src/features/state-of-life-categories/states-of-life/list.ts";
+import { createCategoryStatesOfLifeApi } from "#src/features/state-of-life-categories/states-of-life/list.ts";
 
 describe("category states of life service", () => {
 	describe("listByCategoryKey", () => {
@@ -9,7 +9,7 @@ describe("category states of life service", () => {
 			const rows = [
 				{ key: "single", stateOfLifeCategoryKey: "lay", title: "Single" },
 			];
-			const classUnderTest = createCategoryStatesOfLifeService({
+			const classUnderTest = createCategoryStatesOfLifeApi({
 				async listByCategoryKey() {
 					return rows;
 				},
@@ -21,7 +21,7 @@ describe("category states of life service", () => {
 		});
 
 		it("returns an empty list when the parent exists without rows", async () => {
-			const classUnderTest = createCategoryStatesOfLifeService({
+			const classUnderTest = createCategoryStatesOfLifeApi({
 				async listByCategoryKey() {
 					return [];
 				},
@@ -33,7 +33,7 @@ describe("category states of life service", () => {
 		});
 
 		it("rejects with a NOT_FOUND AppError when the parent does not exist", async () => {
-			const classUnderTest = createCategoryStatesOfLifeService({
+			const classUnderTest = createCategoryStatesOfLifeApi({
 				async listByCategoryKey() {
 					return undefined;
 				},

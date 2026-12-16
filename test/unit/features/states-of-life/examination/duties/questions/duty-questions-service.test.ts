@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createDutyQuestionsService } from "#src/features/states-of-life/examination/duties/questions/list.ts";
+import { createDutyQuestionsApi } from "#src/features/states-of-life/examination/duties/questions/list.ts";
 
 describe("duty questions service", () => {
 	describe("listByStateOfLifeKeyAndDutyId", () => {
@@ -9,7 +9,7 @@ describe("duty questions service", () => {
 			const questions = [
 				{ id: 1, stateOfLifeExaminationDutyId: 3, displayOrder: 1, text: "Q" },
 			];
-			const classUnderTest = createDutyQuestionsService({
+			const classUnderTest = createDutyQuestionsApi({
 				async listByStateOfLifeKeyAndDutyId(key, id) {
 					return key === "single" && id === 3 ? questions : undefined;
 				},
@@ -24,7 +24,7 @@ describe("duty questions service", () => {
 		});
 
 		it("rejects with a NOT_FOUND AppError when the duty does not exist", async () => {
-			const classUnderTest = createDutyQuestionsService({
+			const classUnderTest = createDutyQuestionsApi({
 				async listByStateOfLifeKeyAndDutyId() {
 					return undefined;
 				},

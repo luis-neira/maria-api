@@ -51,7 +51,7 @@ interface GetStateOfLifeCategoryByKeyDao {
 	findByKey(key: string): Promise<StateOfLifeCategory | undefined>;
 }
 
-export function createGetStateOfLifeCategoryByKeyService(
+export function createGetStateOfLifeCategoryByKeyApi(
 	dao: GetStateOfLifeCategoryByKeyDao,
 ) {
 	return {
@@ -70,8 +70,8 @@ export function createGetStateOfLifeCategoryByKeyService(
 	};
 }
 
-export type GetStateOfLifeCategoryByKeyService = ReturnType<
-	typeof createGetStateOfLifeCategoryByKeyService
+export type GetStateOfLifeCategoryByKeyApi = ReturnType<
+	typeof createGetStateOfLifeCategoryByKeyApi
 >;
 
 export function createGetStateOfLifeCategoryByKeyDao(db: Conn) {

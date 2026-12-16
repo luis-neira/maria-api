@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createChurchPreceptQuestionsService } from "#src/features/church-precepts/questions/list/church-precept-questions-service.ts";
+import { createChurchPreceptQuestionsApi } from "#src/features/church-precepts/questions/list/church-precept-questions-service.ts";
 
 type Question = {
 	id: number;
@@ -15,7 +15,7 @@ type Question = {
 function serviceWithQuestionsByChurchPreceptId(
 	questionsById: Record<number, Question[]>,
 ) {
-	return createChurchPreceptQuestionsService({
+	return createChurchPreceptQuestionsApi({
 		async findByChurchPreceptId(id) {
 			return questionsById[id];
 		},

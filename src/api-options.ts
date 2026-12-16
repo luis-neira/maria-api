@@ -1,216 +1,210 @@
 import type { Conn } from "#db/types.ts";
 import { createGetChurchPreceptByIdDao } from "./features/church-precepts/get-by-id/get-church-precept-by-id-dao.ts";
 import {
-	createGetChurchPreceptByIdService,
-	type GetChurchPreceptByIdService,
+	createGetChurchPreceptByIdApi,
+	type GetChurchPreceptByIdApi,
 } from "./features/church-precepts/get-by-id/get-church-precept-by-id-service.ts";
 import { createListChurchPreceptsDao } from "./features/church-precepts/list/list-church-precepts-dao.ts";
 import {
-	createListChurchPreceptsService,
-	type ListChurchPreceptsService,
+	createListChurchPreceptsApi,
+	type ListChurchPreceptsApi,
 } from "./features/church-precepts/list/list-church-precepts-service.ts";
 import { createChurchPreceptQuestionsDao } from "./features/church-precepts/questions/list/church-precept-questions-dao.ts";
 import {
-	type ChurchPreceptQuestionsService,
-	createChurchPreceptQuestionsService,
+	type ChurchPreceptQuestionsApi,
+	createChurchPreceptQuestionsApi,
 } from "./features/church-precepts/questions/list/church-precept-questions-service.ts";
 import {
+	createGetCommandmentByNumberApi,
 	createGetCommandmentByNumberDao,
-	createGetCommandmentByNumberService,
-	type GetCommandmentByNumberService,
+	type GetCommandmentByNumberApi,
 } from "./features/commandments/get-by-number.ts";
 import {
+	createListCommandmentsApi,
 	createListCommandmentsDao,
-	createListCommandmentsService,
-	type ListCommandmentsService,
+	type ListCommandmentsApi,
 } from "./features/commandments/list.ts";
 import {
-	type CommandmentQuestionsService,
+	type CommandmentQuestionsApi,
+	createCommandmentQuestionsApi,
 	createCommandmentQuestionsDao,
-	createCommandmentQuestionsService,
 } from "./features/commandments/questions/list.ts";
 import {
+	createGetGospelSayingByIdApi,
 	createGetGospelSayingByIdDao,
-	createGetGospelSayingByIdService,
-	type GetGospelSayingByIdService,
+	type GetGospelSayingByIdApi,
 } from "./features/order-of-penance/gospel-sayings/get-by-id.ts";
 import {
+	createListGospelSayingsApi,
 	createListGospelSayingsDao,
-	createListGospelSayingsService,
-	type ListGospelSayingsService,
+	type ListGospelSayingsApi,
 } from "./features/order-of-penance/gospel-sayings/list.ts";
 import {
+	createGospelSayingQuestionsApi,
 	createGospelSayingQuestionsDao,
-	createGospelSayingQuestionsService,
-	type GospelSayingQuestionsService,
+	type GospelSayingQuestionsApi,
 } from "./features/order-of-penance/gospel-sayings/questions/list.ts";
 import {
+	createPrepQuestionsApi,
 	createPrepQuestionsDao,
-	createPrepQuestionsService,
-	type PrepQuestionsService,
+	type PrepQuestionsApi,
 } from "./features/order-of-penance/prep-questions/list.ts";
 import {
+	createGetSocialTeachingThemeByIdApi,
 	createGetSocialTeachingThemeByIdDao,
-	createGetSocialTeachingThemeByIdService,
-	type GetSocialTeachingThemeByIdService,
+	type GetSocialTeachingThemeByIdApi,
 } from "./features/social-teaching-themes/get-by-id.ts";
 import {
+	createListSocialTeachingThemesApi,
 	createListSocialTeachingThemesDao,
-	createListSocialTeachingThemesService,
-	type ListSocialTeachingThemesService,
+	type ListSocialTeachingThemesApi,
 } from "./features/social-teaching-themes/list.ts";
 import {
+	createSocialTeachingThemeQuestionsApi,
 	createSocialTeachingThemeQuestionsDao,
-	createSocialTeachingThemeQuestionsService,
-	type SocialTeachingThemeQuestionsService,
+	type SocialTeachingThemeQuestionsApi,
 } from "./features/social-teaching-themes/questions/list.ts";
 import {
+	createGetStateOfLifeCategoryByKeyApi,
 	createGetStateOfLifeCategoryByKeyDao,
-	createGetStateOfLifeCategoryByKeyService,
-	type GetStateOfLifeCategoryByKeyService,
+	type GetStateOfLifeCategoryByKeyApi,
 } from "./features/state-of-life-categories/get-by-key.ts";
 import {
+	createListStateOfLifeCategoriesApi,
 	createListStateOfLifeCategoriesDao,
-	createListStateOfLifeCategoriesService,
-	type ListStateOfLifeCategoriesService,
+	type ListStateOfLifeCategoriesApi,
 } from "./features/state-of-life-categories/list.ts";
 import {
-	type CategoryStatesOfLifeService,
+	type CategoryStatesOfLifeApi,
+	createCategoryStatesOfLifeApi,
 	createCategoryStatesOfLifeDao,
-	createCategoryStatesOfLifeService,
 } from "./features/state-of-life-categories/states-of-life/list.ts";
 import {
+	createGetDutyByIdApi,
 	createGetDutyByIdDao,
-	createGetDutyByIdService,
-	type GetDutyByIdService,
+	type GetDutyByIdApi,
 } from "./features/states-of-life/examination/duties/get-by-id.ts";
 import {
+	createListDutiesApi,
 	createListDutiesDao,
-	createListDutiesService,
-	type ListDutiesService,
+	type ListDutiesApi,
 } from "./features/states-of-life/examination/duties/list.ts";
 import {
+	createDutyQuestionsApi,
 	createDutyQuestionsDao,
-	createDutyQuestionsService,
-	type DutyQuestionsService,
+	type DutyQuestionsApi,
 } from "./features/states-of-life/examination/duties/questions/list.ts";
 import {
+	createGetStateOfLifeExaminationApi,
 	createGetStateOfLifeExaminationDao,
-	createGetStateOfLifeExaminationService,
-	type GetStateOfLifeExaminationService,
+	type GetStateOfLifeExaminationApi,
 } from "./features/states-of-life/examination/get-by-state-of-life-key.ts";
 import {
 	createExaminationCatalogDao,
-	createListExaminationCatalogService,
-	type ListExaminationCatalogService,
+	createListExaminationCatalogApi,
+	type ListExaminationCatalogApi,
 } from "./features/states-of-life/examination-catalog/list.ts";
 import {
+	createGetStateOfLifeByKeyApi,
 	createGetStateOfLifeByKeyDao,
-	createGetStateOfLifeByKeyService,
-	type GetStateOfLifeByKeyService,
+	type GetStateOfLifeByKeyApi,
 } from "./features/states-of-life/get-by-key.ts";
 import {
+	createListStatesOfLifeApi,
 	createListStatesOfLifeDao,
-	createListStatesOfLifeService,
-	type ListStatesOfLifeService,
+	type ListStatesOfLifeApi,
 } from "./features/states-of-life/list.ts";
 import { successResponse } from "./shared/success-response.ts";
 
 export interface ApiOptions {
 	responses: { success: typeof successResponse };
-	listStateOfLifeCategoriesService: ListStateOfLifeCategoriesService;
-	getStateOfLifeCategoryByKeyService: GetStateOfLifeCategoryByKeyService;
-	categoryStatesOfLifeService: CategoryStatesOfLifeService;
-	listStatesOfLifeService: ListStatesOfLifeService;
-	getStateOfLifeByKeyService: GetStateOfLifeByKeyService;
-	listExaminationCatalogService: ListExaminationCatalogService;
-	getStateOfLifeExaminationService: GetStateOfLifeExaminationService;
-	listDutiesService: ListDutiesService;
-	getDutyByIdService: GetDutyByIdService;
-	dutyQuestionsService: DutyQuestionsService;
-	prepQuestionsService: PrepQuestionsService;
-	listGospelSayingsService: ListGospelSayingsService;
-	getGospelSayingByIdService: GetGospelSayingByIdService;
-	gospelSayingQuestionsService: GospelSayingQuestionsService;
-	listSocialTeachingThemesService: ListSocialTeachingThemesService;
-	getSocialTeachingThemeByIdService: GetSocialTeachingThemeByIdService;
-	socialTeachingThemeQuestionsService: SocialTeachingThemeQuestionsService;
-	listCommandmentsService: ListCommandmentsService;
-	getCommandmentByNumberService: GetCommandmentByNumberService;
-	commandmentQuestionsService: CommandmentQuestionsService;
-	listChurchPreceptsService: ListChurchPreceptsService;
-	getChurchPreceptByIdService: GetChurchPreceptByIdService;
-	churchPreceptQuestionsService: ChurchPreceptQuestionsService;
+	listStateOfLifeCategoriesService: ListStateOfLifeCategoriesApi;
+	getStateOfLifeCategoryByKeyService: GetStateOfLifeCategoryByKeyApi;
+	categoryStatesOfLifeService: CategoryStatesOfLifeApi;
+	listStatesOfLifeService: ListStatesOfLifeApi;
+	getStateOfLifeByKeyService: GetStateOfLifeByKeyApi;
+	listExaminationCatalogService: ListExaminationCatalogApi;
+	getStateOfLifeExaminationService: GetStateOfLifeExaminationApi;
+	listDutiesService: ListDutiesApi;
+	getDutyByIdService: GetDutyByIdApi;
+	dutyQuestionsService: DutyQuestionsApi;
+	prepQuestionsService: PrepQuestionsApi;
+	listGospelSayingsService: ListGospelSayingsApi;
+	getGospelSayingByIdService: GetGospelSayingByIdApi;
+	gospelSayingQuestionsService: GospelSayingQuestionsApi;
+	listSocialTeachingThemesService: ListSocialTeachingThemesApi;
+	getSocialTeachingThemeByIdService: GetSocialTeachingThemeByIdApi;
+	socialTeachingThemeQuestionsService: SocialTeachingThemeQuestionsApi;
+	listCommandmentsService: ListCommandmentsApi;
+	getCommandmentByNumberService: GetCommandmentByNumberApi;
+	commandmentQuestionsService: CommandmentQuestionsApi;
+	listChurchPreceptsService: ListChurchPreceptsApi;
+	getChurchPreceptByIdService: GetChurchPreceptByIdApi;
+	churchPreceptQuestionsService: ChurchPreceptQuestionsApi;
 }
 
 export function createApiOptions(db: Conn): ApiOptions {
 	return {
 		responses: { success: successResponse },
-		listStateOfLifeCategoriesService: createListStateOfLifeCategoriesService(
+		listStateOfLifeCategoriesService: createListStateOfLifeCategoriesApi(
 			createListStateOfLifeCategoriesDao(db),
 		),
-		getStateOfLifeCategoryByKeyService:
-			createGetStateOfLifeCategoryByKeyService(
-				createGetStateOfLifeCategoryByKeyDao(db),
-			),
-		categoryStatesOfLifeService: createCategoryStatesOfLifeService(
+		getStateOfLifeCategoryByKeyService: createGetStateOfLifeCategoryByKeyApi(
+			createGetStateOfLifeCategoryByKeyDao(db),
+		),
+		categoryStatesOfLifeService: createCategoryStatesOfLifeApi(
 			createCategoryStatesOfLifeDao(db),
 		),
-		listStatesOfLifeService: createListStatesOfLifeService(
+		listStatesOfLifeService: createListStatesOfLifeApi(
 			createListStatesOfLifeDao(db),
 		),
-		getStateOfLifeByKeyService: createGetStateOfLifeByKeyService(
+		getStateOfLifeByKeyService: createGetStateOfLifeByKeyApi(
 			createGetStateOfLifeByKeyDao(db),
 		),
-		listExaminationCatalogService: createListExaminationCatalogService(
+		listExaminationCatalogService: createListExaminationCatalogApi(
 			createExaminationCatalogDao(db),
 		),
-		getStateOfLifeExaminationService: createGetStateOfLifeExaminationService(
+		getStateOfLifeExaminationService: createGetStateOfLifeExaminationApi(
 			createGetStateOfLifeExaminationDao(db),
 		),
-		listDutiesService: createListDutiesService(createListDutiesDao(db)),
-		getDutyByIdService: createGetDutyByIdService(createGetDutyByIdDao(db)),
-		dutyQuestionsService: createDutyQuestionsService(
-			createDutyQuestionsDao(db),
-		),
-		listGospelSayingsService: createListGospelSayingsService(
+		listDutiesService: createListDutiesApi(createListDutiesDao(db)),
+		getDutyByIdService: createGetDutyByIdApi(createGetDutyByIdDao(db)),
+		dutyQuestionsService: createDutyQuestionsApi(createDutyQuestionsDao(db)),
+		listGospelSayingsService: createListGospelSayingsApi(
 			createListGospelSayingsDao(db),
 		),
-		getGospelSayingByIdService: createGetGospelSayingByIdService(
+		getGospelSayingByIdService: createGetGospelSayingByIdApi(
 			createGetGospelSayingByIdDao(db),
 		),
-		gospelSayingQuestionsService: createGospelSayingQuestionsService(
+		gospelSayingQuestionsService: createGospelSayingQuestionsApi(
 			createGospelSayingQuestionsDao(db),
 		),
-		prepQuestionsService: createPrepQuestionsService(
-			createPrepQuestionsDao(db),
-		),
-		listSocialTeachingThemesService: createListSocialTeachingThemesService(
+		prepQuestionsService: createPrepQuestionsApi(createPrepQuestionsDao(db)),
+		listSocialTeachingThemesService: createListSocialTeachingThemesApi(
 			createListSocialTeachingThemesDao(db),
 		),
-		getSocialTeachingThemeByIdService: createGetSocialTeachingThemeByIdService(
+		getSocialTeachingThemeByIdService: createGetSocialTeachingThemeByIdApi(
 			createGetSocialTeachingThemeByIdDao(db),
 		),
-		socialTeachingThemeQuestionsService:
-			createSocialTeachingThemeQuestionsService(
-				createSocialTeachingThemeQuestionsDao(db),
-			),
-		listCommandmentsService: createListCommandmentsService(
+		socialTeachingThemeQuestionsService: createSocialTeachingThemeQuestionsApi(
+			createSocialTeachingThemeQuestionsDao(db),
+		),
+		listCommandmentsService: createListCommandmentsApi(
 			createListCommandmentsDao(db),
 		),
-		getCommandmentByNumberService: createGetCommandmentByNumberService(
+		getCommandmentByNumberService: createGetCommandmentByNumberApi(
 			createGetCommandmentByNumberDao(db),
 		),
-		commandmentQuestionsService: createCommandmentQuestionsService(
+		commandmentQuestionsService: createCommandmentQuestionsApi(
 			createCommandmentQuestionsDao(db),
 		),
-		listChurchPreceptsService: createListChurchPreceptsService(
+		listChurchPreceptsService: createListChurchPreceptsApi(
 			createListChurchPreceptsDao(db),
 		),
-		getChurchPreceptByIdService: createGetChurchPreceptByIdService(
+		getChurchPreceptByIdService: createGetChurchPreceptByIdApi(
 			createGetChurchPreceptByIdDao(db),
 		),
-		churchPreceptQuestionsService: createChurchPreceptQuestionsService(
+		churchPreceptQuestionsService: createChurchPreceptQuestionsApi(
 			createChurchPreceptQuestionsDao(db),
 		),
 	};

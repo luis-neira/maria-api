@@ -50,7 +50,7 @@ interface ListDutiesDao {
 	listByStateOfLifeKey(key: string): Promise<Duty[] | undefined>;
 }
 
-export function createListDutiesService(dao: ListDutiesDao) {
+export function createListDutiesApi(dao: ListDutiesDao) {
 	return {
 		async listByStateOfLifeKey(key: string) {
 			const duties = await dao.listByStateOfLifeKey(key);
@@ -67,7 +67,7 @@ export function createListDutiesService(dao: ListDutiesDao) {
 	};
 }
 
-export type ListDutiesService = ReturnType<typeof createListDutiesService>;
+export type ListDutiesApi = ReturnType<typeof createListDutiesApi>;
 
 export function createListDutiesDao(db: Conn) {
 	return {

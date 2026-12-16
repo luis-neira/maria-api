@@ -44,13 +44,11 @@ interface PrepQuestionsDao {
 	list(): Promise<PrepQuestion[]>;
 }
 
-export function createPrepQuestionsService(dao: PrepQuestionsDao) {
+export function createPrepQuestionsApi(dao: PrepQuestionsDao) {
 	return { list: () => dao.list() };
 }
 
-export type PrepQuestionsService = ReturnType<
-	typeof createPrepQuestionsService
->;
+export type PrepQuestionsApi = ReturnType<typeof createPrepQuestionsApi>;
 
 export function createPrepQuestionsDao(db: Conn) {
 	return {

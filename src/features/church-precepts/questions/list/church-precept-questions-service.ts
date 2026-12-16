@@ -7,7 +7,7 @@ export interface ChurchPreceptQuestionsDao {
 	): Promise<ChurchPreceptQuestion[] | undefined>;
 }
 
-export function createChurchPreceptQuestionsService(
+export function createChurchPreceptQuestionsApi(
 	dao: ChurchPreceptQuestionsDao,
 ) {
 	return {
@@ -23,6 +23,6 @@ export function createChurchPreceptQuestionsService(
 	};
 }
 
-export type ChurchPreceptQuestionsService = ReturnType<
-	typeof createChurchPreceptQuestionsService
+export type ChurchPreceptQuestionsApi = ReturnType<
+	typeof createChurchPreceptQuestionsApi
 >;

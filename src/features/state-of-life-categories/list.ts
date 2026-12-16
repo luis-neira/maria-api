@@ -44,7 +44,7 @@ interface ListStateOfLifeCategoriesDao {
 	findAll(): Promise<StateOfLifeCategory[]>;
 }
 
-export function createListStateOfLifeCategoriesService(
+export function createListStateOfLifeCategoriesApi(
 	dao: ListStateOfLifeCategoriesDao,
 ) {
 	return {
@@ -54,8 +54,8 @@ export function createListStateOfLifeCategoriesService(
 	};
 }
 
-export type ListStateOfLifeCategoriesService = ReturnType<
-	typeof createListStateOfLifeCategoriesService
+export type ListStateOfLifeCategoriesApi = ReturnType<
+	typeof createListStateOfLifeCategoriesApi
 >;
 
 export function createListStateOfLifeCategoriesDao(db: Conn) {

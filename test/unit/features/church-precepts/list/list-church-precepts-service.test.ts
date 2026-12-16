@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ChurchPrecept } from "#src/features/church-precepts/church-precept.ts";
-import { createListChurchPreceptsService } from "#src/features/church-precepts/list/list-church-precepts-service.ts";
+import { createListChurchPreceptsApi } from "#src/features/church-precepts/list/list-church-precepts-service.ts";
 
 function serviceWithStoredChurchPrecepts(churchPrecepts: ChurchPrecept[]) {
-	return createListChurchPreceptsService({
+	return createListChurchPreceptsApi({
 		async findAll() {
 			return churchPrecepts;
 		},

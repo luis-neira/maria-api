@@ -70,7 +70,7 @@ interface SocialTeachingThemeQuestionsDao {
 	findByThemeId(id: number): Promise<SocialTeachingThemeQuestion[] | undefined>;
 }
 
-export function createSocialTeachingThemeQuestionsService(
+export function createSocialTeachingThemeQuestionsApi(
 	dao: SocialTeachingThemeQuestionsDao,
 ) {
 	return {
@@ -89,8 +89,8 @@ export function createSocialTeachingThemeQuestionsService(
 	};
 }
 
-export type SocialTeachingThemeQuestionsService = ReturnType<
-	typeof createSocialTeachingThemeQuestionsService
+export type SocialTeachingThemeQuestionsApi = ReturnType<
+	typeof createSocialTeachingThemeQuestionsApi
 >;
 
 export function createSocialTeachingThemeQuestionsDao(db: Conn) {

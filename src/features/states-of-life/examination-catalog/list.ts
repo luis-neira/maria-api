@@ -107,9 +107,7 @@ interface ExaminationCatalogDao {
 	): Promise<{ examinationTitle: string | null } | undefined>;
 }
 
-export function createListExaminationCatalogService(
-	dao: ExaminationCatalogDao,
-) {
+export function createListExaminationCatalogApi(dao: ExaminationCatalogDao) {
 	return {
 		async list(key: string) {
 			const stateOfLife = await dao.getExaminationTitleByStateOfLifeKey(key);
@@ -132,8 +130,8 @@ export function createListExaminationCatalogService(
 	};
 }
 
-export type ListExaminationCatalogService = ReturnType<
-	typeof createListExaminationCatalogService
+export type ListExaminationCatalogApi = ReturnType<
+	typeof createListExaminationCatalogApi
 >;
 
 export function createExaminationCatalogDao(db: Conn) {

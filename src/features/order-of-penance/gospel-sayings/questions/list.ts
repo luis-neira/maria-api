@@ -67,9 +67,7 @@ interface GospelSayingQuestionsDao {
 	findByGospelSayingId(id: number): Promise<GospelSayingQuestion[] | undefined>;
 }
 
-export function createGospelSayingQuestionsService(
-	dao: GospelSayingQuestionsDao,
-) {
+export function createGospelSayingQuestionsApi(dao: GospelSayingQuestionsDao) {
 	return {
 		async listByGospelSayingId(id: number) {
 			const questions = await dao.findByGospelSayingId(id);
@@ -83,8 +81,8 @@ export function createGospelSayingQuestionsService(
 	};
 }
 
-export type GospelSayingQuestionsService = ReturnType<
-	typeof createGospelSayingQuestionsService
+export type GospelSayingQuestionsApi = ReturnType<
+	typeof createGospelSayingQuestionsApi
 >;
 
 export function createGospelSayingQuestionsDao(db: Conn) {

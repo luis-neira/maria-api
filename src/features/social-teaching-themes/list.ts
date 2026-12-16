@@ -42,7 +42,7 @@ interface ListSocialTeachingThemesDao {
 	findAll(): Promise<SocialTeachingTheme[]>;
 }
 
-export function createListSocialTeachingThemesService(
+export function createListSocialTeachingThemesApi(
 	dao: ListSocialTeachingThemesDao,
 ) {
 	return {
@@ -52,8 +52,8 @@ export function createListSocialTeachingThemesService(
 	};
 }
 
-export type ListSocialTeachingThemesService = ReturnType<
-	typeof createListSocialTeachingThemesService
+export type ListSocialTeachingThemesApi = ReturnType<
+	typeof createListSocialTeachingThemesApi
 >;
 
 export function createListSocialTeachingThemesDao(db: Conn) {

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createListCommandmentsService } from "#src/features/commandments/list.ts";
+import { createListCommandmentsApi } from "#src/features/commandments/list.ts";
 
 type Commandment = { number: number; text: string };
 
 function serviceWithStoredCommandments(commandments: Commandment[]) {
-	return createListCommandmentsService({
+	return createListCommandmentsApi({
 		async findAll() {
 			return commandments;
 		},

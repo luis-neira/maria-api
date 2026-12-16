@@ -54,9 +54,7 @@ interface CategoryStatesOfLifeDao {
 	listByCategoryKey(key: string): Promise<StateOfLife[] | undefined>;
 }
 
-export function createCategoryStatesOfLifeService(
-	dao: CategoryStatesOfLifeDao,
-) {
+export function createCategoryStatesOfLifeApi(dao: CategoryStatesOfLifeDao) {
 	return {
 		async listByCategoryKey(key: string) {
 			const statesOfLife = await dao.listByCategoryKey(key);
@@ -73,8 +71,8 @@ export function createCategoryStatesOfLifeService(
 	};
 }
 
-export type CategoryStatesOfLifeService = ReturnType<
-	typeof createCategoryStatesOfLifeService
+export type CategoryStatesOfLifeApi = ReturnType<
+	typeof createCategoryStatesOfLifeApi
 >;
 
 export function createCategoryStatesOfLifeDao(db: Conn) {
