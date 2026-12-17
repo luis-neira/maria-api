@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import Swagger from '@fastify/swagger'
-import SwaggerUI from '@fastify/swagger-ui'
+import SwaggerUi from '@fastify/swagger-ui'
 import Fastify, {
   type FastifyPluginCallback,
   type FastifyServerOptions
@@ -120,8 +120,9 @@ export function buildApp({
         url
       })
     })
-    app.register(SwaggerUI, {
+    app.register(SwaggerUi, {
       routePrefix: '/api/documentation',
+      // biome-ignore lint/style/useNamingConvention: Vender prop
       staticCSP: true
     })
   }

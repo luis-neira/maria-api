@@ -5,12 +5,14 @@ import { loadConfig } from '#src/config.ts'
 
 describe('application configuration', () => {
   it('provides the default port when it is omitted', () => {
+    // biome-ignore lint/style/useNamingConvention: Environment variable
     const config = loadConfig({ DATABASE_URL: 'postgres://localhost/test' })
 
     assert.equal(config.port, 3000)
   })
 
   it('defaults to a localhost listen host', () => {
+    // biome-ignore lint/style/useNamingConvention: Environment variable
     const config = loadConfig({ DATABASE_URL: 'postgres://localhost/test' })
 
     assert.equal(config.host, 'localhost')
@@ -19,8 +21,10 @@ describe('application configuration', () => {
   for (const host of ['0.0.0.0', '::', 'api.example.com']) {
     it(`accepts the listen host ${host}`, () => {
       const config = loadConfig({
+        // biome-ignore-start lint/style/useNamingConvention: Environment variable
         DATABASE_URL: 'postgres://localhost/test',
         HOST: host
+        // biome-ignore-end lint/style/useNamingConvention: Environment variable
       })
 
       assert.equal(config.host, host)
@@ -29,12 +33,14 @@ describe('application configuration', () => {
 
   it('loads valid settings', () => {
     const config = loadConfig({
+      // biome-ignore-start lint/style/useNamingConvention: Environment variable
       DATABASE_URL: 'postgres://localhost/test',
       PORT: '8080',
       API_OVERVIEW: '*',
       FASTIFY_TREE: 'routes',
       DATABASE_POOL_MAX: '7',
       CORS_ALLOWED_ORIGINS: 'https://example.com'
+      // biome-ignore-end lint/style/useNamingConvention: Environment variable
     })
 
     assert.equal(config.port, 8080)
@@ -56,8 +62,10 @@ describe('application configuration', () => {
   ] as const) {
     it(`selects overview features for ${String(value)}`, () => {
       const config = loadConfig({
+        // biome-ignore-start lint/style/useNamingConvention: Environment variable
         DATABASE_URL: 'postgres://localhost/test',
         API_OVERVIEW: value
+        // biome-ignore-end lint/style/useNamingConvention: Environment variable
       })
       assert.deepEqual(config.overview, expected)
     })
@@ -74,8 +82,10 @@ describe('application configuration', () => {
       assert.throws(
         () =>
           loadConfig({
+            // biome-ignore-start lint/style/useNamingConvention: Environment variable
             DATABASE_URL: 'postgres://localhost/test',
             API_OVERVIEW: value
+            // biome-ignore-end lint/style/useNamingConvention: Environment variable
           }),
         /API_OVERVIEW/
       )
@@ -83,6 +93,7 @@ describe('application configuration', () => {
   }
 
   for (const [name, data, expected] of [
+    // biome-ignore-start lint/style/useNamingConvention: Environment variable
     ['missing database URL', {}, /DATABASE_URL/],
     ['blank database URL', { DATABASE_URL: '  ' }, /connectionString/],
     ['invalid port', { PORT: '0' }, /PORT/],
@@ -112,16 +123,19 @@ describe('application configuration', () => {
       { CORS_ALLOWED_ORIGINS: 'https://example.com/' },
       /CORS_ALLOWED_ORIGINS/
     ]
+    // biome-ignore-end lint/style/useNamingConvention: Environment variable
   ] as const) {
     it(`rejects ${name}`, () => {
       assert.throws(
         () =>
           loadConfig({
+            // biome-ignore-start lint/style/useNamingConvention: Environment variable
             DATABASE_URL: 'postgres://localhost/test',
             ...data,
             ...(name === 'missing database URL'
               ? { DATABASE_URL: undefined }
               : {})
+            // biome-ignore-end lint/style/useNamingConvention: Environment variable
           }),
         expected
       )

@@ -21,6 +21,7 @@ describe('npm run db:migrate', () => {
       .sort()
     const commandOptions = {
       cwd: projectRoot,
+      // biome-ignore lint/style/useNamingConvention: Environment variable
       env: { ...process.env, DATABASE_URL: database.databaseUrl },
       signal: t.signal
     }
@@ -44,6 +45,7 @@ describe('npm run db:migrate', () => {
 
     const state = {
       key: 'migration-test',
+      // biome-ignore lint/style/useNamingConvention: pg variable
       state_of_life_category_key: 'lay-state',
       title: 'Migration test State of life'
     }

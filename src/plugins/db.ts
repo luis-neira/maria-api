@@ -30,11 +30,13 @@ const db = fp<DbOptions>(
       validateDatabaseOptions(opts)
 
     const pool = new Pool({
+      // biome-ignore-start lint/style/useNamingConvention: pg variables
       connectionString: opts.connectionString,
       max,
       connectionTimeoutMillis,
       statement_timeout: statementTimeout,
       query_timeout: queryTimeout
+      // biome-ignore-end lint/style/useNamingConvention: pg variables
     })
     pool.on('error', err =>
       app.log.error({ err }, 'idle database client error')

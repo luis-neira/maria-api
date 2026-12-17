@@ -4,6 +4,7 @@ import { parseCorsOrigins } from './cors-origins.ts'
 import { validateDatabaseOptions } from './database-options.ts'
 
 interface Environment {
+  // biome-ignore-start lint/style/useNamingConvention: Environment variable
   DATABASE_URL: string
   PORT: string
   HOST: string
@@ -14,6 +15,7 @@ interface Environment {
   CORS_ALLOWED_ORIGINS?: string
   API_OVERVIEW?: string
   FASTIFY_TREE?: '' | 'routes' | 'plugins'
+  // biome-ignore-end lint/style/useNamingConvention: Environment variable
 }
 
 export function loadConfig(data: NodeJS.ProcessEnv) {
@@ -24,6 +26,7 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
       type: 'object',
       required: ['DATABASE_URL'],
       properties: {
+        // biome-ignore-start lint/style/useNamingConvention: Environment variable
         DATABASE_URL: { type: 'string', minLength: 1 },
         PORT: { type: 'string', default: '3000', pattern: '^[0-9]+$' },
         HOST: { type: 'string', default: 'localhost', pattern: '^\\S+$' },
@@ -34,6 +37,7 @@ export function loadConfig(data: NodeJS.ProcessEnv) {
         CORS_ALLOWED_ORIGINS: { type: 'string' },
         API_OVERVIEW: { type: 'string' },
         FASTIFY_TREE: { type: 'string', enum: ['', 'routes', 'plugins'] }
+        // biome-ignore-end lint/style/useNamingConvention: Environment variable
       }
     }
   })

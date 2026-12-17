@@ -10,10 +10,12 @@ import type {
 import { AppError, type ErrorCode } from '#shared/errors.ts'
 
 const statusByCode: Record<ErrorCode, number> = {
+  // biome-ignore-start lint/style/useNamingConvention: Error codes
   BAD_REQUEST: 400,
   VALIDATION_ERROR: 400,
   NOT_FOUND: 404,
   CONFLICT: 409
+  // biome-ignore-end lint/style/useNamingConvention: Error codes
 }
 
 // RFC 9457 problem details. No type member: RFC 9457 then treats it as "about:blank", so the title is the HTTP status phrase.

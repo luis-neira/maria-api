@@ -9,6 +9,7 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
+      "!src/db/db.d.ts",
       "!test/fixtures/biome",
       "!.agents/skills",
       "!.claude/skills"
@@ -44,6 +45,7 @@
         "useArrayLiterals": "error",
         "useShorthandAssign": "error",
         "useDefaultParameterLast": "error",
+        "useNamingConvention": "error",
         "useConsistentBuiltinInstantiation": "error",
         "noMultilineString": "error",
         "noYodaExpression": "error"

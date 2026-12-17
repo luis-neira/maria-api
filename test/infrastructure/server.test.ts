@@ -24,11 +24,13 @@ describe('server listen address', () => {
       {
         env: {
           ...process.env,
+          // biome-ignore-start lint/style/useNamingConvention: Environment variable
           DATABASE_URL: database.databaseUrl,
           HOST: 'unresolvable.invalid',
           PORT: '3000',
           API_OVERVIEW: '*',
           FASTIFY_TREE: ''
+          // biome-ignore-end lint/style/useNamingConvention: Environment variable
         },
         stdio: ['ignore', 'pipe', 'pipe']
       }
@@ -71,11 +73,13 @@ describe('server listen address', () => {
     const server = spawn(process.execPath, ['src/server.ts'], {
       env: {
         ...process.env,
+        // biome-ignore-start lint/style/useNamingConvention: Environment variable
         DATABASE_URL: database.databaseUrl,
         HOST: '0.0.0.0',
         PORT: String(address.port),
         API_OVERVIEW: '*',
         FASTIFY_TREE: ''
+        // biome-ignore-end lint/style/useNamingConvention: Environment variable
       },
       stdio: ['ignore', 'pipe', 'pipe']
     })
