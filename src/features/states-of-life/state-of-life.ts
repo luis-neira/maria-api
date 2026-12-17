@@ -1,9 +1,9 @@
-import { Type } from "typebox";
+import { Type } from 'typebox'
 
 export const StateOfLifeSchema = Type.Object({
-	key: Type.String(),
-	stateOfLifeCategoryKey: Type.String(),
-	title: Type.String(),
-});
+  key: Type.String(),
+  stateOfLifeCategoryKey: Type.String(),
+  title: Type.String()
+})
 
-export type StateOfLife = Type.Static<typeof StateOfLifeSchema>;
+export type StateOfLife = Type.Static<typeof StateOfLifeSchema>

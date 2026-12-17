@@ -130,57 +130,57 @@ Unchanged in shape: `fp` db plugin at the root, feature plugins without `fp` tha
 
 ```ts
 // src/plugins/db.ts (sketch)
-import fp from "fastify-plugin";
-import { Kysely, PostgresDialect } from "kysely";
-import { Pool } from "pg";
-import type { DB } from "../db/types.ts";
+import fp from 'fastify-plugin'
+import { Kysely, PostgresDialect } from 'kysely'
+import { Pool } from 'pg'
+import type { DB } from '../db/types.ts'
 
-declare module "fastify" {
-	interface FastifyInstance {
-		db: Kysely<DB>;
-	}
+declare module 'fastify' {
+  interface FastifyInstance {
+    db: Kysely<DB>
+  }
 }
 
 export default fp<{ connectionString: string }>(
-	async (app, opts) => {
-		const pool = new Pool({ connectionString: opts.connectionString });
-		await pool.query("select 1"); // fail at boot
-		app.decorate(
-			"db",
-			new Kysely<DB>({ dialect: new PostgresDialect({ pool }) }),
-		);
-		app.addHook("onClose", async () => {
-			await pool.end();
-		}); // not db.destroy(): see Summary
-	},
-	{ name: "db" },
-);
+  async (app, opts) => {
+    const pool = new Pool({ connectionString: opts.connectionString })
+    await pool.query('select 1') // fail at boot
+    app.decorate(
+      'db',
+      new Kysely<DB>({ dialect: new PostgresDialect({ pool }) })
+    )
+    app.addHook('onClose', async () => {
+      await pool.end()
+    }) // not db.destroy(): see Summary
+  },
+  { name: 'db' }
+)
 ```
 
 ```ts
 // src/db/types.ts (sketch of the hand-written variant, not chosen: codegen with --camel-case
 // produces the equivalent in src/db/db.d.ts, with Generated<number> instead of GeneratedAlways)
-import type { GeneratedAlways, Insertable, Kysely, Selectable } from "kysely";
+import type { GeneratedAlways, Insertable, Kysely, Selectable } from 'kysely'
 
 export interface CommandmentsTable {
-	id: GeneratedAlways<number>;
-	number: number;
-	text: string;
+  id: GeneratedAlways<number>
+  number: number
+  text: string
 }
 export interface ExaminationQuestionsTable {
-	id: GeneratedAlways<number>;
-	commandmentId: number;
-	questionPosition: number;
-	text: string; // CamelCasePlugin
+  id: GeneratedAlways<number>
+  commandmentId: number
+  questionPosition: number
+  text: string // CamelCasePlugin
 }
 export interface DB {
-	commandments: CommandmentsTable;
-	examination_questions: ExaminationQuestionsTable;
+  commandments: CommandmentsTable
+  examination_questions: ExaminationQuestionsTable
 }
 
-export type Commandment = Selectable<CommandmentsTable>;
-export type NewCommandment = Insertable<CommandmentsTable>;
-export type Conn = Kysely<DB>; // a Transaction<DB> is a Kysely<DB>
+export type Commandment = Selectable<CommandmentsTable>
+export type NewCommandment = Insertable<CommandmentsTable>
+export type Conn = Kysely<DB> // a Transaction<DB> is a Kysely<DB>
 ```
 
 `UnitOfWork.run` becomes `(work) => db.transaction().execute((trx) => work(makeRepos(trx)))`. The target's data is read-only reference data loaded by `db:seed`, so nothing may need a use case or unit of work yet. The reference adds them only for multi-write operations (LESSONS/reference/the-whole-app.html:38).

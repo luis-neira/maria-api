@@ -3,115 +3,115 @@
  * Please do not edit it manually.
  */
 
-import type { ColumnType } from "kysely";
+import type { ColumnType } from 'kysely'
 
 export type Generated<T> =
-	T extends ColumnType<infer S, infer I, infer U>
-		? ColumnType<S, I | undefined, U>
-		: ColumnType<T, T | undefined, T>;
+  T extends ColumnType<infer S, infer I, infer U>
+    ? ColumnType<S, I | undefined, U>
+    : ColumnType<T, T | undefined, T>
 
 export interface StateOfLifeCategories {
-	key: string;
-	title: string;
+  key: string
+  title: string
 }
 
 export interface StateOfLifeExaminationDuties {
-	stateOfLifeExaminationId: number;
-	id: Generated<number>;
-	displayOrder: number;
-	title: string;
+  stateOfLifeExaminationId: number
+  id: Generated<number>
+  displayOrder: number
+  title: string
 }
 
 export interface StateOfLifeExaminationQuestions {
-	stateOfLifeExaminationDutyId: number;
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
+  stateOfLifeExaminationDutyId: number
+  id: Generated<number>
+  displayOrder: number
+  text: string
 }
 
 export interface StateOfLifeExaminations {
-	stateOfLifeKey: string;
-	id: Generated<number>;
-	title: string;
+  stateOfLifeKey: string
+  id: Generated<number>
+  title: string
 }
 
 export interface StatesOfLife {
-	stateOfLifeCategoryKey: string;
-	key: string;
-	title: string;
+  stateOfLifeCategoryKey: string
+  key: string
+  title: string
 }
 
 export interface ChurchPreceptQuestions {
-	churchPreceptId: number;
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
+  churchPreceptId: number
+  id: Generated<number>
+  displayOrder: number
+  text: string
 }
 
 export interface ChurchPrecepts {
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
+  id: Generated<number>
+  displayOrder: number
+  text: string
 }
 
 export interface CommandmentQuestions {
-	commandmentNumber: number;
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
+  commandmentNumber: number
+  id: Generated<number>
+  displayOrder: number
+  text: string
 }
 
 export interface Commandments {
-	number: number;
-	text: string;
+  number: number
+  text: string
 }
 
 export interface OrderOfPenanceQuestions {
-	id: Generated<number>;
-	orderOfPenanceGospelSayingId: number;
-	displayOrder: number;
-	text: string;
+  id: Generated<number>
+  orderOfPenanceGospelSayingId: number
+  displayOrder: number
+  text: string
 }
 
 export interface OrderOfPenanceGospelSayings {
-	citation: string;
-	displayOrder: number;
-	id: Generated<number>;
-	text: string;
+  citation: string
+  displayOrder: number
+  id: Generated<number>
+  text: string
 }
 
 export interface OrderOfPenancePrepQuestions {
-	id: Generated<number>;
-	displayOrder: number;
-	text: string;
+  id: Generated<number>
+  displayOrder: number
+  text: string
 }
 
 export interface SocialTeachingQuestions {
-	id: Generated<number>;
-	displayOrder: number;
-	socialTeachingThemeId: number;
-	text: string;
+  id: Generated<number>
+  displayOrder: number
+  socialTeachingThemeId: number
+  text: string
 }
 
 export interface SocialTeachingThemes {
-	id: Generated<number>;
-	displayOrder: number;
-	title: string;
+  id: Generated<number>
+  displayOrder: number
+  title: string
 }
 
 export interface DB {
-	stateOfLifeCategories: StateOfLifeCategories;
-	stateOfLifeExaminationDuties: StateOfLifeExaminationDuties;
-	stateOfLifeExaminationQuestions: StateOfLifeExaminationQuestions;
-	stateOfLifeExaminations: StateOfLifeExaminations;
-	statesOfLife: StatesOfLife;
-	churchPreceptQuestions: ChurchPreceptQuestions;
-	churchPrecepts: ChurchPrecepts;
-	commandmentQuestions: CommandmentQuestions;
-	commandments: Commandments;
-	orderOfPenanceQuestions: OrderOfPenanceQuestions;
-	orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings;
-	orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions;
-	socialTeachingQuestions: SocialTeachingQuestions;
-	socialTeachingThemes: SocialTeachingThemes;
+  stateOfLifeCategories: StateOfLifeCategories
+  stateOfLifeExaminationDuties: StateOfLifeExaminationDuties
+  stateOfLifeExaminationQuestions: StateOfLifeExaminationQuestions
+  stateOfLifeExaminations: StateOfLifeExaminations
+  statesOfLife: StatesOfLife
+  churchPreceptQuestions: ChurchPreceptQuestions
+  churchPrecepts: ChurchPrecepts
+  commandmentQuestions: CommandmentQuestions
+  commandments: Commandments
+  orderOfPenanceQuestions: OrderOfPenanceQuestions
+  orderOfPenanceGospelSayings: OrderOfPenanceGospelSayings
+  orderOfPenancePrepQuestions: OrderOfPenancePrepQuestions
+  socialTeachingQuestions: SocialTeachingQuestions
+  socialTeachingThemes: SocialTeachingThemes
 }

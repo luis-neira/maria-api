@@ -1,14 +1,14 @@
-import { Type } from "typebox";
+import { Type } from 'typebox'
 
-import { ChurchPreceptSchema } from "../../church-precept.ts";
+import { ChurchPreceptSchema } from '../../church-precept.ts'
 
 export const ChurchPreceptQuestionSchema = Type.Object({
-	id: Type.Integer(),
-	churchPreceptId: Type.Index(ChurchPreceptSchema, ["id"]),
-	displayOrder: Type.Integer(),
-	text: Type.String(),
-});
+  id: Type.Integer(),
+  churchPreceptId: Type.Index(ChurchPreceptSchema, ['id']),
+  displayOrder: Type.Integer(),
+  text: Type.String()
+})
 
 export type ChurchPreceptQuestion = Type.Static<
-	typeof ChurchPreceptQuestionSchema
->;
+  typeof ChurchPreceptQuestionSchema
+>

@@ -1,37 +1,37 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 
-import { createGetCommandmentByNumberApi } from "#src/features/commandments/get-by-number.ts";
+import { createGetCommandmentByNumberApi } from '#src/features/commandments/get-by-number.ts'
 
-type Commandment = { number: number; text: string };
+type Commandment = { number: number; text: string }
 
 function serviceWithStoredCommandments(commandments: Commandment[]) {
-	return createGetCommandmentByNumberApi({
-		async findByCommandmentNumber(number) {
-			return commandments.find((commandment) => commandment.number === number);
-		},
-	});
+  return createGetCommandmentByNumberApi({
+    async findByCommandmentNumber(number) {
+      return commandments.find(commandment => commandment.number === number)
+    }
+  })
 }
 
-describe("getByNumber", () => {
-	it("returns the Commandment whose number matches", async () => {
-		const classUnderTest = serviceWithStoredCommandments([
-			{ number: 2, text: "Second" },
-			{ number: 1, text: "First" },
-		]);
+describe('getByNumber', () => {
+  it('returns the Commandment whose number matches', async () => {
+    const classUnderTest = serviceWithStoredCommandments([
+      { number: 2, text: 'Second' },
+      { number: 1, text: 'First' }
+    ])
 
-		const result = await classUnderTest.getByNumber(1);
+    const result = await classUnderTest.getByNumber(1)
 
-		assert.deepEqual(result, { number: 1, text: "First" });
-	});
+    assert.deepEqual(result, { number: 1, text: 'First' })
+  })
 
-	it("rejects with a NOT_FOUND AppError when no Commandment has the number", async () => {
-		const classUnderTest = serviceWithStoredCommandments([
-			{ number: 1, text: "First" },
-		]);
+  it('rejects with a NOT_FOUND AppError when no Commandment has the number', async () => {
+    const classUnderTest = serviceWithStoredCommandments([
+      { number: 1, text: 'First' }
+    ])
 
-		const result = classUnderTest.getByNumber(7);
+    const result = classUnderTest.getByNumber(7)
 
-		await assert.rejects(result, { name: "AppError", code: "NOT_FOUND" });
-	});
-});
+    await assert.rejects(result, { name: 'AppError', code: 'NOT_FOUND' })
+  })
+})
